@@ -1,0 +1,123 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { normalize } from "../lib/espn.js";
+import { computeStandings } from "../lib/standings.js";
+import { makeFixture } from "./fixture.mjs";
+
+const FORMAT = { recordWildcards: 2, pointsWildcards: 1, divisionWinnersTopSeeds: true, tiebreakers: ["h2h", "pointsFor"] };
+
+// Small hand-built league helper.
+function league(teams, games, divisions = [{ id: 0, name: "A" }, { id: 1, name: "B" }, { id: 2, name: "C" }]) {
+  return {
+    leagueName: "T", season: 2026, currentWeek: 99, regularSeasonWeeks: 14, playoffTeamCount: 6,
+    divisions,
+    teams: teams.map(([id, divisionId]) => ({ id, name: `T${id}`, divisionId })),
+    games: games.map(([week, homeId, awayId, homePts, awayPts]) => ({
+      week, homeId, awayId, homePts, awayPts, playoff: false,
+      winner: homePts > awayPts ? "HOME" : awayPts > homePts ? "AWAY" : "TIE",
+    })),
+  };
+}
+
+test("fixture: 6 seeds, unique teams, division winners on top, points seed is top PF of the rest", () => {
+  const r = computeStandings(normalize(makeFixture()), FORMAT);
+  assert.equal(r.seeds.length, 6);
+  assert.equal(new Set(r.seeds.map((t) => t.id)).size, 6);
+  assert.deepEqual(r.seeds.map((t) => t.via), [
+    "Division winner", "Division winner", "Division winner", "Best record", "Best record", "Most points",
+  ]);
+  const inIds = new Set(r.seeds.slice(0, 5).map((t) => t.id));
+  const rest = r.overall.filter((t) => !inIds.has(t.id));
+  const maxPF = Math.max(...rest.map((t) => t.pointsFor));
+  assert.equal(r.seeds[5].pointsFor, maxPF);
+  assert.equal(r.weeksPlayed, 12);
+});
+
+test("playoff and unplayed games are excluded from records", () => {
+  const r = computeStandings(normalize(makeFixture({ weeksPlayed: 17 })), FORMAT);
+  const games = r.overall.reduce((n, t) => n + t.wins + t.losses + t.ties, 0);
+  assert.equal(games, 12 * 14); // 14 regular-season weeks only
+});
+
+test("two-way tie broken by head-to-head even with fewer points", () => {
+  // T1 and T2 both 1-1; T1 beat T2 but has fewer points.
+  const l = league([[1, 0], [2, 0], [3, 1]], [
+    [1, 1, 2, 100, 90],
+    [2, 3, 1, 200, 50],
+    [3, 2, 3, 300, 10],
+  ]);
+  const div = computeStandings(l, FORMAT).divisions.find((d) => d.id === 0);
+  assert.equal(div.teams[0].id, 1);
+  assert.equal(div.teams[0].tiebreak, "head-to-head");
+});
+
+test("falls back to points for when teams never played", () => {
+  const l = league([[1, 0], [2, 0], [3, 1], [4, 1]], [
+    [1, 1, 3, 100, 90],
+    [1, 2, 4, 150, 90],
+  ]);
+  const div = computeStandings(l, FORMAT).divisions.find((d) => d.id === 0);
+  assert.equal(div.teams[0].id, 2);
+  assert.equal(div.teams[0].tiebreak, "points for");
+});
+
+test("3-way tie: H2H narrows, then re-evaluates the remaining pair", () => {
+  // T1,T2,T3 all 2-2. Among the three: T1 2-0, T2 1-1, T3 0-2? No - make T2 and T3 split.
+  // H2H among trio: T1 beats T2 and T3 (2-0). T2 vs T3 split 1-1 -> next restart is 2-way: H2H tied -> PF.
+  const l = league([[1, 0], [2, 0], [3, 0], [9, 1]], [
+    [1, 1, 2, 100, 90],
+    [2, 1, 3, 100, 90],
+    [3, 2, 3, 120, 80],
+    [4, 3, 2, 130, 70],
+    [5, 9, 1, 200, 10],
+    [6, 9, 1, 200, 10],
+    [7, 2, 9, 200, 100],
+    [8, 3, 9, 300, 100],
+  ]);
+  // Records: T1 2-2, T2 2-2, T3 2-2.
+  const div = computeStandings(l, FORMAT).divisions.find((d) => d.id === 0);
+  assert.deepEqual(div.teams.slice(0, 3).map((t) => [t.wins, t.losses]), [[2, 2], [2, 2], [2, 2]]);
+  assert.equal(div.teams[0].id, 1);
+  assert.equal(div.teams[0].tiebreak, "head-to-head");
+  // T2 PF = 90+120+70+200 = 480, T3 PF = 90+80+130+300 = 600 -> T3 second.
+  assert.equal(div.teams[1].id, 3);
+  assert.equal(div.teams[1].tiebreak, "points for");
+});
+
+// Trimmed real ESPN response (2026, mid week 13). League, team and owner names anonymized;
+// team 12 keeps messy whitespace to exercise name cleanup.
+import { readFileSync } from "node:fs";
+const real = JSON.parse(readFileSync(new URL("./fixtures/espn-2026-week13.json", import.meta.url)));
+
+test("real ESPN payload: normalize maps fields and names are trimmed", () => {
+  const n = normalize(real);
+  assert.equal(n.season, 2026);
+  assert.equal(n.currentWeek, 13);
+  assert.equal(n.regularSeasonWeeks, 14);
+  assert.equal(n.playoffTeamCount, 6);
+  assert.equal(n.divisions.length, 3);
+  assert.equal(n.teams.length, 12);
+  assert.ok(n.teams.every((t) => t.name === t.name.trim() && t.owner));
+  assert.equal(n.games.filter((g) => g.playoff).length, 0);
+});
+
+test("real ESPN payload: rebuilt records match ESPN's own records", () => {
+  const r = computeStandings(normalize(real), FORMAT);
+  assert.equal(r.weeksPlayed, 12);
+  for (const t of real.teams) {
+    const o = t.record.overall;
+    const m = r.overall.find((x) => x.id === t.id);
+    assert.equal(m.wins, o.wins, `team ${t.id} wins`);
+    assert.equal(m.losses, o.losses, `team ${t.id} losses`);
+    assert.ok(Math.abs(m.pointsFor - o.pointsFor) < 0.01, `team ${t.id} PF`);
+    assert.ok(Math.abs(m.pointsAgainst - o.pointsAgainst) < 0.01, `team ${t.id} PA`);
+  }
+});
+
+test("real ESPN payload: seeds after week 12 (H2H breaks ties, unlike ESPN's points rule)", () => {
+  const r = computeStandings(normalize(real), FORMAT);
+  assert.deepEqual(r.seeds.map((t) => t.id), [6, 10, 4, 11, 5, 7]);
+  assert.deepEqual(r.seeds.map((t) => t.via), [
+    "Division winner", "Division winner", "Division winner", "Best record", "Best record", "Most points",
+  ]);
+});

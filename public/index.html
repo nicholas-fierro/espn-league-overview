@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>League Overview</title>
+<style>
+  :root {
+    --bg: #0f1115; --panel: #171a21; --line: #262b36; --text: #e8eaf0; --muted: #8b93a7;
+    --div: #4f8cff; --rec: #2fbf71; --pts: #f2a93b; --out: #ff6b6b;
+  }
+  @media (prefers-color-scheme: light) {
+    :root { --bg: #f6f7f9; --panel: #fff; --line: #e3e6ec; --text: #161a22; --muted: #5d667a; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, -apple-system, Segoe UI, sans-serif; background: var(--bg); color: var(--text); }
+  main { max-width: 980px; margin: 0 auto; padding: 20px 16px 48px; }
+  header { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; justify-content: space-between; margin-bottom: 20px; }
+  h1 { margin: 0; font-size: 1.6rem; }
+  h2 { font-size: 1.05rem; margin: 28px 0 10px; letter-spacing: .02em; }
+  .sub { color: var(--muted); font-size: .9rem; }
+  select { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font: inherit; }
+  .grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .seed { display: flex; gap: 12px; align-items: center; border-left: 4px solid var(--c); }
+  .seed .n { font-size: 1.5rem; font-weight: 700; width: 1.6em; text-align: center; color: var(--c); }
+  .seed .name { font-weight: 600; }
+  .badge { display: inline-block; font-size: .72rem; font-weight: 600; padding: 1px 7px; border-radius: 99px; color: var(--c); border: 1px solid var(--c); margin-right: 6px; }
+  .note { color: var(--muted); font-size: .8rem; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin-top: 6px; }
+  .legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--c); margin-right: 6px; vertical-align: -1px; }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  th, td { padding: 7px 8px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { color: var(--muted); font-weight: 500; font-size: .8rem; }
+  th:nth-child(2), td:nth-child(2) { text-align: left; white-space: normal; }
+  td:first-child, th:first-child { text-align: center; width: 2.2em; }
+  .tablewrap { overflow-x: auto; }
+  tr.in td:nth-child(2) { font-weight: 600; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--c); margin-right: 6px; }
+  .bubble td:last-child { color: var(--out); }
+  .err { border-color: var(--out); color: var(--out); }
+  .div-tables { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  .div-tables h3 { margin: 0 0 6px; font-size: .95rem; }
+  @media (max-width: 520px) {
+    th:nth-child(5), td:nth-child(5) { display: none; }
+    th, td { padding: 7px 5px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1 id="title">League Overview</h1>
+      <div class="sub" id="status">Loading…</div>
+    </div>
+    <label class="sub">Season <select id="season"></select></label>
+  </header>
+  <div id="app"></div>
+</main>
+
+<script type="module">
+const COLORS = { "Division winner": "var(--div)", "Best record": "var(--rec)", "Most points": "var(--pts)" };
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const rec = (t) => `${t.wins}-${t.losses}${t.ties ? "-" + t.ties : ""}`;
+const pts = (n) => n.toFixed(2);
+const ordinal = (n) => n + (["th", "st", "nd", "rd"][(n % 100 - 20) % 10] || ["th", "st", "nd", "rd"][n % 100] || "th");
+
+const params = new URLSearchParams(location.search);
+const thisYear = new Date().getFullYear();
+const seasonSel = $("#season");
+for (let y = thisYear; y >= 2018; y--) seasonSel.add(new Option(y, y));
+seasonSel.value = params.get("season") || thisYear;
+seasonSel.onchange = () => { params.set("season", seasonSel.value); history.replaceState(null, "", "?" + params); load(); };
+
+async function load() {
+  $("#status").textContent = "Loading…";
+  try {
+    const res = await fetch(`/api/league?season=${seasonSel.value}`);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || res.statusText);
+    render(data);
+  } catch (e) {
+    $("#status").textContent = "";
+    $("#app").innerHTML = `<div class="card err">Couldn't load league data: ${esc(e.message)}</div>`;
+  }
+}
+
+function render(d) {
+  document.title = `${d.leagueName} · ${d.season}`;
+  $("#title").textContent = d.leagueName;
+  const done = d.regularSeasonWeeks && d.weeksPlayed >= d.regularSeasonWeeks;
+  $("#status").textContent = done
+    ? `${d.season} regular season final`
+    : `${d.season} · through week ${d.weeksPlayed}${d.regularSeasonWeeks ? ` of ${d.regularSeasonWeeks}` : ""} · if the season ended today`;
+
+  const seedCards = d.seeds.map((t) => `
+    <div class="card seed" style="--c:${COLORS[t.via]}">
+      <div class="n">${t.seed}</div>
+      <div>
+        <div class="name">${esc(t.name)}</div>
+        <div class="note"><span class="badge">${t.via}</span>${rec(t)} · ${pts(t.pointsFor)} PF${t.owner ? " · " + esc(t.owner) : ""}</div>
+        ${t.tiebreak ? `<div class="note">Won ${t.tiedWith + 1}-way tie on ${esc(t.tiebreak)}</div>` : ""}
+      </div>
+    </div>`).join("");
+
+  const f = d.format;
+  const legend = `<div class="legend">
+    <span style="--c:var(--div)">Division winners</span>
+    <span style="--c:var(--rec)">${f.recordWildcards} best records</span>
+    <span style="--c:var(--pts)">${f.pointsWildcards === 1 ? "Highest scorer" : f.pointsWildcards + " highest scorers"} left</span>
+    <span>Tiebreakers: ${f.tiebreakers.join(" → ")}</span>
+  </div>`;
+
+  const bubble = `
+    <div class="grid">
+      <div class="card"><h3 style="margin:0 0 6px;font-size:.95rem">Chasing the record spots</h3>
+        <table class="bubble"><tr><th></th><th>Team</th><th>Rec</th><th>GB</th></tr>
+        ${d.bubble.record.map((t, i) => `<tr><td>${i + 1}</td><td>${esc(t.name)}</td><td>${rec(t)}</td><td>${t.gamesBack ?? "–"}</td></tr>`).join("")}
+        </table></div>
+      <div class="card"><h3 style="margin:0 0 6px;font-size:.95rem">Chasing the points spot</h3>
+        <table class="bubble"><tr><th></th><th>Team</th><th>PF</th><th>Back</th></tr>
+        ${d.bubble.points.map((t, i) => `<tr><td>${i + 1}</td><td>${esc(t.name)}</td><td>${pts(t.pointsFor)}</td><td>${t.pointsBack != null ? pts(t.pointsBack) : "–"}</td></tr>`).join("")}
+        </table></div>
+    </div>`;
+
+  const row = (t, i) => `<tr class="${t.seed ? "in" : ""}">
+    <td>${i + 1}</td>
+    <td>${t.seed ? `<span class="dot" style="--c:${COLORS[t.via]}" title="${t.via}"></span>` : ""}${esc(t.name)}</td>
+    <td>${rec(t)}</td><td>${pts(t.pointsFor)}</td><td>${pts(t.pointsAgainst)}</td>
+    <td>${t.seed ? ordinal(t.seed) : ""}</td></tr>`;
+  const head = `<tr><th>#</th><th>Team</th><th>Rec</th><th>PF</th><th>PA</th><th>Seed</th></tr>`;
+  const seedOf = new Map(d.overall.map((t) => [t.id, t]));
+
+  const divs = d.divisions.length > 1 ? `<h2>Divisions</h2><div class="div-tables">${d.divisions.map((dv) => `
+    <div class="card"><h3>${esc(dv.name)}</h3><div class="tablewrap"><table>${head}
+      ${dv.teams.map((t, i) => row(seedOf.get(t.id), i)).join("")}</table></div></div>`).join("")}</div>` : "";
+
+  $("#app").innerHTML = `
+    <h2>Playoff picture</h2>${legend}
+    <div class="grid" style="margin-top:10px">${seedCards}</div>
+    <h2>On the bubble</h2>${bubble}
+    ${divs}
+    <h2>Full standings</h2>
+    <div class="card tablewrap"><table>${head}${d.overall.map(row).join("")}</table></div>`;
+}
+
+load();
+</script>
+</body>
+</html>
