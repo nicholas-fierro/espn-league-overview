@@ -31,9 +31,18 @@ cp .env.example .env.local   # fill in LEAGUE_ID (and cookies if private)
 npm run dev          # real ESPN data
 ```
 
-Deploy: `vercel` (framework preset "Other"), then set env vars in the project:
-`LEAGUE_ID`, optional `SEASON`, and for private leagues `ESPN_S2` + `SWID`
-(from your browser cookies on espn.com while signed in). Cookies expire periodically;
-a 401/403 error on the page means refresh them.
+## Deploy
+
+The Vercel project is connected to this GitHub repo:
+
+- Push to `main`: production deploy.
+- Push any other branch or open a PR: preview deploy (behind Vercel login).
+
+Env vars live in the Vercel project (Production and Preview): `LEAGUE_ID`, optional
+`SEASON`, and for private leagues `ESPN_S2` + `SWID` (from your browser cookies on
+espn.com while signed in). `SWID` is a fixed account ID; `espn_s2` is a session token
+that dies on sign-out, password change, or its cookie expiry. A 401/403 error on the
+page means replace it in Vercel (`vercel env rm ESPN_S2` then `vercel env add ESPN_S2`
+for each environment) and redeploy.
 
 ESPN's API is unofficial and can change without notice.
