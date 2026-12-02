@@ -321,6 +321,62 @@
     .shame { grid-template-columns: 72px 1fr; }
     .shame .lg { width: 72px; height: 72px; }
   }
+  /* ---------- team pop-up ---------- */
+  [data-team] { cursor: pointer; }
+  [data-team]:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .tm .t:hover, .shame .who:hover { text-decoration: underline; text-decoration-color: rgba(255, 210, 94, .6); text-underline-offset: 3px; }
+  dialog.team-modal {
+    width: min(640px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); padding: 0; border: 1px solid var(--line); border-radius: 16px;
+    background: linear-gradient(180deg, var(--panel-2), var(--panel)); color: var(--chalk); box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .9);
+  }
+  dialog.team-modal::backdrop { background: rgba(3, 7, 5, .72); backdrop-filter: blur(3px); }
+  .tmod { position: relative; padding: 22px 22px 20px; }
+  .tmod-x { position: absolute; right: 12px; top: 12px; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: rgba(0, 0, 0, .3); color: var(--chalk); font-size: 1.2rem; line-height: 1; cursor: pointer; }
+  .tmod-x:hover { border-color: var(--gold); color: var(--gold); }
+  .tmod-head { display: grid; grid-template-columns: 96px 1fr; gap: 16px; align-items: center; padding-right: 36px; }
+  .tmod-head .lg { width: 96px; height: 96px; border-radius: 14px; overflow: hidden; border: 1px solid rgba(255, 255, 255, .15); box-shadow: 0 10px 24px -12px rgba(0, 0, 0, .9); }
+  .tmod-head .lg img, .tmod-head .lg .mono { width: 100%; height: 100%; object-fit: cover; }
+  .tmod-head .lg .mono { font-size: 1.8rem; }
+  .tmod-k { font: 700 .72rem/1 var(--cond); letter-spacing: .26em; text-transform: uppercase; color: var(--gold); }
+  .tmod-org { font: 400 clamp(1.9rem, 7vw, 2.6rem)/1 var(--display); text-transform: uppercase; letter-spacing: .01em; margin-top: 4px; }
+  .tmod-team { font: 700 1.05rem/1.2 var(--cond); letter-spacing: .03em; color: var(--muted); margin-top: 4px; }
+  .tmod-team b { color: var(--chalk); }
+  .tmod-career { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 18px; }
+  .tmod-career > div { background: rgba(0, 0, 0, .25); border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; }
+  .tmod-career .v { font: 400 1.35rem/1 var(--display); letter-spacing: .02em; }
+  .tmod-career .l { font: 700 .66rem/1.2 var(--cond); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+  .tmod-career .y { font: 500 .72rem/1.25 var(--cond); color: var(--muted); margin-top: 3px; }
+  .tmod-career .gold .v { color: var(--gold); }
+  .tmod-career .poo .v { color: #e0a85a; }
+  .tmod-years { display: flex; gap: 6px; overflow-x: auto; margin: 18px -22px 0; padding: 4px 22px 8px; scrollbar-width: thin; }
+  .tmod-years button {
+    flex: none; display: grid; justify-items: center; gap: 4px; width: 58px; padding: 6px 4px 5px; border-radius: 10px; cursor: pointer;
+    border: 1px solid var(--line); background: rgba(0, 0, 0, .25); color: var(--muted); font: 700 .78rem/1 var(--cond); letter-spacing: .06em;
+  }
+  .tmod-years button .yl { width: 36px; height: 36px; border-radius: 7px; overflow: hidden; position: relative; }
+  .tmod-years button .yl img, .tmod-years button .yl .mono { width: 100%; height: 100%; object-fit: cover; font-size: .7rem; }
+  .tmod-years button .badge { position: absolute; right: -2px; bottom: -3px; font-size: .8rem; }
+  .tmod-years button[aria-pressed="true"] { border-color: var(--gold); color: var(--chalk); background: rgba(255, 210, 94, .1); }
+  .tmod-years button:hover { color: var(--chalk); }
+  .tmod-season { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 14px; }
+  .tmod-finish { display: inline-flex; align-items: center; gap: 8px; font: 400 1.2rem/1 var(--display); letter-spacing: .03em; text-transform: uppercase; padding: 7px 11px 6px; border-radius: 8px; border: 1px solid var(--line); background: rgba(0, 0, 0, .25); }
+  .tmod-finish.champion { color: var(--gold); border-color: rgba(255, 210, 94, .6); }
+  .tmod-finish.runnerUp { color: #d6dde3; }
+  .tmod-finish.last { color: #e0a85a; border-color: rgba(224, 168, 90, .6); }
+  .tmod-finish.pending { color: var(--muted); font-family: "Caveat", cursive; font-size: 1.3rem; text-transform: none; letter-spacing: 0; border-style: dashed; }
+  .tmod-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 14px; margin-top: 14px; }
+  .tmod-stats .l { font: 700 .66rem/1 var(--cond); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .tmod-stats .v { font: 600 1.05rem/1.3 var(--cond); letter-spacing: .02em; margin-top: 3px; }
+  .tmod-stats .v .pill { display: inline-block; font: 700 .66rem/1 var(--cond); letter-spacing: .1em; text-transform: uppercase; color: var(--c); border: 1px solid var(--c); border-radius: 3px; padding: 2px 4px 1px; margin-left: 4px; vertical-align: 2px; }
+  .tmod-msg { padding: 30px 0; text-align: center; color: var(--muted); font: 600 .9rem/1.4 var(--cond); letter-spacing: .06em; }
+  @media (max-width: 520px) {
+    .tmod { padding: 18px 16px 16px; }
+    .tmod-head { grid-template-columns: 72px 1fr; gap: 12px; }
+    .tmod-head .lg { width: 72px; height: 72px; }
+    .tmod-career { grid-template-columns: repeat(2, 1fr); }
+    .tmod-years { margin: 16px -16px 0; padding: 4px 16px 8px; }
+    .tmod-stats { grid-template-columns: repeat(2, 1fr); }
+  }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
@@ -341,6 +397,7 @@
     <nav class="seasons" id="seasons" aria-label="Season"></nav>
   </header>
   <div id="app"><div class="skeleton"></div></div>
+  <dialog id="team-modal" class="team-modal" aria-label="Team history"><div class="tmod" id="tmod"></div></dialog>
   <footer>Unofficial · data from ESPN fantasy · refreshed every 5 minutes</footer>
 </main>
 
@@ -461,7 +518,7 @@ function tile(t, id, mode = "winners", pencil = false) {
   const lock = lockState(t, mode, pencil);
   const via = mode === "winners" ? viaById.get(t.id) : null;
   const tips = [lock?.tip, via && `${via.via}${via.tiebreak ? ` (won a ${via.tiedWith + 1}-way tie on ${via.tiebreak})` : ""}`].filter(Boolean);
-  return `<div class="tile ${cls}${shame ? " shamed" : ""}${lock ? " " + lock.cls : ""}${via ? " via" : ""}" style="--c:${color(t.id)}${via ? `;--v:${VIA[via.via].c}` : ""}" ${id ? `data-k="${id}"` : ""} title="${esc([t.name, ...tips].join(" · "))}">
+  return `<div data-team="${t.id}" tabindex="0" role="button" class="tile ${cls}${shame ? " shamed" : ""}${lock ? " " + lock.cls : ""}${via ? " via" : ""}" style="--c:${color(t.id)}${via ? `;--v:${VIA[via.via].c}` : ""}" ${id ? `data-k="${id}"` : ""} title="${esc([t.name, ...tips].join(" · "))}">
     ${lock?.stamp ? `<span class="stamp">${lock.stamp[0]}</span>` : lock ? `<span class="pencil-mark" aria-hidden="true">${lock.note ? lock.note + " " : ""}✎</span>` : ""}
     <div class="logo">${t.seed ? `<span class="seed">${t.seed}</span>` : ""}${logo(t)}</div>
     <div class="meta"><div class="nm">${shame ? `<span class="em">${SHAME_L} </span>` : ""}${esc(t.name)}${shame ? `<span class="em"> ${SHAME_R}</span>` : ""}</div>${t.score != null ? `<div class="sc">${pts(t.score)}</div>` : t.rec ? `<div class="rc">${t.rec}</div>` : ""}</div>
@@ -577,7 +634,7 @@ function render(d) {
 
 
   const mark = (t) => { const st = clinch?.status?.[t.id]; return st ? `<b class="cl cl-${st}" title="${STAMP[st][1]}">${st}</b>` : ""; };
-  const tm = (t) => `<div class="tm"><div class="lg">${logo(t)}</div>${t.seed ? `<i class="dot" style="--c:${VIA[t.via].c}" title="${t.via}"></i>` : ""}${nameHTML(t)}${mark(t)}</div>`;
+  const tm = (t) => `<div class="tm" data-team="${t.id}" tabindex="0" role="button"><div class="lg">${logo(t)}</div>${t.seed ? `<i class="dot" style="--c:${VIA[t.via].c}" title="${t.via}"></i>` : ""}${nameHTML(t)}${mark(t)}</div>`;
 
   const bubble = `<div class="cards">
     <div class="card"><h3>Chasing the record spots</h3>
@@ -593,7 +650,7 @@ function render(d) {
   const last = lastId ? byId.get(lastId) : null;
   const shame = last ? `<section class="sec">
     <div class="sec-h"><h2>Hall of Shame</h2><span class="rule"></span></div>
-    <div class="shame">
+    <div class="shame" data-team="${last.id}" tabindex="0" role="button">
       <span class="flies" aria-hidden="true">🪰 🪰</span>
       <div class="lg">${logo(last)}</div>
       <div>
@@ -671,6 +728,108 @@ const setHelp = (open) => { helpPop.hidden = !open; helpBtn.setAttribute("aria-e
 helpBtn.onclick = (e) => { e.stopPropagation(); setHelp(helpPop.hidden); };
 document.addEventListener("click", (e) => { if (!helpPop.hidden && !helpPop.contains(e.target)) setHelp(false); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") setHelp(false); });
+
+// ---------- team pop-up: a franchise's history, opened from any team ----------
+// Opens on the season selected on the page; the year strip inside switches seasons
+// without touching the page. Closing forgets that choice.
+const modal = $("#team-modal");
+let historyData = null, historyErr = null, historyReq = null;
+let modalTeam = null, modalYear = null;
+
+function loadHistory() {
+  historyReq ??= fetch(`/api/history?v=${API_VERSION}`)
+    .then(async (res) => {
+      if (res.status === 401) { location.href = "/login.html?next=" + encodeURIComponent(location.pathname + location.search); return; }
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || res.statusText);
+      historyData = data;
+    })
+    .catch((e) => { historyErr = e.message; historyReq = null; })
+    .then(() => { if (modal.open) renderModal(); });
+  return historyReq;
+}
+
+function openTeam(id) {
+  modalTeam = id;
+  modalYear = season;
+  renderModal();
+  if (!modal.open) modal.showModal();
+  if (!historyData) loadHistory();
+}
+
+const FINISH_ICON = { champion: "🏆", runnerUp: "🥈", last: "💩" };
+
+function renderModal() {
+  const box = $("#tmod");
+  const close = `<button class="tmod-x" type="button" aria-label="Close" data-close>×</button>`;
+  const f = historyData?.franchises.find((x) => x.id === modalTeam);
+  if (!f) {
+    // Until the history arrives, show the team as it is on the page.
+    const t = current?.overall.find((x) => x.id === modalTeam);
+    box.innerHTML = `${close}
+      ${t ? `<div class="tmod-head"><div class="lg">${logo(t)}</div><div><div class="tmod-k">Franchise</div><div class="tmod-org">${esc(t.name)}</div></div></div>` : ""}
+      <div class="tmod-msg">${historyErr ? `Couldn't load team history: ${esc(historyErr)}` : "Pulling the record books…"}</div>`;
+    return;
+  }
+  const years = Object.keys(f.seasons).map(Number).sort((a, b) => b - a);
+  if (!f.seasons[modalYear]) modalYear = years.find((y) => y <= modalYear) ?? years[0];
+  const r = { id: f.id, ...f.seasons[modalYear] };
+  const c = f.career;
+  const yrs = (list) => list.length ? list.join(", ") : "None yet";
+  const fin = r.finish;
+  const finCls = fin.done ? fin.kind : "pending";
+
+  box.innerHTML = `${close}
+    <div class="tmod-head">
+      <div class="lg">${logo(r)}</div>
+      <div>
+        <div class="tmod-k">Franchise</div>
+        <div class="tmod-org">${esc(f.org ?? r.name)}</div>
+        <div class="tmod-team"><b>${esc(r.name)}</b> · ${modalYear}</div>
+      </div>
+    </div>
+    <div class="tmod-career">
+      <div class="gold"><div class="v">${c.titles.length}</div><div class="l">Titles</div><div class="y">${yrs(c.titles)}</div></div>
+      <div><div class="v">${c.playoffs.length}</div><div class="l">Playoff trips</div><div class="y">of ${c.completed} finished seasons</div></div>
+      <div class="poo"><div class="v">${c.lastPlaces.length}</div><div class="l">Last places</div><div class="y">${yrs(c.lastPlaces)}</div></div>
+      <div><div class="v">${c.wins}-${c.losses}${c.ties ? "-" + c.ties : ""}</div><div class="l">All-time record</div><div class="y">${pts1(c.pointsFor)} pts since ${years[years.length - 1]}</div></div>
+    </div>
+    <div class="tmod-years" role="group" aria-label="Season">
+      ${years.map((y) => { const s = f.seasons[y]; const icon = s.finish.done ? FINISH_ICON[s.finish.kind] : "";
+        return `<button type="button" data-year="${y}" aria-pressed="${y === modalYear}" title="${esc(s.name)} · ${esc(s.finish.label)}">
+          <span class="yl">${logo({ id: f.id, ...s })}${icon ? `<span class="badge">${icon}</span>` : ""}</span>${y}</button>`; }).join("")}
+    </div>
+    <div class="tmod-season">
+      <span class="tmod-finish ${finCls}">${FINISH_ICON[fin.kind] && fin.done ? FINISH_ICON[fin.kind] + " " : ""}${esc(fin.label)}</span>
+      <div class="tmod-stats">
+        <div><div class="l">Record</div><div class="v">${rec(r)}</div></div>
+        <div><div class="l">Points for</div><div class="v">${pts(r.pointsFor)}</div></div>
+        <div><div class="l">Points against</div><div class="v">${pts(r.pointsAgainst)}</div></div>
+        <div><div class="l">${r.final ? "Regular season" : "Standing now"}</div><div class="v">${ordinal(r.rank)} of ${r.teams}</div></div>
+        <div><div class="l">Division</div><div class="v">${r.division ? `${ordinal(r.division.rank)} in ${esc(r.division.name)}` : "–"}</div></div>
+        <div><div class="l">${r.final ? "Seed" : "Projected seed"}</div><div class="v">${r.seed ? `${ordinal(r.seed)}<span class="pill" style="--c:${VIA[r.via].c}">${VIA[r.via].short}</span>` : "–"}</div></div>
+      </div>
+    </div>`;
+  box.querySelector(`.tmod-years [aria-pressed="true"]`)?.scrollIntoView({ block: "nearest", inline: "center" });
+}
+
+$("#tmod").addEventListener("click", (e) => {
+  const y = e.target.closest("[data-year]");
+  if (y) { modalYear = Number(y.dataset.year); renderModal(); return; }
+  if (e.target.closest("[data-close]")) modal.close();
+});
+modal.addEventListener("click", (e) => { if (e.target === modal) modal.close(); }); // backdrop
+modal.addEventListener("close", () => { modalTeam = null; modalYear = null; });
+
+document.addEventListener("click", (e) => {
+  const el = e.target.closest("[data-team]");
+  if (el && !modal.contains(el)) openTeam(Number(el.dataset.team));
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  const el = e.target.closest?.("[data-team]");
+  if (el && !modal.contains(el)) { e.preventDefault(); openTeam(Number(el.dataset.team)); }
+});
 
 let rz;
 addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(wires, 80); });

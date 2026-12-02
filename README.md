@@ -24,6 +24,10 @@ final rank once the season is over, otherwise the bottom of the standings) is sh
 - `lib/clinch.js` – while regular-season games remain: who has clinched a bye, division,
   playoff spot or elimination (`status`), and separately whose exact 1-12 position is
   locked (`seedLock`). The bracket inks a team in only when its seed is locked.
+- `api/history.js` + `lib/history.js` – every franchise's season-by-season record, finish and
+  career totals, for the team pop-up (click any team). A franchise is its ESPN team id, which
+  hasn't changed since 2016. Owner nicknames come from the `ORG_NAMES` env var
+  (`{"1":"Name",...}`), never the repo; without it the pop-up uses team names.
 - `api/logo.js` – proxies custom logos from ESPN's image host, which need the league
   cookies. Only that host is allowed.
 - `lib/standings.js` – records are rebuilt from completed regular-season matchups
@@ -64,7 +68,7 @@ the cookie too. A correct login sets an HttpOnly cookie for 1 year. Changing
 `SITE_PASSWORD` signs everyone out. Locally, leaving it unset turns the gate off.
 
 Env vars live in the Vercel project (Production and Preview): `SITE_PASSWORD`, `LEAGUE_ID`, optional
-`SEASON`, and for private leagues `ESPN_S2` + `SWID` (from your browser cookies on
+`SEASON`, optional `ORG_NAMES` (owner nicknames for the team pop-up), and for private leagues `ESPN_S2` + `SWID` (from your browser cookies on
 espn.com while signed in). `SWID` is a fixed account ID; `espn_s2` is a session token
 that dies on sign-out, password change, or its cookie expiry. A 401/403 error on the
 page means replace it in Vercel (`vercel env rm ESPN_S2` then `vercel env add ESPN_S2`

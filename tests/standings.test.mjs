@@ -311,3 +311,25 @@ test("clinch: seed lock is separate from clinching a side", () => {
   assert.equal(status[9], "e");
   assert.equal(seedLock[9], undefined);
 });
+
+test("history: franchises carry titles and last places from every replayed season", async () => {
+  const { buildHistory, parseOrgNames } = await import("../lib/history.js");
+  const bySeason = Object.fromEntries(Object.keys(expected).map((y) => [y, computeStandings(normalize(season(y)))]));
+  bySeason[2026] = computeStandings(normalize(real));
+  const h = buildHistory(bySeason, parseOrgNames('{"10":"Org Ten"}'));
+  assert.deepEqual(h.seasons, [2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]);
+  assert.equal(h.franchises.length, 12);
+  for (const [y, want] of Object.entries(expected)) {
+    assert.ok(h.franchises.find((f) => f.id === want.champion).career.titles.includes(+y), `${y} title`);
+    assert.ok(h.franchises.find((f) => f.id === want.last).career.lastPlaces.includes(+y), `${y} last`);
+  }
+  const ten = h.franchises.find((f) => f.id === 10);
+  assert.equal(ten.org, "Org Ten");
+  assert.equal(h.franchises.find((f) => f.id === 1).org, null);
+  assert.equal(ten.seasons[2025].finish.kind, "champion");
+  // 2026 is still in the regular season: nothing final, and it doesn't count as a finished season.
+  assert.equal(ten.seasons[2026].finish.done, false);
+  assert.equal(ten.career.completed, 10);
+  // Bad JSON in the env var just means no nicknames.
+  assert.deepEqual(parseOrgNames("{oops"), {});
+});

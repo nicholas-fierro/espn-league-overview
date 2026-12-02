@@ -5,6 +5,7 @@ import http from "node:http";
 import { readFile } from "node:fs/promises";
 import { existsSync, readFileSync } from "node:fs";
 import { GET } from "../api/league.js";
+import { GET as historyGET } from "../api/history.js";
 import { GET as logoGET } from "../api/logo.js";
 import { POST as loginPOST } from "../api/login.js";
 import middleware, { config as mwConfig } from "../middleware.js";
@@ -47,6 +48,11 @@ http
       const r = await logoGET(new Request(url, { headers }));
       res.writeHead(r.status, Object.fromEntries(r.headers));
       return res.end(Buffer.from(await r.arrayBuffer()));
+    }
+    if (url.pathname === "/api/history") {
+      const r = await historyGET(new Request(url, { headers }));
+      res.writeHead(r.status, Object.fromEntries(r.headers));
+      return res.end(await r.text());
     }
     if (url.pathname === "/api/league") {
       if (process.env.MOCK) {
