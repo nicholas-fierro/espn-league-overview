@@ -3,6 +3,7 @@
 import { fetchLeague } from "../lib/espn.js";
 import { computeStandings } from "../lib/standings.js";
 import { isAuthed } from "../lib/auth.js";
+import { FIRST_SEASON } from "../lib/config.js";
 
 export async function GET(request) {
   if (!(await isAuthed(request))) return new Response(JSON.stringify({ error: "Password required" }), { status: 401, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
@@ -13,8 +14,8 @@ export async function GET(request) {
   );
 
   if (!leagueId) return json({ error: "LEAGUE_ID env var is not set" }, 500);
-  if (!Number.isInteger(season) || season < 2018 || season > 2100) {
-    return json({ error: "season must be 2018 or later" }, 400);
+  if (!Number.isInteger(season) || season < FIRST_SEASON || season > 2100) {
+    return json({ error: `season must be ${FIRST_SEASON} or later` }, 400);
   }
 
   try {

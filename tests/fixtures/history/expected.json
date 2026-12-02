@@ -1,0 +1,42 @@
+{
+ "2016": {
+  "champion": 7,
+  "last": 4
+ },
+ "2017": {
+  "champion": 2,
+  "last": 6
+ },
+ "2018": {
+  "champion": 5,
+  "last": 12
+ },
+ "2019": {
+  "champion": 10,
+  "last": 12
+ },
+ "2020": {
+  "champion": 2,
+  "last": 12
+ },
+ "2021": {
+  "champion": 8,
+  "last": 2
+ },
+ "2022": {
+  "champion": 3,
+  "last": 1
+ },
+ "2023": {
+  "champion": 12,
+  "last": 11
+ },
+ "2024": {
+  "champion": 7,
+  "last": 3
+ },
+ "2025": {
+  "champion": 10,
+  "last": 5
+ }
+}

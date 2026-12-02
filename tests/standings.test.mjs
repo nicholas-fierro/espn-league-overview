@@ -143,17 +143,48 @@ test("seasons from 2025 use the league format", () => {
   assert.equal(computeStandings(normalize(real)).format.name, "League format");
 });
 
-test("completed season: bracket is the one ESPN ran, with the real champion", () => {
-  const r = computeStandings(normalize(real2024));
-  const b = r.bracket;
-  assert.equal(b.kind, "actual");
-  // 2024: 1 beat 4 and 3 in the final; 3 upset 2 in the semis.
-  assert.deepEqual(b.left.wildcard.teams.map((t) => t.seed), [4, 5]);
-  assert.deepEqual(b.right.wildcard.teams.map((t) => t.seed), [3, 6]);
-  assert.equal(b.final.status, "final");
-  assert.equal(b.champion.seed, 1);
-  assert.equal(b.champion.id, real2024.teams.find((t) => t.rankCalculatedFinal === 1).id);
-  assert.deepEqual(b.final.teams.map((t) => t.won), [true, false]);
+// Every season on ESPN, anonymized (ids and scores only), with the champion and last
+// place from the league's own records. The league settles both brackets itself.
+const expected = JSON.parse(readFileSync(new URL("./fixtures/history/expected.json", import.meta.url)));
+const season = (y) => JSON.parse(readFileSync(new URL(`./fixtures/history/espn-${y}.json`, import.meta.url)));
+
+test("history: replayed playoff bracket gives the league's champion every season 2016-2025", () => {
+  for (const [y, want] of Object.entries(expected)) {
+    const r = computeStandings(normalize(season(y)));
+    assert.equal(r.bracket.kind, "actual", y);
+    assert.equal(r.bracket.champion?.id, want.champion, `${y} champion`);
+  }
+});
+
+test("history: toilet bowl gives the league's last place 2016-2024; 2025 uses the recorded override", () => {
+  for (const [y, want] of Object.entries(expected)) {
+    const r = computeStandings(normalize(season(y)));
+    assert.equal(r.lastPlace.id, want.last, `${y} last place`);
+    if (+y < 2025) {
+      assert.equal(r.lastPlace.basis, "toilet", y);
+      assert.equal(r.toiletBowl.result.id, want.last, `${y} toilet bowl loser`);
+    } else {
+      assert.equal(r.lastPlace.basis, "record", y);
+    }
+  }
+});
+
+test("history: 2016-2017 had 4 divisions, so 4 division winners and 2 wildcards", () => {
+  for (const y of [2016, 2017]) {
+    const r = computeStandings(normalize(season(y)));
+    assert.deepEqual(r.seeds.map((t) => t.via), [
+      "Division winner", "Division winner", "Division winner", "Division winner", "Best record", "Best record",
+    ]);
+  }
+});
+
+test("2025: the league's bracket uses its own seeds, not the ones ESPN ran", () => {
+  const r = computeStandings(normalize(season(2025)));
+  const tiers = season(2025).schedule.filter((g) => g.playoffTierType === "WINNERS_BRACKET");
+  const espnFinal = tiers.filter((g) => g.matchupPeriodId === 17)[0];
+  const espnChamp = espnFinal.winner === "HOME" ? espnFinal.home.teamId : espnFinal.away.teamId;
+  assert.notEqual(r.bracket.champion.id, espnChamp);
+  assert.equal(r.seeds[5].via, "Most points");
 });
 
 test("in-progress season: bracket is projected from computed seeds", () => {
@@ -167,10 +198,11 @@ test("in-progress season: bracket is projected from computed seeds", () => {
   assert.equal(b.champion, null);
 });
 
-test("last place: ESPN's final rank when the season is over, else bottom of standings", () => {
-  const done = computeStandings(normalize(real2024));
-  assert.deepEqual(done.lastPlace, { id: real2024.teams.find((t) => t.rankCalculatedFinal === 12).id, basis: "final" });
+test("in-progress season: toilet bowl is projected and last place is the bottom of the standings", () => {
   const live = computeStandings(normalize(real));
+  assert.equal(live.toiletBowl.kind, "projected");
+  assert.deepEqual(live.toiletBowl.left.wildcard.teams.map((t) => t.seed), [8, 9]);
+  assert.deepEqual(live.toiletBowl.right.wildcard.teams.map((t) => t.seed), [7, 10]);
   assert.deepEqual(live.lastPlace, { id: live.overall.at(-1).id, basis: "standings" });
 });
 

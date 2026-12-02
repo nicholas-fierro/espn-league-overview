@@ -210,6 +210,45 @@
   .shame .flies { position: absolute; right: 16px; bottom: 10px; font-size: 1.1rem; letter-spacing: 6px; opacity: .8; animation: buzz 3s ease-in-out infinite; }
   @keyframes buzz { 0%, 100% { transform: translate(0, 0) rotate(0); } 25% { transform: translate(-6px, 3px) rotate(-6deg); } 50% { transform: translate(4px, -2px) rotate(4deg); } 75% { transform: translate(-2px, -4px); } }
 
+  /* ---------- help popover ---------- */
+  .ticker-row { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+  .ticker-row .ticker { margin-top: 0; }
+  .help { position: relative; }
+  .help-btn {
+    width: 24px; height: 24px; border-radius: 50%; border: 1px solid #3a5a4b; background: rgba(16, 31, 26, .8); cursor: pointer;
+    font: 700 .85rem/1 var(--cond); color: var(--gold); display: grid; place-items: center; padding: 0;
+  }
+  .help-btn:hover, .help-btn[aria-expanded="true"] { background: var(--gold); color: var(--ink); border-color: var(--gold); }
+  .help-pop {
+    position: absolute; z-index: 20; top: 32px; left: -8px; width: min(460px, calc(100vw - 28px));
+    padding: 16px 18px; border-radius: 12px; background: #0f201a; border: 1px solid #2f5244;
+    box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .95); font: 400 .9rem/1.45 var(--body); color: #d5e0d8;
+  }
+  .help-pop h4 { margin: 0 0 8px; font: 400 1.25rem/1 var(--display); text-transform: uppercase; letter-spacing: .02em; color: var(--chalk); }
+  .help-pop p { margin: 0 0 9px; }
+  .help-pop b { color: var(--chalk); font-weight: 600; }
+  .help-pop .src { margin: 10px 0 0; font: 600 .78rem/1.3 var(--cond); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  @media (max-width: 520px) { .help { position: static; } .ticker-row { position: relative; } .help-pop { left: 0; } }
+
+  /* ---------- toilet bowl ---------- */
+  .stage.bowl {
+    margin-top: 18px;
+    background:
+      radial-gradient(520px 260px at 50% 46%, rgba(200, 150, 70, .18), transparent 70%),
+      linear-gradient(180deg, #241a0e, #140f08 75%);
+    border-color: #5a4220;
+  }
+  .stage.bowl .stage-title .yr, .stage.bowl .center .round, .stage.bowl .champ .lbl { color: #d9a556; }
+  .stage.bowl .stage-title .big { font-size: clamp(1.8rem, 5vw, 2.8rem); }
+  .stage.bowl svg.wires path.hot { stroke: #b07a33; filter: drop-shadow(0 0 4px rgba(176, 122, 51, .6)); }
+  .toilet { filter: drop-shadow(0 0 18px rgba(200, 150, 70, .3)); }
+  .bowl-note { margin: 10px 4px 0; font: 500 .9rem/1.4 var(--cond); letter-spacing: .03em; color: #c7b28f; }
+  .tile.sunk { border-color: rgba(176, 122, 51, .9); box-shadow: 0 0 0 1px rgba(176, 122, 51, .45), 0 10px 24px -12px rgba(176, 122, 51, .6); }
+  .tile.sunk .sc { color: #e0a85a; }
+  .tile.safe { filter: grayscale(.7) brightness(.6); }
+  @media (max-width: 899px) { .tile.safe::before { display: none; } }
+  .tile.safe::before { content: "SAFE"; position: absolute; right: 6px; top: 4px; z-index: 2; font: 700 .58rem/1 var(--cond); letter-spacing: .16em; color: var(--rec); }
+
   .err { border-color: var(--out); color: var(--out); }
   .skeleton { height: 420px; border-radius: 18px; margin-top: 30px; background: linear-gradient(100deg, var(--panel) 30%, var(--panel-2) 50%, var(--panel) 70%) 0 0 / 300% 100%; animation: shimmer 1.4s linear infinite; }
   @keyframes shimmer { to { background-position: -300% 0; } }
@@ -257,7 +296,13 @@
     <div>
       <div class="kicker">League overview</div>
       <h1 id="title">&nbsp;</h1>
-      <div class="ticker" id="status"></div>
+      <div class="ticker-row">
+        <div class="ticker" id="status"></div>
+        <div class="help">
+          <button id="help-btn" class="help-btn" aria-expanded="false" aria-controls="help-pop" title="How this season's standings work">?</button>
+          <div id="help-pop" class="help-pop" role="dialog" aria-label="How this season's standings work" hidden><div id="help-body"></div></div>
+        </div>
+      </div>
     </div>
     <nav class="seasons" id="seasons" aria-label="Season"></nav>
   </header>
@@ -267,7 +312,8 @@
 
 <script type="module">
 const LEAGUE_FORMAT_SINCE = 2025; // matches lib/config.js
-const API_VERSION = 2;
+const FIRST_SEASON = 2016; // matches lib/config.js
+const API_VERSION = 3;
 const VIA = {
   "Division winner": { c: "var(--div)", short: "Division" },
   "Best record": { c: "var(--rec)", short: "Record" },
@@ -305,7 +351,7 @@ const params = new URLSearchParams(location.search);
 const thisYear = new Date().getFullYear();
 let season = Number(params.get("season")) || thisYear;
 const nav = $("#seasons");
-for (let y = thisYear; y >= 2018; y--) {
+for (let y = thisYear; y >= FIRST_SEASON; y--) {
   const b = document.createElement("button");
   b.textContent = y;
   b.dataset.y = y;
@@ -346,9 +392,21 @@ const TROPHY = `<svg class="trophy" viewBox="0 0 92 120" aria-hidden="true">
   <path d="M30 14c0 14 4 24 10 30" stroke="#fff" stroke-opacity=".45" stroke-width="3" fill="none" stroke-linecap="round"/>
 </svg>`;
 
-function tile(t, id) {
+const TOILET = `<svg class="trophy toilet" viewBox="0 0 92 120" aria-hidden="true">
+  <defs><linearGradient id="p1" x1="0" x2="1"><stop offset="0" stop-color="#9aa3a0"/><stop offset=".4" stop-color="#f4f6f2"/><stop offset="1" stop-color="#8b938f"/></linearGradient></defs>
+  <rect x="50" y="6" width="34" height="44" rx="5" fill="url(#p1)"/>
+  <rect x="56" y="12" width="10" height="4" rx="2" fill="#7a827e"/>
+  <path d="M8 52h76v8c0 18-14 30-32 32v10H34V92C18 90 8 78 8 60z" fill="url(#p1)"/>
+  <ellipse cx="46" cy="54" rx="36" ry="7" fill="#d8ddd9"/>
+  <ellipse cx="46" cy="55" rx="27" ry="4" fill="#6b4a1e"/>
+  <rect x="26" y="102" width="40" height="10" rx="3" fill="url(#p1)"/>
+  <text x="46" y="48" font-size="22" text-anchor="middle">💩</text>
+</svg>`;
+
+function tile(t, id, mode = "winners") {
   if (!t) return `<div class="tile tbd" ${id ? `data-k="${id}"` : ""}><div class="meta">TBD</div></div>`;
-  const cls = t.won === true ? "won" : t.won === false ? "lost" : "";
+  // Playoffs: advancing = won. Toilet bowl: advancing = lost (sinking toward last).
+  const cls = t.advanced == null ? "" : mode === "losers" ? (t.advanced ? "sunk" : "safe") : (t.advanced ? "won" : "lost");
   const shame = t.id === lastId;
   return `<div class="tile ${cls}${shame ? " shamed" : ""}" style="--c:${color(t.id)}" ${id ? `data-k="${id}"` : ""} title="${esc(t.name)}">
     <div class="logo">${t.seed ? `<span class="seed">${t.seed}</span>` : ""}${logo(t)}</div>
@@ -356,40 +414,41 @@ function tile(t, id) {
   </div>`;
 }
 
-function matchHTML(m, key) {
-  return `<div class="match" data-m="${key}">${tile(m.teams[0], key + "a")}${tile(m.teams[1], key + "b")}</div>`;
+function matchHTML(m, key, mode) {
+  return `<div class="match" data-m="${key}">${tile(m.teams[0], key + "a", mode)}${tile(m.teams[1], key + "b", mode)}</div>`;
 }
 
-function bracketHTML(b, d, recById) {
-  const withRec = (m) => ({ ...m, teams: m.teams.map((t) => t && { ...t, rec: b.kind === "projected" || !t.score ? rec(recById.get(t.id)) : null }) });
+function bracketHTML(b, d, recById, o) {
+  const withRec = (m) => ({ ...m, teams: m.teams.map((t) => t && { ...t, rec: b.kind === "projected" || t.score == null ? rec(recById.get(t.id)) : null }) });
   const L = { wc: withRec(b.left.wildcard), sf: withRec(b.left.semifinal) };
   const R = { wc: withRec(b.right.wildcard), sf: withRec(b.right.semifinal) };
   const F = withRec(b.final);
   const live = [L.wc, L.sf, R.wc, R.sf, F].some((m) => m.status === "live");
-  const tag = b.champion ? `<span class="tag final">Final</span>`
+  const tag = b.result ? `<span class="tag final">Final</span>`
     : b.kind === "projected" ? `<span class="tag">Projected · if the season ended today</span>`
     : `<span class="tag">${live ? "Live" : "In progress"}</span>`;
-  return `<section class="stage">
-    <div class="stage-title"><div class="yr">${d.season}</div><div class="big">Playoffs</div>${tag}</div>
-    <div class="bracket" id="bracket">
+  const m = b.mode;
+  return `<section class="stage ${o.cls ?? ""}">
+    <div class="stage-title"><div class="yr">${d.season}</div><div class="big">${o.title}</div>${tag}</div>
+    <div class="bracket" id="${o.id}">
       <svg class="wires" aria-hidden="true"></svg>
-      <div class="col wc"><div class="round" data-short="Wild card">Wild Card</div>${matchHTML(L.wc, "lw")}</div>
-      <div class="col sf"><div class="round" data-short="Semis">Semifinal</div>${matchHTML(L.sf, "ls")}</div>
+      <div class="col wc"><div class="round" data-short="Round 1">${o.r1}</div>${matchHTML(L.wc, "lw", m)}</div>
+      <div class="col sf"><div class="round" data-short="Semis">Semifinal</div>${matchHTML(L.sf, "ls", m)}</div>
       <div class="center">
-        ${TROPHY}
-        <div class="round" data-short="Final">Championship</div>
-        ${matchHTML(F, "f")}
-        ${b.champion ? `<div class="champ"><div class="lbl">Champion</div><div class="who">${esc(b.champion.name)}</div></div>` : ""}
+        ${o.icon}
+        <div class="round" data-short="Final">${o.finalLabel}</div>
+        ${matchHTML(F, "f", m)}
+        ${b.result ? `<div class="champ"><div class="lbl">${o.resultLabel}</div><div class="who">${esc(b.result.name)}</div></div>` : ""}
       </div>
-      <div class="col sf right"><div class="round" data-short="Semis">Semifinal</div>${matchHTML(R.sf, "rs")}</div>
-      <div class="col wc right"><div class="round" data-short="Wild card">Wild Card</div>${matchHTML(R.wc, "rw")}</div>
+      <div class="col sf right"><div class="round" data-short="Semis">Semifinal</div>${matchHTML(R.sf, "rs", m)}</div>
+      <div class="col wc right"><div class="round" data-short="Round 1">${o.r1}</div>${matchHTML(R.wc, "rw", m)}</div>
     </div>
   </section>`;
 }
 
 // Draw elbow connectors between rounds, measured from the laid-out tiles.
-function drawWires(b) {
-  const root = $("#bracket");
+function drawWires(b, id) {
+  const root = document.getElementById(id);
   if (!root) return;
   const svg = root.querySelector("svg.wires");
   // Line each wild-card game up with the semifinal slot its winner goes to.
@@ -407,7 +466,7 @@ function drawWires(b) {
   root.style.marginBottom = `${Math.max(0, extra)}px`; // margin, not padding: padding would shift the centered columns
   const box = root.getBoundingClientRect();
   const r = (sel) => { const el = root.querySelector(sel); if (!el) return null; const q = el.getBoundingClientRect(); return { l: q.left - box.left, r: q.right - box.left, y: q.top - box.top + q.height / 2 }; };
-  const advanced = (m, i) => m.teams[i]?.won === true;
+  const advanced = (m, i) => m.teams[i]?.advanced === true;
   const paths = [];
   const link = (from, to, side, hot) => {
     if (!from || !to) return;
@@ -437,15 +496,15 @@ function render(d) {
   const byId = new Map(d.overall.map((t) => [t.id, t]));
   const f = d.format;
 
-  const bracket = d.bracket ? bracketHTML(d.bracket, d, byId) : "";
-  // Real brackets use ESPN's seeds; flag it when those differ from the computed ones.
-  let realNote = false;
-  if (d.bracket?.kind === "actual") {
-    const b = d.bracket;
-    const espnSeedOf = new Map([b.left.wildcard, b.left.semifinal, b.right.wildcard, b.right.semifinal]
-      .flatMap((m) => m.teams).filter(Boolean).map((t) => [t.id, t.seed]));
-    realNote = d.seeds.some((s) => espnSeedOf.get(s.id) !== s.seed);
-  }
+  const bracket = d.bracket ? bracketHTML(d.bracket, d, byId, {
+    id: "bracket", title: "Playoffs", r1: "Wild Card", finalLabel: "Championship", resultLabel: "Champion", icon: TROPHY,
+  }) : "";
+  // When the league's record overrides the replay (2025), say so instead of contradicting it.
+  const overridden = d.lastPlace?.basis === "record" && d.toiletBowl?.result && d.toiletBowl.result.id !== d.lastPlace.id;
+  const toilet = d.toiletBowl ? bracketHTML(d.toiletBowl, d, byId, {
+    id: "toilet", cls: "bowl", title: "Toilet Bowl", r1: "Round 1", finalLabel: "Sacko game",
+    resultLabel: overridden ? "Lost the replay" : "Last place", icon: TOILET,
+  }) + (overridden ? `<p class="bowl-note">Replayed from the weekly scores, this bracket sinks ${esc(d.toiletBowl.result.name)}. The league's records name ${esc(byId.get(d.lastPlace.id)?.name)} last for ${d.season}, so that's who's shamed.</p>` : "") : "";
 
   const legend = `<div class="legend">
     <span style="--c:var(--div)"><i></i>Division winners</span>
@@ -485,11 +544,13 @@ function render(d) {
       <span class="flies" aria-hidden="true">🪰 🪰</span>
       <div class="lg">${logo(last)}</div>
       <div>
-        <div class="k">${d.lastPlace.basis === "final" ? `${d.season} last place · forever` : "Currently clogging last place"}</div>
+        <div class="k">${d.lastPlace.basis === "standings" ? "Currently clogging last place" : `${d.season} last place · forever`}</div>
         <div class="who">${SHAME_L} ${esc(last.name)} ${SHAME_R}</div>
-        <div class="ln">${rec(last)} · ${pts(last.pointsFor)} PF · ${pts(last.pointsAgainst)} PA${d.lastPlace.basis === "final" ? " · finished dead last" : " · still time to flush it"}</div>
+        <div class="ln">${rec(last)} · ${pts(last.pointsFor)} PF · ${pts(last.pointsAgainst)} PA · ${
+          d.lastPlace.basis === "toilet" ? "lost the toilet bowl" : d.lastPlace.basis === "record" ? "per the league's records" : "still time to flush it"}</div>
       </div>
-    </div></section>` : "";
+    </div>
+    ${toilet}</section>` : "";
 
   const row = (t, i) => `<tr class="${t.seed ? "in" : ""} ${t.id === lastId ? "last" : ""}">
     <td>${i + 1}</td><td>${tm(t)}</td>
@@ -509,7 +570,6 @@ function render(d) {
     <section class="sec">
       <div class="sec-h"><h2>How they got in</h2><span class="rule"></span><span class="aside">Regular season</span></div>
       ${legend}
-      ${realNote ? `<p class="ln" style="color:var(--muted);font:500 .9rem/1.4 var(--cond);margin:-4px 0 12px">The bracket above is what ESPN actually ran. These are the seeds under the ${esc(f.name.toLowerCase())}.</p>` : ""}
       <div class="seeds">${seedCards}</div>
     </section>
     ${done ? "" : `<section class="sec"><div class="sec-h"><h2>On the bubble</h2><span class="rule"></span></div>${bubble}</section>`}
@@ -520,14 +580,48 @@ function render(d) {
       <div class="card tablewrap"><table>${head}${d.overall.map(row).join("")}</table></div>
     </section>`;
 
-  if (d.bracket) {
-    requestAnimationFrame(() => drawWires(d.bracket));
-    document.fonts?.ready.then(() => drawWires(d.bracket));
-  }
+  $("#help-body").innerHTML = explain(d);
+  wires();
+  requestAnimationFrame(wires);
+  document.fonts?.ready.then(wires);
 }
 
+function wires() {
+  if (current?.bracket) drawWires(current.bracket, "bracket");
+  if (current?.toiletBowl) drawWires(current.toiletBowl, "toilet");
+}
+
+// ---------- "how this season works" explainer ----------
+function explain(d) {
+  const f = d.format, D = f.divisions, b = d.bracket;
+  const wk = b ? `weeks ${b.weeks[0]}–${b.weeks[2]}` : "the weeks after the regular season";
+  const tb = f.tiebreakers.map((t) => (t === "h2h" ? "head-to-head (only when every tied team has played the others)" : t === "pointsFor" ? "total points" : t)).join(", then ");
+  const seeding = f.pointsWildcards
+    ? `The ${D} division winners take seeds 1–${D}, the ${f.recordWildcards} best remaining records take seeds ${D + 1}–${D + f.recordWildcards}, and the highest scorer among everyone left gets seed ${D + f.recordWildcards + 1}.`
+    : `The ${D} division winners take seeds 1–${D}, and the ${f.recordWildcards} best remaining records take seeds ${D + 1}–${D + f.recordWildcards}.`;
+  const last = d.lastPlace;
+  const lastLine = !last ? ""
+    : last.basis === "record" ? `<p><b>${d.season} exception.</b> ${esc(last.note)}</p>`
+    : last.basis === "standings" ? `<p>Until the toilet bowl is played, the team shown in last place is simply the bottom of the standings.</p>`
+    : "";
+  return `
+    <h4>${d.season} · ${esc(f.name)}</h4>
+    <p><b>Regular season.</b> ${d.regularSeasonWeeks} weeks. Records are rebuilt from every game result, so head-to-head records are exact.</p>
+    <p><b>Playoff seeding.</b> ${seeding} Ties are broken by ${tb}.${f.name === "ESPN default" ? " This is ESPN's built-in format." : " This is the league's own format, used since 2025."}</p>
+    <p><b>Playoffs</b> (${wk}). A fixed bracket with no reseeding: 4 vs 5 and 3 vs 6, then 1 vs the 4/5 winner and 2 vs the 3/6 winner, then the championship. Each game goes to whichever team scored more that week, regardless of who ESPN matched them against.${f.name === "ESPN default" ? "" : " ESPN's own bracket used its default seeding, so ESPN shows a different result; the bracket here is the league's."}</p>
+    <p><b>Toilet bowl</b> (same weeks). Seeds 7–12 in standings order, and the loser of each game moves on: 8 vs 9 and 7 vs 10 while the worst two (11 and 12) sit out, then 12 vs the 8/9 loser and 11 vs the 7/10 loser, then the Sacko game. Its loser finishes last. ESPN's consolation bracket isn't used.</p>
+    ${lastLine}
+    <p class="src">Checked against the league's records: every champion 2016–2025 and every last place 2016–2024.</p>`;
+}
+
+const helpBtn = $("#help-btn"), helpPop = $("#help-pop");
+const setHelp = (open) => { helpPop.hidden = !open; helpBtn.setAttribute("aria-expanded", String(open)); };
+helpBtn.onclick = (e) => { e.stopPropagation(); setHelp(helpPop.hidden); };
+document.addEventListener("click", (e) => { if (!helpPop.hidden && !helpPop.contains(e.target)) setHelp(false); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") setHelp(false); });
+
 let rz;
-addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => current?.bracket && drawWires(current.bracket), 80); });
+addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(wires, 80); });
 load();
 </script>
 </body>

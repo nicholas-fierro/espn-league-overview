@@ -14,14 +14,18 @@ final rank once the season is over, otherwise the bottom of the standings) is sh
   cookies stay secret), computes standings, caches 5 min at the edge.
 - `lib/espn.js` – calls `lm-api-reads.fantasy.espn.com` (views `mTeam`, `mSettings`,
   `mMatchupScore`, `mStatus`) and normalizes the payload.
-- `lib/bracket.js` – 6-team bracket. Finished/live playoffs show the bracket ESPN actually
-  ran (ESPN's seeds, real scores, champion); before that it's projected from computed seeds.
+- `lib/bracket.js` – the league settles both brackets itself from each team's weekly score
+  (not ESPN's pairings), fixed with no reseeding. Playoffs: 4v5, 3v6, then 1 and 2 meet
+  the winners. Toilet bowl (losers advance): 8v9, 7v10 while 11 and 12 sit out, then 12 and
+  11 meet the losers; the final's loser is last place. Matches the league's records for every
+  champion 2016-2025 and last place 2016-2024 (`tests/fixtures/history`). 2025's last place
+  comes from `LAST_PLACE_OVERRIDES` in `lib/config.js`.
 - `api/logo.js` – proxies custom logos from ESPN's image host, which need the league
   cookies. Only that host is allowed.
 - `lib/standings.js` – records are rebuilt from completed regular-season matchups
   (so head-to-head is exact), then seeding + tiebreakers.
 - `lib/config.js` – playoff format per season and tiebreaker order. **Edit this to match your league.**
-- `public/index.html` – the page. `?season=2024` shows past seasons (2018+).
+- `public/index.html` – the page. `?season=2024` shows past seasons (2016+; 2016-2017 come from ESPN's leagueHistory endpoint).
 
 ## Tiebreakers
 
