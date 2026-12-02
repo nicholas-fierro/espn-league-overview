@@ -26,7 +26,7 @@ champions and all-time records via the leagueHistory endpoint (seasons before 20
 
 ## Status (2026-12-01)
 Steps 1-5 done, except the subdomain (owner chose the plain URL for now).
-- Production: https://espn-league-overview.vercel.app (Vercel project espn-league-overview,
+- Production: https://mfl-playoffs.vercel.app (old espn-league-overview.vercel.app 308-redirects there; Vercel project espn-league-overview,
   preset Other). Env vars LEAGUE_ID, SEASON, ESPN_S2, SWID set for Production
   (cookies marked sensitive). Deploy: `vercel deploy --prod`.
 - Real ESPN mapping confirmed; normalize() now trims whitespace in names.
