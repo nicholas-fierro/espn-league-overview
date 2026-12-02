@@ -118,7 +118,6 @@
   .bracket svg.wires path.hot { stroke: var(--gold); stroke-width: 2.5; filter: drop-shadow(0 0 4px rgba(255, 210, 94, .6)); }
   .col { display: flex; flex-direction: column; justify-content: center; position: relative; z-index: 1; }
   .col .round { font: 700 .72rem/1 var(--cond); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
-  .col.wc { padding-top: 66px; } /* centers the wild-card game on the semifinal's open slot */
   .col.right .round { text-align: right; }
   .match { display: flex; flex-direction: column; gap: 6px; }
 
@@ -217,14 +216,27 @@
   footer { margin-top: 48px; font: 500 .8rem/1.4 var(--cond); letter-spacing: .08em; color: #5f7468; text-transform: uppercase; text-align: center; }
 
   /* ---------- small screens: bracket stacks by round ---------- */
-  @media (max-width: 940px) {
-    .bracket { display: flex; flex-direction: column; align-items: stretch; gap: 22px; min-height: 0; }
-    .bracket svg.wires { display: none; }
-    .col.wc { padding-top: 0; }
-    .col.right .round { text-align: left; }
-    .bracket .col { order: var(--o); }
-    .center { order: 9; }
-    .trophy { width: 70px; height: 92px; }
+  /* Narrow screens: same 5-column bracket, logo-only tiles (names are in the cards below). */
+  @media (max-width: 899px) {
+    .stage { padding: 24px 10px 26px; }
+    .bracket { grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.15fr) repeat(2, minmax(0, 1fr)); gap: 0 clamp(8px, 2.6vw, 20px); min-height: 0; margin-top: 18px; }
+    .bracket .round { font-size: 0; margin-bottom: 6px; text-align: center !important; }
+    .bracket .round::after { content: attr(data-short); font-size: clamp(.55rem, 2.2vw, .7rem); letter-spacing: .12em; }
+    .match { gap: 5px; }
+    .tile { flex-direction: column; height: auto; border-radius: 8px; }
+    .tile .logo { width: 100%; height: auto; aspect-ratio: 1; }
+    .tile .meta { padding: 3px 2px 4px; align-items: center; text-align: center; }
+    .tile .nm, .tile .rc { display: none; }
+    .tile .sc { margin: 0; font-size: clamp(.68rem, 2.7vw, .9rem); }
+    .tile .seed { top: 2px; left: 2px; min-width: 15px; height: 15px; font-size: .66rem; line-height: 15px; padding: 0 3px; }
+    .tile.tbd { aspect-ratio: 1; }
+    .tile.tbd .meta { padding: 0; justify-content: center; font-size: .6rem; letter-spacing: .1em; }
+    .tile.shamed::after { content: "💩"; position: absolute; right: 2px; top: 1px; font-size: .8rem; }
+    .center { gap: 6px; }
+    .trophy { width: clamp(34px, 9vw, 60px); height: auto; }
+    .champ .lbl { font-size: .58rem; letter-spacing: .2em; }
+    .champ .who { font-size: clamp(.78rem, 3.2vw, 1.1rem); }
+    .tile:hover { transform: none; }
   }
   @media (max-width: 520px) {
     main { padding: 20px 12px 48px; }
@@ -338,7 +350,7 @@ function tile(t, id) {
   if (!t) return `<div class="tile tbd" ${id ? `data-k="${id}"` : ""}><div class="meta">TBD</div></div>`;
   const cls = t.won === true ? "won" : t.won === false ? "lost" : "";
   const shame = t.id === lastId;
-  return `<div class="tile ${cls}" style="--c:${color(t.id)}" ${id ? `data-k="${id}"` : ""} title="${esc(t.name)}">
+  return `<div class="tile ${cls}${shame ? " shamed" : ""}" style="--c:${color(t.id)}" ${id ? `data-k="${id}"` : ""} title="${esc(t.name)}">
     <div class="logo">${t.seed ? `<span class="seed">${t.seed}</span>` : ""}${logo(t)}</div>
     <div class="meta"><div class="nm">${shame ? SHAME_L + " " : ""}${esc(t.name)}${shame ? " " + SHAME_R : ""}</div>${t.score != null ? `<div class="sc">${pts(t.score)}</div>` : t.rec ? `<div class="rc">${t.rec}</div>` : ""}</div>
   </div>`;
@@ -361,16 +373,16 @@ function bracketHTML(b, d, recById) {
     <div class="stage-title"><div class="yr">${d.season}</div><div class="big">Playoffs</div>${tag}</div>
     <div class="bracket" id="bracket">
       <svg class="wires" aria-hidden="true"></svg>
-      <div class="col wc" style="--o:1"><div class="round">Wild Card</div>${matchHTML(L.wc, "lw")}</div>
-      <div class="col sf" style="--o:3"><div class="round">Semifinal</div>${matchHTML(L.sf, "ls")}</div>
+      <div class="col wc"><div class="round" data-short="Wild card">Wild Card</div>${matchHTML(L.wc, "lw")}</div>
+      <div class="col sf"><div class="round" data-short="Semis">Semifinal</div>${matchHTML(L.sf, "ls")}</div>
       <div class="center">
         ${TROPHY}
-        <div class="round">Championship</div>
+        <div class="round" data-short="Final">Championship</div>
         ${matchHTML(F, "f")}
         ${b.champion ? `<div class="champ"><div class="lbl">Champion</div><div class="who">${esc(b.champion.name)}</div></div>` : ""}
       </div>
-      <div class="col sf right" style="--o:4"><div class="round">Semifinal</div>${matchHTML(R.sf, "rs")}</div>
-      <div class="col wc right" style="--o:2"><div class="round">Wild Card</div>${matchHTML(R.wc, "rw")}</div>
+      <div class="col sf right"><div class="round" data-short="Semis">Semifinal</div>${matchHTML(R.sf, "rs")}</div>
+      <div class="col wc right"><div class="round" data-short="Wild card">Wild Card</div>${matchHTML(R.wc, "rw")}</div>
     </div>
   </section>`;
 }
@@ -380,7 +392,19 @@ function drawWires(b) {
   const root = $("#bracket");
   if (!root) return;
   const svg = root.querySelector("svg.wires");
-  if (getComputedStyle(svg).display === "none") return;
+  // Line each wild-card game up with the semifinal slot its winner goes to.
+  let extra = 0;
+  for (const side of ["l", "r"]) {
+    const col = root.querySelector(`[data-m="${side}w"]`)?.closest(".col");
+    const slot = root.querySelector(`[data-k="${side}sb"]`);
+    if (!col || !slot) continue;
+    col.style.transform = "";
+    const m = col.querySelector(".match").getBoundingClientRect(), q = slot.getBoundingClientRect();
+    const dy = q.top + q.height / 2 - (m.top + m.height / 2);
+    col.style.transform = `translateY(${dy}px)`;
+    extra = Math.max(extra, dy);
+  }
+  root.style.marginBottom = `${Math.max(0, extra)}px`; // margin, not padding: padding would shift the centered columns
   const box = root.getBoundingClientRect();
   const r = (sel) => { const el = root.querySelector(sel); if (!el) return null; const q = el.getBoundingClientRect(); return { l: q.left - box.left, r: q.right - box.left, y: q.top - box.top + q.height / 2 }; };
   const advanced = (m, i) => m.teams[i]?.won === true;
