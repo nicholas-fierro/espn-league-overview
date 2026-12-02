@@ -138,9 +138,9 @@
     background: rgba(0, 0, 0, .72); font: 700 .78rem/18px var(--cond); text-align: center; z-index: 1;
   }
   .tile .meta { min-width: 0; flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 0 10px; }
-  .tile .nm { font: 700 .95rem/1.05 var(--cond); word-break: break-word; text-transform: uppercase; letter-spacing: .02em; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .tile .nm { font: 700 .95rem/1.05 var(--cond); overflow-wrap: break-word; text-transform: uppercase; letter-spacing: .02em; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
   .tile .rc { font: 500 .78rem/1.2 var(--cond); color: rgba(238, 243, 234, .7); letter-spacing: .04em; margin-top: 2px; }
-  .tile .sc { flex: none; align-self: center; padding-right: 9px; font: 400 1.25rem/1 var(--display); font-variant-numeric: tabular-nums; }
+  .tile .sc { font: 400 1.05rem/1 var(--display); font-variant-numeric: tabular-nums; margin-top: 3px; letter-spacing: .02em; }
   .tile.won { border-color: rgba(255, 210, 94, .7); box-shadow: 0 0 0 1px rgba(255, 210, 94, .35), 0 10px 24px -12px rgba(255, 210, 94, .5); }
   .tile.won .sc { color: var(--gold); }
   .tile.lost { filter: grayscale(.85) brightness(.6); }
@@ -217,7 +217,7 @@
   footer { margin-top: 48px; font: 500 .8rem/1.4 var(--cond); letter-spacing: .08em; color: #5f7468; text-transform: uppercase; text-align: center; }
 
   /* ---------- small screens: bracket stacks by round ---------- */
-  @media (max-width: 860px) {
+  @media (max-width: 940px) {
     .bracket { display: flex; flex-direction: column; align-items: stretch; gap: 22px; min-height: 0; }
     .bracket svg.wires { display: none; }
     .col.wc { padding-top: 0; }
@@ -255,6 +255,7 @@
 
 <script type="module">
 const LEAGUE_FORMAT_SINCE = 2025; // matches lib/config.js
+const API_VERSION = 2;
 const VIA = {
   "Division winner": { c: "var(--div)", short: "Division" },
   "Best record": { c: "var(--rec)", short: "Record" },
@@ -306,7 +307,8 @@ async function load() {
   $("#status").innerHTML = "";
   $("#app").innerHTML = `<div class="skeleton"></div>`;
   try {
-    const res = await fetch(`/api/league?season=${season}`);
+    // v= busts responses browsers cached before the API sent max-age=0; bump it when the API shape changes.
+    const res = await fetch(`/api/league?season=${season}&v=${API_VERSION}`);
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || res.statusText);
     render(data);
@@ -337,8 +339,7 @@ function tile(t, id) {
   const shame = t.id === lastId;
   return `<div class="tile ${cls}" style="--c:${color(t.id)}" ${id ? `data-k="${id}"` : ""} title="${esc(t.name)}">
     <div class="logo">${t.seed ? `<span class="seed">${t.seed}</span>` : ""}${logo(t)}</div>
-    <div class="meta"><div class="nm">${shame ? SHAME_L + " " : ""}${esc(t.name)}${shame ? " " + SHAME_R : ""}</div>${t.rec ? `<div class="rc">${t.rec}</div>` : ""}</div>
-    ${t.score != null ? `<div class="sc">${pts1(t.score)}</div>` : ""}
+    <div class="meta"><div class="nm">${shame ? SHAME_L + " " : ""}${esc(t.name)}${shame ? " " + SHAME_R : ""}</div>${t.score != null ? `<div class="sc">${pts(t.score)}</div>` : t.rec ? `<div class="rc">${t.rec}</div>` : ""}</div>
   </div>`;
 }
 
