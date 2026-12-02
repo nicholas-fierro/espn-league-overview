@@ -97,7 +97,8 @@ test("real ESPN payload: normalize maps fields and names are trimmed", () => {
   assert.equal(n.playoffTeamCount, 6);
   assert.equal(n.divisions.length, 3);
   assert.equal(n.teams.length, 12);
-  assert.ok(n.teams.every((t) => t.name === t.name.trim() && t.owner));
+  assert.ok(n.teams.every((t) => t.name === t.name.trim()));
+  assert.ok(n.teams.every((t) => !("owner" in t)), "owner names must never reach the API");
   assert.equal(n.games.filter((g) => g.playoff).length, 0);
 });
 
@@ -120,4 +121,24 @@ test("real ESPN payload: seeds after week 12 (H2H breaks ties, unlike ESPN's poi
   assert.deepEqual(r.seeds.map((t) => t.via), [
     "Division winner", "Division winner", "Division winner", "Best record", "Best record", "Most points",
   ]);
+});
+
+// Trimmed real ESPN response for a completed season (2024), names anonymized.
+// Before 2025 the league used ESPN's default format, so seeds must equal ESPN's own.
+const real2024 = JSON.parse(readFileSync(new URL("./fixtures/espn-2024-final.json", import.meta.url)));
+
+test("seasons before 2025 use ESPN's default format and reproduce ESPN's seeds", () => {
+  const r = computeStandings(normalize(real2024)); // format picked by season
+  assert.equal(r.format.name, "ESPN default");
+  const espnSeeds = real2024.teams
+    .filter((t) => t.playoffSeed <= 6)
+    .sort((a, b) => a.playoffSeed - b.playoffSeed)
+    .map((t) => t.id);
+  assert.deepEqual(r.seeds.map((t) => t.id), espnSeeds);
+  assert.ok(r.seeds.every((t) => t.via !== "Most points"));
+  assert.equal(r.bubble.points.length, 0);
+});
+
+test("seasons from 2025 use the league format", () => {
+  assert.equal(computeStandings(normalize(real)).format.name, "League format");
 });

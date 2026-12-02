@@ -24,7 +24,7 @@ export async function GET(request) {
     });
     return json(computeStandings(league), 200, {
       // Cache at the edge for 5 minutes; serve stale while refreshing.
-      "Cache-Control": "s-maxage=300, stale-while-revalidate=600",
+      "Cache-Control": "public, max-age=0, s-maxage=300, stale-while-revalidate=600",
     });
   } catch (err) {
     return json({ error: err.message }, 502);

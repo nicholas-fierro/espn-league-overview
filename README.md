@@ -2,7 +2,10 @@
 
 Live playoff picture for an ESPN fantasy football league with a custom format:
 division winners, then the 2 best remaining records (with tiebreakers), then the
-highest scorer of everyone left as the 6th seed.
+highest scorer of everyone left as the 6th seed. That format started in 2025; earlier
+seasons are shown with ESPN's default format (division winners, then the 3 best records,
+ties broken by total points), which reproduces ESPN's official seeds for 2018-2024.
+Only team names are shown; owner names are never sent to the page.
 
 ## How it works
 
@@ -12,7 +15,7 @@ highest scorer of everyone left as the 6th seed.
   `mMatchupScore`, `mStatus`) and normalizes the payload.
 - `lib/standings.js` – records are rebuilt from completed regular-season matchups
   (so head-to-head is exact), then seeding + tiebreakers.
-- `lib/config.js` – playoff format and tiebreaker order. **Edit this to match your league.**
+- `lib/config.js` – playoff format per season and tiebreaker order. **Edit this to match your league.**
 - `public/index.html` – the page. `?season=2024` shows past seasons (2018+).
 
 ## Tiebreakers

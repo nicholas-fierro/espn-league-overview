@@ -100,7 +100,7 @@ function render(d) {
       <div class="n">${t.seed}</div>
       <div>
         <div class="name">${esc(t.name)}</div>
-        <div class="note"><span class="badge">${t.via}</span>${rec(t)} · ${pts(t.pointsFor)} PF${t.owner ? " · " + esc(t.owner) : ""}</div>
+        <div class="note"><span class="badge">${t.via}</span>${rec(t)} · ${pts(t.pointsFor)} PF</div>
         ${t.tiebreak ? `<div class="note">Won ${t.tiedWith + 1}-way tie on ${esc(t.tiebreak)}</div>` : ""}
       </div>
     </div>`).join("");
@@ -109,7 +109,8 @@ function render(d) {
   const legend = `<div class="legend">
     <span style="--c:var(--div)">Division winners</span>
     <span style="--c:var(--rec)">${f.recordWildcards} best records</span>
-    <span style="--c:var(--pts)">${f.pointsWildcards === 1 ? "Highest scorer" : f.pointsWildcards + " highest scorers"} left</span>
+    ${f.pointsWildcards ? `<span style="--c:var(--pts)">${f.pointsWildcards === 1 ? "Highest scorer" : f.pointsWildcards + " highest scorers"} left</span>` : ""}
+    ${f.name ? `<span>${esc(f.name)}</span>` : ""}
     <span>Tiebreakers: ${f.tiebreakers.join(" → ")}</span>
   </div>`;
 
@@ -119,10 +120,10 @@ function render(d) {
         <table class="bubble"><tr><th></th><th>Team</th><th>Rec</th><th>GB</th></tr>
         ${d.bubble.record.map((t, i) => `<tr><td>${i + 1}</td><td>${esc(t.name)}</td><td>${rec(t)}</td><td>${t.gamesBack ?? "–"}</td></tr>`).join("")}
         </table></div>
-      <div class="card"><h3 style="margin:0 0 6px;font-size:.95rem">Chasing the points spot</h3>
+      ${f.pointsWildcards ? `<div class="card"><h3 style="margin:0 0 6px;font-size:.95rem">Chasing the points spot</h3>
         <table class="bubble"><tr><th></th><th>Team</th><th>PF</th><th>Back</th></tr>
         ${d.bubble.points.map((t, i) => `<tr><td>${i + 1}</td><td>${esc(t.name)}</td><td>${pts(t.pointsFor)}</td><td>${t.pointsBack != null ? pts(t.pointsBack) : "–"}</td></tr>`).join("")}
-        </table></div>
+        </table></div>` : ""}
     </div>`;
 
   const row = (t, i) => `<tr class="${t.seed ? "in" : ""}">
