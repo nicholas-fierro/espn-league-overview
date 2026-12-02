@@ -270,8 +270,8 @@
   .tile.inked { border-color: rgba(255, 210, 94, .5); }
   .stage.bowl .tile.inked { border-color: rgba(224, 168, 90, .55); }
   @media (max-width: 899px) {
-    .tile.inked .stamp { right: 2px; top: auto; bottom: 22px; font-size: .5rem; padding: 1px 3px; }
-    .pencil-mark { right: 3px; bottom: 18px; font-size: .7rem; }
+    .tile.inked .stamp { right: 2px; top: 2px; bottom: auto; font-size: .5rem; padding: 1px 3px; }
+    .pencil-mark { right: 3px; bottom: auto; top: 2px; font-size: .7rem; }
     .lock-key { gap: 10px; font-size: .62rem; letter-spacing: .08em; }
   }
   .cl { display: inline-grid; place-items: center; min-width: 17px; height: 17px; margin-left: 7px; padding: 0 4px; border-radius: 4px; font: 700 .72rem/1 var(--cond); text-transform: lowercase; color: var(--ink); background: var(--muted); vertical-align: 1px; }
@@ -287,7 +287,7 @@
   footer { margin-top: 48px; font: 500 .8rem/1.4 var(--cond); letter-spacing: .08em; color: #5f7468; text-transform: uppercase; text-align: center; }
 
   /* ---------- small screens: bracket stacks by round ---------- */
-  /* Narrow screens: same 5-column bracket, logo-only tiles (names are in the cards below). */
+  /* Narrow screens: same 5-column bracket, square logo tiles with a small name under the logo. */
   @media (max-width: 899px) {
     .stage { padding: 24px 10px 26px; }
     .bracket { grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.15fr) repeat(2, minmax(0, 1fr)); gap: 0 clamp(8px, 2.6vw, 20px); min-height: 0; margin-top: 18px; }
@@ -297,7 +297,12 @@
     .tile { flex-direction: column; height: auto; border-radius: 8px; }
     .tile .logo { width: 100%; height: auto; aspect-ratio: 1; }
     .tile .meta { padding: 3px 2px 4px; align-items: center; text-align: center; }
-    .tile .nm, .tile .rc { display: none; }
+    .tile .rc, .tile .nm .em { display: none; }
+    .tile .nm, .tile.pencil .nm {
+      width: 100%; font: 700 clamp(.5rem, 2vw, .68rem)/1.1 var(--cond); letter-spacing: .01em; text-transform: uppercase;
+      overflow-wrap: anywhere; -webkit-line-clamp: 2;
+    }
+    .tile.pencil .nm { font-family: "Caveat", cursive; font-size: clamp(.68rem, 2.6vw, .9rem); text-transform: none; line-height: 1; }
     .tile .sc { margin: 0; font-size: clamp(.68rem, 2.7vw, .9rem); }
     .tile .seed { top: 2px; left: 2px; min-width: 15px; height: 15px; font-size: .66rem; line-height: 15px; padding: 0 3px; }
     .tile.tbd { aspect-ratio: 1; }
@@ -459,7 +464,7 @@ function tile(t, id, mode = "winners", pencil = false) {
   return `<div class="tile ${cls}${shame ? " shamed" : ""}${lock ? " " + lock.cls : ""}${via ? " via" : ""}" style="--c:${color(t.id)}${via ? `;--v:${VIA[via.via].c}` : ""}" ${id ? `data-k="${id}"` : ""} title="${esc([t.name, ...tips].join(" · "))}">
     ${lock?.stamp ? `<span class="stamp">${lock.stamp[0]}</span>` : lock ? `<span class="pencil-mark" aria-hidden="true">${lock.note ? lock.note + " " : ""}✎</span>` : ""}
     <div class="logo">${t.seed ? `<span class="seed">${t.seed}</span>` : ""}${logo(t)}</div>
-    <div class="meta"><div class="nm">${shame ? SHAME_L + " " : ""}${esc(t.name)}${shame ? " " + SHAME_R : ""}</div>${t.score != null ? `<div class="sc">${pts(t.score)}</div>` : t.rec ? `<div class="rc">${t.rec}</div>` : ""}</div>
+    <div class="meta"><div class="nm">${shame ? `<span class="em">${SHAME_L} </span>` : ""}${esc(t.name)}${shame ? `<span class="em"> ${SHAME_R}</span>` : ""}</div>${t.score != null ? `<div class="sc">${pts(t.score)}</div>` : t.rec ? `<div class="rc">${t.rec}</div>` : ""}</div>
   </div>`;
 }
 
