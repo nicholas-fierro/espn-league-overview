@@ -239,3 +239,23 @@ test("auth: only the right password gets a cookie that passes; next can't leave 
   for (const n of ["//evil.com", "https://evil.com", "/\\evil.com"]) assert.equal(safeNext(n), "/");
   delete process.env.SITE_PASSWORD;
 });
+
+test("clinch: mid-season statuses are consistent with every remaining outcome", () => {
+  const r = computeStandings(normalize(real)); // 2026, 2 weeks left
+  const st = r.clinch.status;
+  assert.equal(r.clinch.gamesLeft, 12);
+  assert.ok(r.clinch.complete);
+  // 9-3 with two games left can't fall out; 4-8 with the league's lowest points can't get in.
+  const top = r.overall[0], worstPF = [...r.overall].sort((a, b) => a.pointsFor - b.pointsFor)[0];
+  assert.equal(st[top.id], "x");
+  assert.equal(st[worstPF.id], "e");
+  // Clinched teams are seeded today; eliminated teams aren't.
+  for (const t of r.overall) {
+    if (["x", "y", "z"].includes(st[t.id])) assert.ok(t.seed, `${t.id} clinched but unseeded`);
+    if (st[t.id] === "e") assert.equal(t.seed, null);
+  }
+});
+
+test("clinch: nothing to compute once the regular season is over", () => {
+  assert.equal(computeStandings(normalize(season(2024))).clinch, null);
+});
