@@ -223,7 +223,7 @@
   .help-pop .src { margin: 10px 0 0; font: 600 .78rem/1.3 var(--cond); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
   @media (max-width: 520px) { .help { position: static; } .ticker-row { position: relative; } .help-pop { left: 0; } }
 
-  /* ---------- toilet bowl ---------- */
+  /* ---------- Sacko Bowl ---------- */
   .stage.bowl {
     margin-top: 18px;
     background:
@@ -560,8 +560,8 @@ const TOILET = `<svg class="trophy toilet" viewBox="0 0 92 120" aria-hidden="tru
 </svg>`;
 
 // Projected brackets: a team is inked in only once its exact seed is locked. Clinching
-// the playoffs (or the toilet bowl) isn't enough while the seed can still move.
-const STAMP = { z: ["Bye", "Clinched a first-round bye"], y: ["Div", "Clinched the division"], x: ["In", "Clinched a playoff spot"], e: ["Out", "Eliminated from the playoffs: locked into the toilet bowl"] };
+// the playoffs (or the Sacko Bowl) isn't enough while the seed can still move.
+const STAMP = { z: ["Bye", "Clinched a first-round bye"], y: ["Div", "Clinched the division"], x: ["In", "Clinched a playoff spot"], e: ["Out", "Eliminated from the playoffs: locked into the Sacko Bowl"] };
 function lockState(t, mode, pencil) {
   if (!pencil || !t) return null;
   const st = clinch?.status?.[t.id] ?? null;
@@ -575,7 +575,7 @@ function lockState(t, mode, pencil) {
 
 function tile(t, id, mode = "winners", pencil = false) {
   if (!t) return `<div class="tile tbd" ${id ? `data-k="${id}"` : ""}><div class="meta">TBD</div></div>`;
-  // Playoffs: advancing = won. Toilet bowl: advancing = lost (sinking toward last).
+  // Playoffs: advancing = won. Sacko Bowl: advancing = lost (sinking toward last).
   const cls = t.advanced == null ? "" : mode === "losers" ? (t.advanced ? "sunk" : "safe") : (t.advanced ? "won" : "lost");
   const shame = t.id === lastId;
   const lock = lockState(t, mode, pencil);
@@ -691,7 +691,7 @@ function render(d) {
   // When the league's record overrides the replay (2025), say so instead of contradicting it.
   const overridden = d.lastPlace?.basis === "record" && d.toiletBowl?.result && d.toiletBowl.result.id !== d.lastPlace.id;
   const toilet = d.toiletBowl ? bracketHTML(d.toiletBowl, d, byId, {
-    id: "toilet", cls: "bowl", title: "Toilet Bowl", r1: "Round 1", finalLabel: "Sacko game",
+    id: "toilet", cls: "bowl", title: "Sacko Bowl", r1: "Round 1", finalLabel: "Sacko game",
     resultLabel: overridden ? "Lost the replay" : "Last place", icon: TOILET,
   }) + (overridden ? `<p class="bowl-note">Replayed from the weekly scores, this bracket sinks ${esc(d.toiletBowl.result.name)}. The league's records name ${esc(byId.get(d.lastPlace.id)?.name)} last for ${d.season}, so that's who's shamed.</p>` : "") : "";
 
@@ -720,7 +720,7 @@ function render(d) {
         <div class="k">${d.lastPlace.basis === "standings" ? "Currently clogging last place" : `${d.season} last place · forever`}</div>
         <div class="who">${SHAME_L} ${esc(last.name)} ${SHAME_R}</div>
         <div class="ln">${rec(last)} · ${pts(last.pointsFor)} PF · ${pts(last.pointsAgainst)} PA · ${
-          d.lastPlace.basis === "toilet" ? "lost the toilet bowl" : d.lastPlace.basis === "record" ? "per the league's records" : "still time to flush it"}</div>
+          d.lastPlace.basis === "toilet" ? "lost the Sacko Bowl" : d.lastPlace.basis === "record" ? "per the league's records" : "still time to flush it"}</div>
       </div>
     </div>
     ${toilet}</section>` : "";
@@ -771,7 +771,7 @@ function explain(d) {
   const last = d.lastPlace;
   const lastLine = !last ? ""
     : last.basis === "record" ? `<p><b>${d.season} exception.</b> ${esc(last.note)}</p>`
-    : last.basis === "standings" ? `<p>Until the toilet bowl is played, the team shown in last place is simply the bottom of the standings.</p>`
+    : last.basis === "standings" ? `<p>Until the Sacko Bowl is played, the team shown in last place is simply the bottom of the standings.</p>`
     : "";
   return `
     <h4>${d.season} · ${esc(f.name)}</h4>
@@ -780,7 +780,7 @@ function explain(d) {
     <p><b>Playoffs</b> (${wk}). ${b?.reseed
       ? "4 vs 5 and 3 vs 6, then the bracket is reseeded: the 1 seed plays the lowest seed left and the 2 seed plays the other, then the championship."
       : "A fixed bracket with no reseeding: 4 vs 5 and 3 vs 6, then 1 vs the 4/5 winner and 2 vs the 3/6 winner, then the championship."} Each game goes to whichever team scored more that week, regardless of who ESPN matched them against.${f.name === "ESPN default" ? "" : " ESPN's own bracket used its default seeding, so ESPN shows a different result; the bracket here is the league's."}</p>
-    <p><b>Toilet bowl</b> (same weeks). Seeds 7–12 in standings order, and the loser of each game moves on: 8 vs 9 and 7 vs 10 while the worst two (11 and 12) sit out, then ${b?.reseed ? "reseeded: 12 vs the best seed still sinking and 11 vs the other" : "12 vs the 8/9 loser and 11 vs the 7/10 loser"}, then the Sacko game. Its loser finishes last. ESPN's consolation bracket isn't used.</p>
+    <p><b>Sacko Bowl</b> (same weeks). Seeds 7–12 in standings order, and the loser of each game moves on: 8 vs 9 and 7 vs 10 while the worst two (11 and 12) sit out, then ${b?.reseed ? "reseeded: 12 vs the best seed still sinking and 11 vs the other" : "12 vs the 8/9 loser and 11 vs the 7/10 loser"}, then the Sacko game. Its loser finishes last. ESPN's consolation bracket isn't used.</p>
     ${lastLine}
     ${d.clinch ? `<p><b>Clinched or not.</b> With ${d.clinch.gamesLeft} regular-season games left, every win/loss combination is played out. On the brackets, a team is inked in only when its exact seed is locked in all of them; everyone else is pencilled, marked "in" or "out" once they've clinched their side but could still change seeds. In the standings: z clinched a bye, y the division, x a playoff spot, e eliminated. Points can't be enumerated, so they're bounded by this season's lowest and highest weekly scores (${pts(d.clinch.bounds.low)}–${pts(d.clinch.bounds.high)}).${d.clinch.complete ? "" : " Too many games remain to check every team yet."}</p>` : ""}
     <p class="src">Checked against the league's records: every champion and every last place, 2016–2025.</p>`;
@@ -922,7 +922,7 @@ function matchupHTML(f, year, m) {
   const back = `<button type="button" class="mu-back" data-back>← ${year} game log</button>`;
   const a = teamIn(m.a, year), b = m.b ? teamIn(m.b, year) : null;
   const myGame = (historyData.franchises.find((x) => x.id === m.a)?.seasons[year].games ?? []).find((g) => g.week === m.week);
-  const label = `Week ${m.week}${myGame && myGame.kind !== "reg" ? ` · ${myGame.kind === "toilet" ? "Toilet bowl" : "Playoffs"} ${myGame.round}` : ""}`;
+  const label = `Week ${m.week}${myGame && myGame.kind !== "reg" ? ` · ${myGame.kind === "toilet" ? "Sacko Bowl" : "Playoffs"} ${myGame.round}` : ""}`;
   const wk = loadWeek(year, m.week);
   const ta = wk?.teams?.[m.a], tb = b ? wk?.teams?.[m.b] : null;
   const totA = myGame?.pts ?? ta?.total, totB = myGame?.oppPts ?? tb?.total;
@@ -953,7 +953,7 @@ function matchupHTML(f, year, m) {
     ${rows.map((r) => { const x = teamIn(r.a, year), y = teamIn(r.b, year); const cur = (r.a === m.a && r.b === m.b) || (r.a === m.b && r.b === m.a);
       const aw = r.done && r.pa >= r.pb, bw = r.done && r.pb > r.pa;
       return `<button type="button" data-week="${m.week}" data-a="${r.a}" data-b="${r.b}" aria-current="${cur}">
-        ${r.kind !== "reg" ? `<span class="k">${r.kind === "toilet" ? "Toilet bowl" : "Playoffs"} · ${esc(r.round)}</span>` : ""}
+        ${r.kind !== "reg" ? `<span class="k">${r.kind === "toilet" ? "Sacko Bowl" : "Playoffs"} · ${esc(r.round)}</span>` : ""}
         <span class="n ${aw ? "w" : "l"}">${esc(x.name)}</span><span class="s ${aw ? "w" : "l"}">${r.pa != null ? pts1(r.pa) : ""}</span>
         <span class="n ${bw ? "w" : "l"}">${esc(y.name)}</span><span class="s ${bw ? "w" : "l"}">${r.pb != null ? pts1(r.pb) : ""}</span></button>`; }).join("")}
     </div></div>` : "";

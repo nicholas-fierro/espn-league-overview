@@ -16,7 +16,7 @@ final rank once the season is over, otherwise the bottom of the standings) is sh
   `mMatchupScore`, `mStatus`) and normalizes the payload.
 - `lib/bracket.js` – the league settles both brackets itself from each team's weekly score
   (not ESPN's pairings). Playoffs: 4v5, 3v6, then 1 and 2 meet the winners: fixed through
-  2024 (1 v the 4/5 winner), reseeded from 2025 (1 v the lowest seed left). Toilet bowl
+  2024 (1 v the 4/5 winner), reseeded from 2025 (1 v the lowest seed left). Sacko Bowl
   (losers advance): 8v9, 7v10 while 11 and 12 sit out, then 12 and 11 meet the losers
   (from 2025 reseeded: 12 v the best seed still sinking); the final's loser is last place. Matches the league's records for every champion
   and last place 2016-2025 (`tests/fixtures/history`). `LAST_PLACE_OVERRIDES` in
