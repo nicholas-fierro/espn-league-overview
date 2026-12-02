@@ -156,16 +156,12 @@ test("history: replayed playoff bracket gives the league's champion every season
   }
 });
 
-test("history: toilet bowl gives the league's last place 2016-2024; 2025 uses the recorded override", () => {
+test("history: toilet bowl gives the league's last place every season 2016-2025", () => {
   for (const [y, want] of Object.entries(expected)) {
     const r = computeStandings(normalize(season(y)));
     assert.equal(r.lastPlace.id, want.last, `${y} last place`);
-    if (+y < 2025) {
-      assert.equal(r.lastPlace.basis, "toilet", y);
-      assert.equal(r.toiletBowl.result.id, want.last, `${y} toilet bowl loser`);
-    } else {
-      assert.equal(r.lastPlace.basis, "record", y);
-    }
+    assert.equal(r.lastPlace.basis, "toilet", y);
+    assert.equal(r.toiletBowl.result.id, want.last, `${y} toilet bowl loser`);
   }
 });
 
@@ -245,9 +241,11 @@ test("clinch: mid-season statuses are consistent with every remaining outcome", 
   const st = r.clinch.status;
   assert.equal(r.clinch.gamesLeft, 12);
   assert.ok(r.clinch.complete);
-  // 9-3 with two games left can't fall out; 4-8 with the league's lowest points can't get in.
+  // 4-8 with the league's lowest points can't get in. The 9-3 leader isn't safe yet: if it
+  // loses both games at the season's low score, a 7-5 team winning out at the high score
+  // can pass it on points in a 9-5 tie, since ties go to points alone.
   const top = r.overall[0], worstPF = [...r.overall].sort((a, b) => a.pointsFor - b.pointsFor)[0];
-  assert.equal(st[top.id], "x");
+  assert.equal(st[top.id], null);
   assert.equal(st[worstPF.id], "e");
   // Clinched teams are seeded today; eliminated teams aren't.
   for (const t of r.overall) {
@@ -260,17 +258,31 @@ test("clinch: nothing to compute once the regular season is over", () => {
   assert.equal(computeStandings(normalize(season(2024))).clinch, null);
 });
 
-test("league format: head-to-head only breaks 3+ team ties; 2-team ties go to total points", () => {
+test("league format: record ties go to total points (commissioner's rules)", () => {
   // 2026 (real fixture, after week 12): 7-5 tie between ids 5 and 7, id 5 won their one
   // meeting but id 7 has more points -> id 7 is the 5th seed; id 5 falls out and the
   // top scorer left (id 1) is 6th. 8-4 division winners 4 and 10: points put 4 at 2.
   const r = computeStandings(normalize(real));
   assert.deepEqual(r.seeds.map((t) => t.id), [6, 4, 10, 11, 7, 1]);
   assert.equal(r.seeds[4].tiebreak, "points for");
-  // 2025: three 8-6 teams (12, 2, 4) for two record spots go by head-to-head
-  // (12: 2-1, 2: 1-1, 4: 1-2), so 4 comes in as the points seed. Benny's title depends on it.
+  // 2025: four 8-6 teams. Division winner 3 takes seed 3; of the rest, 4 and 12 have the
+  // most points for seeds 4-5; 2 falls out and the top scorer left (11) is 6th.
   const y = computeStandings(normalize(season(2025)));
-  assert.deepEqual(y.seeds.slice(3).map((t) => t.id), [12, 2, 4]);
+  assert.deepEqual(y.seeds.map((t) => t.id), [10, 1, 3, 4, 12, 11]);
   assert.equal(y.seeds[5].via, "Most points");
+});
+
+test("reseeding from 2025: the 1 seed plays the lowest seed left after the wild cards", () => {
+  // 2025 wild cards: 4 beat 5, 6 beat 3. Reseeded: 1 v 6, 2 v 4. Fixed it would be 1 v 4,
+  // and the 4 seed outscored the 1 seed that week, so Benny's title depends on it.
+  const y = computeStandings(normalize(season(2025)));
+  assert.equal(y.bracket.reseed, true);
+  assert.deepEqual(y.bracket.left.semifinal.teams.map((t) => t.seed), [1, 6]);
+  assert.deepEqual(y.bracket.right.semifinal.teams.map((t) => t.seed), [2, 4]);
+  assert.deepEqual(y.bracket.left.wildcard.teams.map((t) => t.seed), [3, 6]);
   assert.equal(y.bracket.champion.id, expected[2025].champion);
+  // Before 2025 the bracket is fixed: 1 meets the 4/5 winner even when 3/6 gives a lower seed.
+  const old = computeStandings(normalize(season(2024)));
+  assert.equal(old.bracket.reseed, false);
+  assert.deepEqual(old.bracket.left.wildcard.teams.map((t) => t.seed), [4, 5]);
 });

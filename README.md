@@ -15,11 +15,12 @@ final rank once the season is over, otherwise the bottom of the standings) is sh
 - `lib/espn.js` – calls `lm-api-reads.fantasy.espn.com` (views `mTeam`, `mSettings`,
   `mMatchupScore`, `mStatus`) and normalizes the payload.
 - `lib/bracket.js` – the league settles both brackets itself from each team's weekly score
-  (not ESPN's pairings), fixed with no reseeding. Playoffs: 4v5, 3v6, then 1 and 2 meet
-  the winners. Toilet bowl (losers advance): 8v9, 7v10 while 11 and 12 sit out, then 12 and
-  11 meet the losers; the final's loser is last place. Matches the league's records for every
-  champion 2016-2025 and last place 2016-2024 (`tests/fixtures/history`). 2025's last place
-  comes from `LAST_PLACE_OVERRIDES` in `lib/config.js`.
+  (not ESPN's pairings). Playoffs: 4v5, 3v6, then 1 and 2 meet the winners: fixed through
+  2024 (1 v the 4/5 winner), reseeded from 2025 (1 v the lowest seed left). Toilet bowl
+  (losers advance, always fixed): 8v9, 7v10 while 11 and 12 sit out, then 12 and 11 meet the
+  losers; the final's loser is last place. Matches the league's records for every champion
+  and last place 2016-2025 (`tests/fixtures/history`). `LAST_PLACE_OVERRIDES` in
+  `lib/config.js` is there if the records ever disagree with the replay.
 - `api/logo.js` – proxies custom logos from ESPN's image host, which need the league
   cookies. Only that host is allowed.
 - `lib/standings.js` – records are rebuilt from completed regular-season matchups
@@ -28,6 +29,10 @@ final rank once the season is over, otherwise the bottom of the standings) is sh
 - `public/index.html` – the page. `?season=2024` shows past seasons (2016+; 2016-2017 come from ESPN's leagueHistory endpoint).
 
 ## Tiebreakers
+
+Per the commissioner: through 2024 ESPN's default (division winners on top, best records
+fill the rest, ties to total points); from 2025 division winners take 1-3, the next two
+records 4-5, the top scorer left 6, every record tie (including seeds 7-12) to total points.
 
 Ties on win % go through `tiebreakers` in order. Whenever one removes a team from a
 multi-way tie, it restarts from the top with the smaller group (NFL-style), and after a

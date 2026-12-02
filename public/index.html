@@ -354,7 +354,7 @@
 <script type="module">
 const LEAGUE_FORMAT_SINCE = 2025; // matches lib/config.js
 const FIRST_SEASON = 2016; // matches lib/config.js
-const API_VERSION = 3;
+const API_VERSION = 4;
 const VIA = {
   "Division winner": { c: "var(--div)", short: "Division" },
   "Best record": { c: "var(--rec)", short: "Record" },
@@ -555,7 +555,8 @@ function render(d) {
 
   const bracket = d.bracket ? bracketHTML(d.bracket, d, byId, {
     id: "bracket", title: "Playoffs", r1: "Wild Card", finalLabel: "Championship", resultLabel: "Champion", icon: TROPHY,
-  }) : "";
+  }) + (d.bracket.reseed && !(d.bracket.left.wildcard.status === "final" && d.bracket.right.wildcard.status === "final")
+    ? `<p class="bowl-note">Reseeded after the wild cards: the 1 seed plays the lowest seed left, so the lines into the semifinals can still swap.</p>` : "") : "";
   // When the league's record overrides the replay (2025), say so instead of contradicting it.
   const overridden = d.lastPlace?.basis === "record" && d.toiletBowl?.result && d.toiletBowl.result.id !== d.lastPlace.id;
   const toilet = d.toiletBowl ? bracketHTML(d.toiletBowl, d, byId, {
@@ -567,7 +568,7 @@ function render(d) {
     <span style="--c:var(--div)"><i></i>Division winners</span>
     <span style="--c:var(--rec)"><i></i>${f.recordWildcards} best records</span>
     ${f.pointsWildcards ? `<span style="--c:var(--pts)"><i></i>Top scorer left</span>` : ""}
-    <span>${esc(f.name)} · tiebreak ${f.h2hMinTeams ? `points for (head-to-head first in ${f.h2hMinTeams}+ team ties)` : f.tiebreakers.map((t) => t === "h2h" ? "head-to-head" : t === "pointsFor" ? "points for" : t).join(" → ")}</span>
+    <span>${esc(f.name)} · tiebreak ${f.tiebreakers.map((t) => t === "h2h" ? "head-to-head" : t === "pointsFor" ? "points for" : t).join(" → ")}</span>
   </div>`;
 
   const seedCards = d.seeds.map((t) => `
@@ -666,14 +667,14 @@ function explain(d) {
   return `
     <h4>${d.season} · ${esc(f.name)}</h4>
     <p><b>Regular season.</b> ${d.regularSeasonWeeks} weeks. Records are rebuilt from every game result, so head-to-head records are exact.</p>
-    <p><b>Playoff seeding.</b> ${seeding} ${f.h2hMinTeams
-      ? `Two-team ties go to total points. Ties of ${f.h2hMinTeams} or more teams go to head-to-head record among the tied teams, then total points.`
-      : `Ties are broken by ${tb}.`}${f.name === "ESPN default" ? " This is ESPN's built-in format." : " This is the league's own format, used since 2025."}</p>
-    <p><b>Playoffs</b> (${wk}). A fixed bracket with no reseeding: 4 vs 5 and 3 vs 6, then 1 vs the 4/5 winner and 2 vs the 3/6 winner, then the championship. Each game goes to whichever team scored more that week, regardless of who ESPN matched them against.${f.name === "ESPN default" ? "" : " ESPN's own bracket used its default seeding, so ESPN shows a different result; the bracket here is the league's."}</p>
+    <p><b>Playoff seeding.</b> ${seeding} Record ties are broken by ${tb}, and seeds 7–12 are ordered the same way.${f.name === "ESPN default" ? " This is ESPN's built-in format." : " This is the league's own format, used since 2025."}</p>
+    <p><b>Playoffs</b> (${wk}). ${b?.reseed
+      ? "4 vs 5 and 3 vs 6, then the bracket is reseeded: the 1 seed plays the lowest seed left and the 2 seed plays the other, then the championship."
+      : "A fixed bracket with no reseeding: 4 vs 5 and 3 vs 6, then 1 vs the 4/5 winner and 2 vs the 3/6 winner, then the championship."} Each game goes to whichever team scored more that week, regardless of who ESPN matched them against.${f.name === "ESPN default" ? "" : " ESPN's own bracket used its default seeding, so ESPN shows a different result; the bracket here is the league's."}</p>
     <p><b>Toilet bowl</b> (same weeks). Seeds 7–12 in standings order, and the loser of each game moves on: 8 vs 9 and 7 vs 10 while the worst two (11 and 12) sit out, then 12 vs the 8/9 loser and 11 vs the 7/10 loser, then the Sacko game. Its loser finishes last. ESPN's consolation bracket isn't used.</p>
     ${lastLine}
     ${d.clinch ? `<p><b>Clinched or not.</b> With ${d.clinch.gamesLeft} regular-season games left, every win/loss combination is played out. Inked teams hold their spot in all of them; pencilled teams could still move. Letters: z clinched a bye, y the division, x a playoff spot, e eliminated. Points can't be enumerated, so they're bounded by this season's lowest and highest weekly scores (${pts(d.clinch.bounds.low)}–${pts(d.clinch.bounds.high)}).${d.clinch.complete ? "" : " Too many games remain to check every team yet."}</p>` : ""}
-    <p class="src">Checked against the league's records: every champion 2016–2025 and every last place 2016–2024.</p>`;
+    <p class="src">Checked against the league's records: every champion and every last place, 2016–2025.</p>`;
 }
 
 const helpBtn = $("#help-btn"), helpPop = $("#help-pop");
