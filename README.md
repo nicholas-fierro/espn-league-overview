@@ -17,10 +17,13 @@ final rank once the season is over, otherwise the bottom of the standings) is sh
 - `lib/bracket.js` – the league settles both brackets itself from each team's weekly score
   (not ESPN's pairings). Playoffs: 4v5, 3v6, then 1 and 2 meet the winners: fixed through
   2024 (1 v the 4/5 winner), reseeded from 2025 (1 v the lowest seed left). Toilet bowl
-  (losers advance, always fixed): 8v9, 7v10 while 11 and 12 sit out, then 12 and 11 meet the
-  losers; the final's loser is last place. Matches the league's records for every champion
+  (losers advance): 8v9, 7v10 while 11 and 12 sit out, then 12 and 11 meet the losers
+  (from 2025 reseeded: 12 v the best seed still sinking); the final's loser is last place. Matches the league's records for every champion
   and last place 2016-2025 (`tests/fixtures/history`). `LAST_PLACE_OVERRIDES` in
   `lib/config.js` is there if the records ever disagree with the replay.
+- `lib/clinch.js` – while regular-season games remain: who has clinched a bye, division,
+  playoff spot or elimination (`status`), and separately whose exact 1-12 position is
+  locked (`seedLock`). The bracket inks a team in only when its seed is locked.
 - `api/logo.js` – proxies custom logos from ESPN's image host, which need the league
   cookies. Only that host is allowed.
 - `lib/standings.js` – records are rebuilt from completed regular-season matchups

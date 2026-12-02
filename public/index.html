@@ -136,6 +136,10 @@
     position: absolute; top: 3px; left: 3px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 4px;
     background: rgba(0, 0, 0, .72); font: 700 .78rem/18px var(--cond); text-align: center; z-index: 1;
   }
+  .tile.via .seed { background: var(--v); color: #0b0f0c; }
+  .tile.via::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--v); z-index: 2; }
+  .bracket-legend { justify-content: center; margin: 14px 0 0; }
+  .reseed-note { text-align: center; }
   .tile .meta { min-width: 0; flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 0 10px; }
   .tile .nm { font: 700 .95rem/1.05 var(--cond); overflow-wrap: break-word; text-transform: uppercase; letter-spacing: .02em; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
   .tile .rc { font: 500 .78rem/1.2 var(--cond); color: rgba(238, 243, 234, .7); letter-spacing: .04em; margin-top: 2px; }
@@ -159,17 +163,6 @@
   .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: -4px 0 14px; font: 600 .82rem/1 var(--cond); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
   .legend span { display: inline-flex; align-items: center; gap: 7px; }
   .legend i { width: 14px; height: 4px; border-radius: 2px; background: var(--c); }
-  .seeds { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
-  .sc-card {
-    --c: var(--div); position: relative; display: grid; grid-template-columns: 54px 52px 1fr; gap: 12px; align-items: center;
-    padding: 10px 14px 10px 0; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); overflow: hidden;
-  }
-  .sc-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--c); }
-  .sc-card .n { font: 400 2.4rem/1 var(--display); text-align: center; color: var(--c); padding-left: 6px; }
-  .sc-card .lg { width: 52px; height: 52px; border-radius: 8px; overflow: hidden; border: 1px solid rgba(255, 255, 255, .12); }
-  .sc-card .nm { font: 700 1.1rem/1.1 var(--cond); text-transform: uppercase; letter-spacing: .02em; }
-  .sc-card .ln { font: 500 .85rem/1.35 var(--cond); color: var(--muted); letter-spacing: .03em; margin-top: 3px; }
-  .pill { display: inline-block; font: 700 .7rem/1 var(--cond); letter-spacing: .12em; text-transform: uppercase; color: var(--c); border: 1px solid var(--c); border-radius: 3px; padding: 3px 5px 2px; margin-right: 6px; vertical-align: 1px; }
 
   /* ---------- cards / tables ---------- */
   .cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
@@ -284,8 +277,6 @@
   .cl { display: inline-grid; place-items: center; min-width: 17px; height: 17px; margin-left: 7px; padding: 0 4px; border-radius: 4px; font: 700 .72rem/1 var(--cond); text-transform: lowercase; color: var(--ink); background: var(--muted); vertical-align: 1px; }
   .cl-z, .cl-y, .cl-x { background: var(--gold); }
   .cl-e { background: #5a4630; color: #e8d2b0; }
-  .sc-card .cl { margin-left: 0; height: auto; padding: 2px 5px; text-transform: none; font-weight: 600; letter-spacing: .02em; }
-  .pencilled { white-space: nowrap; font: 700 1.05rem/1 "Caveat", cursive; color: #b9c0b8; letter-spacing: 0; }
   .cl-legend { margin: -4px 0 12px; }
   .cl-legend .cl { margin: 0 6px 0 0; }
   tr.elim td { opacity: .55; }
@@ -321,9 +312,6 @@
   @media (max-width: 520px) {
     main { padding: 20px 12px 48px; }
     .stage { padding: 22px 12px 26px; }
-    .sc-card { grid-template-columns: 42px 44px 1fr; }
-    .sc-card .lg { width: 44px; height: 44px; }
-    .sc-card .n { font-size: 1.9rem; }
     th.opt, td.opt { display: none; }
     .shame { grid-template-columns: 72px 1fr; }
     .shame .lg { width: 72px; height: 72px; }
@@ -354,7 +342,7 @@
 <script type="module">
 const LEAGUE_FORMAT_SINCE = 2025; // matches lib/config.js
 const FIRST_SEASON = 2016; // matches lib/config.js
-const API_VERSION = 4;
+const API_VERSION = 5;
 const VIA = {
   "Division winner": { c: "var(--div)", short: "Division" },
   "Best record": { c: "var(--rec)", short: "Record" },
@@ -383,7 +371,8 @@ function logo(t) {
 }
 
 let lastId = null;
-let clinch = null; // { status: { teamId: z|y|x|e|null } } while the regular season is still going
+let clinch = null; // { status: { teamId: z|y|x|e|null }, seedLock: { teamId: 1-12 } } while the regular season is still going
+let viaById = new Map(); // playoff teams: how they got in (division, record, points) and any tiebreak
 const nameHTML = (t) => t.id === lastId
   ? `<span class="shame-name" title="Last place">${SHAME_L} <span class="t">${esc(t.name)}</span> ${SHAME_R}</span>`
   : `<span class="t">${esc(t.name)}</span>`;
@@ -445,13 +434,18 @@ const TOILET = `<svg class="trophy toilet" viewBox="0 0 92 120" aria-hidden="tru
   <text x="46" y="48" font-size="22" text-anchor="middle">💩</text>
 </svg>`;
 
-// Projected brackets: clinched spots are inked in with a stamp, the rest are pencilled.
+// Projected brackets: a team is inked in only once its exact seed is locked. Clinching
+// the playoffs (or the toilet bowl) isn't enough while the seed can still move.
 const STAMP = { z: ["Bye", "Clinched a first-round bye"], y: ["Div", "Clinched the division"], x: ["In", "Clinched a playoff spot"], e: ["Out", "Eliminated from the playoffs: locked into the toilet bowl"] };
 function lockState(t, mode, pencil) {
   if (!pencil || !t) return null;
   const st = clinch?.status?.[t.id] ?? null;
-  const locked = mode === "losers" ? st === "e" : ["x", "y", "z"].includes(st);
-  return locked ? { cls: "inked", stamp: STAMP[st] } : { cls: "pencil", stamp: null };
+  const sameSide = mode === "losers" ? st === "e" : ["x", "y", "z"].includes(st);
+  if (sameSide && clinch?.seedLock?.[t.id] === t.seed) {
+    return { cls: "inked", stamp: STAMP[st], tip: `Seed ${t.seed} locked. ${STAMP[st][1]}` };
+  }
+  if (sameSide) return { cls: "pencil", note: st === "e" ? "out" : "in", tip: `${STAMP[st][1]}, but seed ${t.seed} could still change` };
+  return { cls: "pencil", tip: "Pencilled in: not clinched, could still change" };
 }
 
 function tile(t, id, mode = "winners", pencil = false) {
@@ -460,9 +454,10 @@ function tile(t, id, mode = "winners", pencil = false) {
   const cls = t.advanced == null ? "" : mode === "losers" ? (t.advanced ? "sunk" : "safe") : (t.advanced ? "won" : "lost");
   const shame = t.id === lastId;
   const lock = lockState(t, mode, pencil);
-  const tip = lock ? (lock.stamp ? lock.stamp[1] : "Pencilled in: not clinched, could still change") : t.name;
-  return `<div class="tile ${cls}${shame ? " shamed" : ""}${lock ? " " + lock.cls : ""}" style="--c:${color(t.id)}" ${id ? `data-k="${id}"` : ""} title="${esc(t.name)} · ${esc(tip)}">
-    ${lock?.stamp ? `<span class="stamp">${lock.stamp[0]}</span>` : lock ? `<span class="pencil-mark" aria-hidden="true">✎</span>` : ""}
+  const via = mode === "winners" ? viaById.get(t.id) : null;
+  const tips = [lock?.tip, via && `${via.via}${via.tiebreak ? ` (won a ${via.tiedWith + 1}-way tie on ${via.tiebreak})` : ""}`].filter(Boolean);
+  return `<div class="tile ${cls}${shame ? " shamed" : ""}${lock ? " " + lock.cls : ""}${via ? " via" : ""}" style="--c:${color(t.id)}${via ? `;--v:${VIA[via.via].c}` : ""}" ${id ? `data-k="${id}"` : ""} title="${esc([t.name, ...tips].join(" · "))}">
+    ${lock?.stamp ? `<span class="stamp">${lock.stamp[0]}</span>` : lock ? `<span class="pencil-mark" aria-hidden="true">${lock.note ? lock.note + " " : ""}✎</span>` : ""}
     <div class="logo">${t.seed ? `<span class="seed">${t.seed}</span>` : ""}${logo(t)}</div>
     <div class="meta"><div class="nm">${shame ? SHAME_L + " " : ""}${esc(t.name)}${shame ? " " + SHAME_R : ""}</div>${t.score != null ? `<div class="sc">${pts(t.score)}</div>` : t.rec ? `<div class="rc">${t.rec}</div>` : ""}</div>
   </div>`;
@@ -483,7 +478,7 @@ function bracketHTML(b, d, recById, o) {
     : `<span class="tag">${live ? "Live" : "In progress"}</span>`;
   const m = b.mode;
   const pencil = b.kind === "projected" && !!clinch;
-  const key = pencil ? `<div class="lock-key"><span><i class="k-ink"></i>Inked: ${m === "losers" ? "locked in" : "clinched"}</span><span><i class="k-pencil"></i>Pencilled: could still change</span></div>` : "";
+  const key = pencil ? `<div class="lock-key"><span><i class="k-ink"></i>Inked: seed locked</span><span><i class="k-pencil"></i>Pencilled: could still change</span></div>` : "";
   return `<section class="stage ${o.cls ?? ""}">
     <div class="stage-title"><div class="yr">${d.season}</div><div class="big">${o.title}</div>${tag}${key}</div>
     <div class="bracket" id="${o.id}">
@@ -499,6 +494,7 @@ function bracketHTML(b, d, recById, o) {
       <div class="col sf right"><div class="round" data-short="Semis">Semifinal</div>${matchHTML(R.sf, "rs", m, pencil)}</div>
       <div class="col wc right"><div class="round" data-short="Round 1">${o.r1}</div>${matchHTML(R.wc, "rw", m, pencil)}</div>
     </div>
+    ${o.footer ?? ""}
   </section>`;
 }
 
@@ -552,11 +548,21 @@ function render(d) {
 
   const byId = new Map(d.overall.map((t) => [t.id, t]));
   const f = d.format;
+  viaById = new Map(d.seeds.map((t) => [t.id, t]));
+
+  // How each seed got in is shown by colour on the bracket itself.
+  const legend = `<div class="legend bracket-legend">
+    <span style="--c:var(--div)"><i></i>Division winners</span>
+    <span style="--c:var(--rec)"><i></i>${f.recordWildcards} best records</span>
+    ${f.pointsWildcards ? `<span style="--c:var(--pts)"><i></i>Top scorer left</span>` : ""}
+    <span>Tiebreak ${f.tiebreakers.map((t) => t === "h2h" ? "head-to-head" : t === "pointsFor" ? "points for" : t).join(" → ")}</span>
+  </div>`;
 
   const bracket = d.bracket ? bracketHTML(d.bracket, d, byId, {
     id: "bracket", title: "Playoffs", r1: "Wild Card", finalLabel: "Championship", resultLabel: "Champion", icon: TROPHY,
-  }) + (d.bracket.reseed && !(d.bracket.left.wildcard.status === "final" && d.bracket.right.wildcard.status === "final")
-    ? `<p class="bowl-note">Reseeded after the wild cards: the 1 seed plays the lowest seed left, so the lines into the semifinals can still swap.</p>` : "") : "";
+    footer: legend + (d.bracket.reseed && !(d.bracket.left.wildcard.status === "final" && d.bracket.right.wildcard.status === "final")
+      ? `<p class="bowl-note reseed-note">Reseeded after the wild cards: the 1 seed plays the lowest seed left, so the lines into the semifinals can still swap.</p>` : ""),
+  }) : "";
   // When the league's record overrides the replay (2025), say so instead of contradicting it.
   const overridden = d.lastPlace?.basis === "record" && d.toiletBowl?.result && d.toiletBowl.result.id !== d.lastPlace.id;
   const toilet = d.toiletBowl ? bracketHTML(d.toiletBowl, d, byId, {
@@ -564,23 +570,6 @@ function render(d) {
     resultLabel: overridden ? "Lost the replay" : "Last place", icon: TOILET,
   }) + (overridden ? `<p class="bowl-note">Replayed from the weekly scores, this bracket sinks ${esc(d.toiletBowl.result.name)}. The league's records name ${esc(byId.get(d.lastPlace.id)?.name)} last for ${d.season}, so that's who's shamed.</p>` : "") : "";
 
-  const legend = `<div class="legend">
-    <span style="--c:var(--div)"><i></i>Division winners</span>
-    <span style="--c:var(--rec)"><i></i>${f.recordWildcards} best records</span>
-    ${f.pointsWildcards ? `<span style="--c:var(--pts)"><i></i>Top scorer left</span>` : ""}
-    <span>${esc(f.name)} · tiebreak ${f.tiebreakers.map((t) => t === "h2h" ? "head-to-head" : t === "pointsFor" ? "points for" : t).join(" → ")}</span>
-  </div>`;
-
-  const seedCards = d.seeds.map((t) => `
-    <div class="sc-card" style="--c:${VIA[t.via].c}">
-      <div class="n">${t.seed}</div>
-      <div class="lg">${logo(t)}</div>
-      <div>
-        <div class="nm">${esc(t.name)}</div>
-        <div class="ln"><span class="pill">${VIA[t.via].short}</span>${rec(t)} · ${pts(t.pointsFor)} PF${clinch ? (clinch.status[t.id] && clinch.status[t.id] !== "e" ? ` · <b class="cl cl-${clinch.status[t.id]}">${STAMP[clinch.status[t.id]][1].replace("Clinched", "clinched")}</b>` : ` · <span class="pencilled">pencilled in</span>`) : ""}</div>
-        ${t.tiebreak ? `<div class="ln">Won ${t.tiedWith + 1}-way tie on ${esc(t.tiebreak)}</div>` : ""}
-      </div>
-    </div>`).join("");
 
   const mark = (t) => { const st = clinch?.status?.[t.id]; return st ? `<b class="cl cl-${st}" title="${STAMP[st][1]}">${st}</b>` : ""; };
   const tm = (t) => `<div class="tm"><div class="lg">${logo(t)}</div>${t.seed ? `<i class="dot" style="--c:${VIA[t.via].c}" title="${t.via}"></i>` : ""}${nameHTML(t)}${mark(t)}</div>`;
@@ -626,11 +615,6 @@ function render(d) {
 
   $("#app").innerHTML = `
     ${bracket}
-    <section class="sec">
-      <div class="sec-h"><h2>How they got in</h2><span class="rule"></span><span class="aside">Regular season</span></div>
-      ${legend}
-      <div class="seeds">${seedCards}</div>
-    </section>
     ${done ? "" : `<section class="sec"><div class="sec-h"><h2>On the bubble</h2><span class="rule"></span></div>${bubble}</section>`}
     ${shame}
     ${divs}
@@ -671,9 +655,9 @@ function explain(d) {
     <p><b>Playoffs</b> (${wk}). ${b?.reseed
       ? "4 vs 5 and 3 vs 6, then the bracket is reseeded: the 1 seed plays the lowest seed left and the 2 seed plays the other, then the championship."
       : "A fixed bracket with no reseeding: 4 vs 5 and 3 vs 6, then 1 vs the 4/5 winner and 2 vs the 3/6 winner, then the championship."} Each game goes to whichever team scored more that week, regardless of who ESPN matched them against.${f.name === "ESPN default" ? "" : " ESPN's own bracket used its default seeding, so ESPN shows a different result; the bracket here is the league's."}</p>
-    <p><b>Toilet bowl</b> (same weeks). Seeds 7–12 in standings order, and the loser of each game moves on: 8 vs 9 and 7 vs 10 while the worst two (11 and 12) sit out, then 12 vs the 8/9 loser and 11 vs the 7/10 loser, then the Sacko game. Its loser finishes last. ESPN's consolation bracket isn't used.</p>
+    <p><b>Toilet bowl</b> (same weeks). Seeds 7–12 in standings order, and the loser of each game moves on: 8 vs 9 and 7 vs 10 while the worst two (11 and 12) sit out, then ${b?.reseed ? "reseeded: 12 vs the best seed still sinking and 11 vs the other" : "12 vs the 8/9 loser and 11 vs the 7/10 loser"}, then the Sacko game. Its loser finishes last. ESPN's consolation bracket isn't used.</p>
     ${lastLine}
-    ${d.clinch ? `<p><b>Clinched or not.</b> With ${d.clinch.gamesLeft} regular-season games left, every win/loss combination is played out. Inked teams hold their spot in all of them; pencilled teams could still move. Letters: z clinched a bye, y the division, x a playoff spot, e eliminated. Points can't be enumerated, so they're bounded by this season's lowest and highest weekly scores (${pts(d.clinch.bounds.low)}–${pts(d.clinch.bounds.high)}).${d.clinch.complete ? "" : " Too many games remain to check every team yet."}</p>` : ""}
+    ${d.clinch ? `<p><b>Clinched or not.</b> With ${d.clinch.gamesLeft} regular-season games left, every win/loss combination is played out. On the brackets, a team is inked in only when its exact seed is locked in all of them; everyone else is pencilled, marked "in" or "out" once they've clinched their side but could still change seeds. In the standings: z clinched a bye, y the division, x a playoff spot, e eliminated. Points can't be enumerated, so they're bounded by this season's lowest and highest weekly scores (${pts(d.clinch.bounds.low)}–${pts(d.clinch.bounds.high)}).${d.clinch.complete ? "" : " Too many games remain to check every team yet."}</p>` : ""}
     <p class="src">Checked against the league's records: every champion and every last place, 2016–2025.</p>`;
 }
 

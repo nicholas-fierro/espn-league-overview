@@ -286,3 +286,28 @@ test("reseeding from 2025: the 1 seed plays the lowest seed left after the wild 
   assert.equal(old.bracket.reseed, false);
   assert.deepEqual(old.bracket.left.wildcard.teams.map((t) => t.seed), [4, 5]);
 });
+
+test("reseeding from 2025 applies to the toilet bowl too, mirrored", () => {
+  // 2025 round 1 losers (who sink on): 8 and 10. The 12 seed takes the best seed still
+  // sinking (8), the 11 seed the other (10).
+  const t = computeStandings(normalize(season(2025))).toiletBowl;
+  assert.equal(t.reseed, true);
+  assert.deepEqual(t.left.semifinal.teams.map((x) => x.seed), [12, 8]);
+  assert.deepEqual(t.right.semifinal.teams.map((x) => x.seed), [11, 10]);
+  assert.equal(computeStandings(normalize(season(2024))).toiletBowl.reseed, false);
+});
+
+test("clinch: seed lock is separate from clinching a side", () => {
+  const r = computeStandings(normalize(real));
+  const { status, seedLock } = r.clinch;
+  // Only teams that have clinched in or out can have a locked position, and a locked
+  // position is the one they hold today.
+  const order = [...r.seeds.map((t) => t.id), ...r.overall.filter((t) => !t.seed).map((t) => t.id)];
+  for (const [id, pos] of Object.entries(seedLock)) {
+    assert.ok(status[id], `${id} locked without clinching`);
+    assert.equal(order.indexOf(+id) + 1, pos);
+  }
+  // 2026 after week 12: Gronky Kong (9) is eliminated but could still finish anywhere 7-12.
+  assert.equal(status[9], "e");
+  assert.equal(seedLock[9], undefined);
+});
