@@ -182,3 +182,28 @@ test("ESPN-hosted custom logos go through the proxy; others are left alone", asy
   const res = await GET(new Request("http://x/api/logo?u=" + encodeURIComponent("https://evil.example.com/a.png")));
   assert.equal(res.status, 403);
 });
+
+test("auth: only the right password gets a cookie that passes; next can't leave the site", async () => {
+  process.env.SITE_PASSWORD = "test-pw";
+  const { POST } = await import("../api/login.js");
+  const { isAuthed, safeNext, COOKIE } = await import("../lib/auth.js");
+  const post = (pw, next = "/") => POST(new Request("https://x/api/login", {
+    method: "POST", body: new URLSearchParams({ password: pw, next }),
+  }));
+
+  const bad = await post("nope");
+  assert.equal(bad.status, 303);
+  assert.match(bad.headers.get("location"), /error=1/);
+  assert.equal(bad.headers.get("set-cookie"), null);
+
+  const good = await post("test-pw", "/?season=2024");
+  assert.equal(good.headers.get("location"), "/?season=2024");
+  const cookie = good.headers.get("set-cookie").split(";")[0];
+  assert.match(good.headers.get("set-cookie"), /HttpOnly/);
+  assert.ok(await isAuthed(new Request("https://x/", { headers: { cookie } })));
+  assert.ok(!(await isAuthed(new Request("https://x/", { headers: { cookie: `${COOKIE}=forged` } }))));
+  assert.ok(!(await isAuthed(new Request("https://x/"))));
+
+  for (const n of ["//evil.com", "https://evil.com", "/\\evil.com"]) assert.equal(safeNext(n), "/");
+  delete process.env.SITE_PASSWORD;
+});

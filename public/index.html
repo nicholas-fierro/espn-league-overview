@@ -309,6 +309,7 @@ async function load() {
   try {
     // v= busts responses browsers cached before the API sent max-age=0; bump it when the API shape changes.
     const res = await fetch(`/api/league?season=${season}&v=${API_VERSION}`);
+    if (res.status === 401) { location.href = "/login.html?next=" + encodeURIComponent(location.pathname + location.search); return; }
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || res.statusText);
     render(data);

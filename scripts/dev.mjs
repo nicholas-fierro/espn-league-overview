@@ -6,6 +6,8 @@ import { readFile } from "node:fs/promises";
 import { existsSync, readFileSync } from "node:fs";
 import { GET } from "../api/league.js";
 import { GET as logoGET } from "../api/logo.js";
+import { POST as loginPOST } from "../api/login.js";
+import middleware, { config as mwConfig } from "../middleware.js";
 import { normalize } from "../lib/espn.js";
 import { computeStandings } from "../lib/standings.js";
 import { makeFixture } from "../tests/fixture.mjs";
@@ -21,8 +23,28 @@ const PORT = Number(process.env.PORT || 3000);
 http
   .createServer(async (req, res) => {
     const url = new URL(req.url, `http://localhost:${PORT}`);
+    const send = async (r) => {
+      res.writeHead(r.status, Object.fromEntries(r.headers));
+      res.end(Buffer.from(await r.arrayBuffer()));
+    };
+    const headers = new Headers(Object.entries(req.headers).filter(([, v]) => typeof v === "string"));
+
+    // Same order as Vercel: routing middleware first, for matched paths.
+    if (new RegExp(`^${mwConfig.matcher[0]}$`).test(url.pathname)) {
+      const blocked = await middleware(new Request(url, { headers }));
+      if (blocked) return send(blocked);
+    }
+    if (url.pathname === "/api/login" && req.method === "POST") {
+      const chunks = [];
+      for await (const c of req) chunks.push(c);
+      return send(await loginPOST(new Request(url, { method: "POST", headers, body: Buffer.concat(chunks) })));
+    }
+    if (url.pathname === "/login.html") {
+      res.writeHead(200, { "Content-Type": "text/html" });
+      return res.end(await readFile(new URL("../public/login.html", import.meta.url)));
+    }
     if (url.pathname === "/api/logo") {
-      const r = await logoGET(new Request(url));
+      const r = await logoGET(new Request(url, { headers }));
       res.writeHead(r.status, Object.fromEntries(r.headers));
       return res.end(Buffer.from(await r.arrayBuffer()));
     }
@@ -31,7 +53,7 @@ http
         res.writeHead(200, { "Content-Type": "application/json" });
         return res.end(JSON.stringify(computeStandings(normalize(makeFixture()))));
       }
-      const r = await GET(new Request(url));
+      const r = await GET(new Request(url, { headers }));
       res.writeHead(r.status, Object.fromEntries(r.headers));
       return res.end(await r.text());
     }

@@ -3,6 +3,7 @@
 // league cookies to load, so the browser can't fetch them directly. This proxies
 // them, and only them: any other host is refused, so it can't be used to fetch
 // arbitrary URLs with the league cookies attached.
+import { isAuthed } from "../lib/auth.js";
 export const LOGO_HOST = "mystique-api.fantasy.espn.com";
 
 export function proxiedLogo(url) {
@@ -17,6 +18,7 @@ export function proxiedLogo(url) {
 }
 
 export async function GET(request) {
+  if (!(await isAuthed(request))) return new Response(JSON.stringify({ error: "Password required" }), { status: 401, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
   let target;
   try {
     target = new URL(new URL(request.url).searchParams.get("u") ?? "");

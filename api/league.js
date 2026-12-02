@@ -2,8 +2,10 @@
 // Env vars: LEAGUE_ID (required), ESPN_S2 + SWID (private leagues), SEASON (optional default)
 import { fetchLeague } from "../lib/espn.js";
 import { computeStandings } from "../lib/standings.js";
+import { isAuthed } from "../lib/auth.js";
 
 export async function GET(request) {
+  if (!(await isAuthed(request))) return new Response(JSON.stringify({ error: "Password required" }), { status: 401, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
   const url = new URL(request.url);
   const leagueId = process.env.LEAGUE_ID;
   const season = Number(

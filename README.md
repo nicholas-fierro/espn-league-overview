@@ -46,7 +46,12 @@ The Vercel project is connected to this GitHub repo:
 - Push to `main`: production deploy.
 - Push any other branch or open a PR: preview deploy (behind Vercel login).
 
-Env vars live in the Vercel project (Production and Preview): `LEAGUE_ID`, optional
+The whole site sits behind a shared password (`SITE_PASSWORD` env var, never in the repo).
+`middleware.js` sends visitors without the cookie to `/login.html`; the API functions check
+the cookie too. A correct login sets an HttpOnly cookie for 1 year. Changing
+`SITE_PASSWORD` signs everyone out. Locally, leaving it unset turns the gate off.
+
+Env vars live in the Vercel project (Production and Preview): `SITE_PASSWORD`, `LEAGUE_ID`, optional
 `SEASON`, and for private leagues `ESPN_S2` + `SWID` (from your browser cookies on
 espn.com while signed in). `SWID` is a fixed account ID; `espn_s2` is a session token
 that dies on sign-out, password change, or its cookie expiry. A 401/403 error on the
