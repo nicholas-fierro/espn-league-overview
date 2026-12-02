@@ -567,7 +567,7 @@ function render(d) {
     <span style="--c:var(--div)"><i></i>Division winners</span>
     <span style="--c:var(--rec)"><i></i>${f.recordWildcards} best records</span>
     ${f.pointsWildcards ? `<span style="--c:var(--pts)"><i></i>Top scorer left</span>` : ""}
-    <span>${esc(f.name)} · tiebreak ${f.tiebreakers.map((t) => t === "h2h" ? "head-to-head" : t === "pointsFor" ? "points for" : t).join(" → ")}</span>
+    <span>${esc(f.name)} · tiebreak ${f.h2hMinTeams ? `points for (head-to-head first in ${f.h2hMinTeams}+ team ties)` : f.tiebreakers.map((t) => t === "h2h" ? "head-to-head" : t === "pointsFor" ? "points for" : t).join(" → ")}</span>
   </div>`;
 
   const seedCards = d.seeds.map((t) => `
@@ -666,7 +666,9 @@ function explain(d) {
   return `
     <h4>${d.season} · ${esc(f.name)}</h4>
     <p><b>Regular season.</b> ${d.regularSeasonWeeks} weeks. Records are rebuilt from every game result, so head-to-head records are exact.</p>
-    <p><b>Playoff seeding.</b> ${seeding} Ties are broken by ${tb}.${f.name === "ESPN default" ? " This is ESPN's built-in format." : " This is the league's own format, used since 2025."}</p>
+    <p><b>Playoff seeding.</b> ${seeding} ${f.h2hMinTeams
+      ? `Two-team ties go to total points. Ties of ${f.h2hMinTeams} or more teams go to head-to-head record among the tied teams, then total points.`
+      : `Ties are broken by ${tb}.`}${f.name === "ESPN default" ? " This is ESPN's built-in format." : " This is the league's own format, used since 2025."}</p>
     <p><b>Playoffs</b> (${wk}). A fixed bracket with no reseeding: 4 vs 5 and 3 vs 6, then 1 vs the 4/5 winner and 2 vs the 3/6 winner, then the championship. Each game goes to whichever team scored more that week, regardless of who ESPN matched them against.${f.name === "ESPN default" ? "" : " ESPN's own bracket used its default seeding, so ESPN shows a different result; the bracket here is the league's."}</p>
     <p><b>Toilet bowl</b> (same weeks). Seeds 7–12 in standings order, and the loser of each game moves on: 8 vs 9 and 7 vs 10 while the worst two (11 and 12) sit out, then 12 vs the 8/9 loser and 11 vs the 7/10 loser, then the Sacko game. Its loser finishes last. ESPN's consolation bracket isn't used.</p>
     ${lastLine}

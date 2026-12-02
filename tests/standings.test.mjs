@@ -259,3 +259,18 @@ test("clinch: mid-season statuses are consistent with every remaining outcome", 
 test("clinch: nothing to compute once the regular season is over", () => {
   assert.equal(computeStandings(normalize(season(2024))).clinch, null);
 });
+
+test("league format: head-to-head only breaks 3+ team ties; 2-team ties go to total points", () => {
+  // 2026 (real fixture, after week 12): 7-5 tie between ids 5 and 7, id 5 won their one
+  // meeting but id 7 has more points -> id 7 is the 5th seed; id 5 falls out and the
+  // top scorer left (id 1) is 6th. 8-4 division winners 4 and 10: points put 4 at 2.
+  const r = computeStandings(normalize(real));
+  assert.deepEqual(r.seeds.map((t) => t.id), [6, 4, 10, 11, 7, 1]);
+  assert.equal(r.seeds[4].tiebreak, "points for");
+  // 2025: three 8-6 teams (12, 2, 4) for two record spots go by head-to-head
+  // (12: 2-1, 2: 1-1, 4: 1-2), so 4 comes in as the points seed. Benny's title depends on it.
+  const y = computeStandings(normalize(season(2025)));
+  assert.deepEqual(y.seeds.slice(3).map((t) => t.id), [12, 2, 4]);
+  assert.equal(y.seeds[5].via, "Most points");
+  assert.equal(y.bracket.champion.id, expected[2025].champion);
+});
