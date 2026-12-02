@@ -24,10 +24,13 @@ final rank once the season is over, otherwise the bottom of the standings) is sh
 - `lib/clinch.js` – while regular-season games remain: who has clinched a bye, division,
   playoff spot or elimination (`status`), and separately whose exact 1-12 position is
   locked (`seedLock`). The bracket inks a team in only when its seed is locked.
-- `api/history.js` + `lib/history.js` – every franchise's season-by-season record, finish and
-  career totals, for the team pop-up (click any team). A franchise is its ESPN team id, which
+- `api/history.js` + `lib/history.js` – every franchise's season-by-season record, finish,
+  game log (postseason as the league's own bracket paired it) and career totals, for the team pop-up (click any team). A franchise is its ESPN team id, which
   hasn't changed since 2016. Owner nicknames come from the `ORG_NAMES` env var
   (`{"1":"Name",...}`), never the repo; without it the pop-up uses team names.
+- `api/week.js` – one week's lineups for every team (`fetchWeek` in `lib/espn.js`), for the
+  box score you get by tapping a game in the pop-up's game log. ESPN kept full rosters from
+  2018 and only starters before that.
 - `api/logo.js` – proxies custom logos from ESPN's image host, which need the league
   cookies. Only that host is allowed.
 - `lib/standings.js` – records are rebuilt from completed regular-season matchups

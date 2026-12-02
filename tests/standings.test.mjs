@@ -314,8 +314,9 @@ test("clinch: seed lock is separate from clinching a side", () => {
 
 test("history: franchises carry titles and last places from every replayed season", async () => {
   const { buildHistory, parseOrgNames } = await import("../lib/history.js");
-  const bySeason = Object.fromEntries(Object.keys(expected).map((y) => [y, computeStandings(normalize(season(y)))]));
-  bySeason[2026] = computeStandings(normalize(real));
+  const entry = (raw) => { const league = normalize(raw); return { league, standings: computeStandings(league) }; };
+  const bySeason = Object.fromEntries(Object.keys(expected).map((y) => [y, entry(season(y))]));
+  bySeason[2026] = entry(real);
   const h = buildHistory(bySeason, parseOrgNames('{"10":"Org Ten"}'));
   assert.deepEqual(h.seasons, [2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]);
   assert.equal(h.franchises.length, 12);
@@ -330,6 +331,32 @@ test("history: franchises carry titles and last places from every replayed seaso
   // 2026 is still in the regular season: nothing final, and it doesn't count as a finished season.
   assert.equal(ten.seasons[2026].finish.done, false);
   assert.equal(ten.career.completed, 10);
+  // Game log: 14 regular-season games, then the league's own bracket. 2025's champion
+  // played the wild card week as a bye, then the reseeded semifinal against the 6 seed.
+  const g = ten.seasons[2025].games;
+  assert.equal(g.filter((x) => x.kind === "reg").length, 14);
+  assert.deepEqual(g.filter((x) => x.kind !== "reg").map((x) => [x.week, x.kind, x.round, x.result]),
+    [[15, "bye", "Bye", null], [16, "playoff", "Semifinal", "W"], [17, "playoff", "Championship", "W"]]);
+  assert.equal(g.find((x) => x.week === 16).opp, 11);
+  // 2026 so far: 12 results, 2 still to play.
+  const g26 = ten.seasons[2026].games;
+  assert.equal(g26.filter((x) => x.result).length, 12);
+  assert.equal(g26.filter((x) => !x.result).length, 2);
   // Bad JSON in the env var just means no nicknames.
   assert.deepEqual(parseOrgNames("{oops"), {});
+});
+
+test("week lineups: starters sorted by slot, bench apart, pre-2018 seasons starters only", async () => {
+  const { normalizeWeek } = await import("../lib/espn.js");
+  const player = (slot, pos, name, pts) => ({ lineupSlotId: slot, playerPoolEntry: { appliedStatTotal: pts, player: { defaultPositionId: pos, fullName: name } } });
+  const raw = { seasonId: 2025, schedule: [{ matchupPeriodId: 3,
+    home: { teamId: 1, totalPoints: 30, rosterForCurrentScoringPeriod: { entries: [player(17, 5, "Kicker", 5), player(20, 2, "Bench RB", 12), player(0, 1, "QB", 25)] } },
+    away: { teamId: 2, totalPoints: 9, rosterForMatchupPeriod: { entries: [player(0, 3, "Old WR", 9)] } } }] };
+  const w = normalizeWeek(raw, 3);
+  assert.deepEqual(w.teams[1].starters.map((p) => p.slot), ["QB", "K"]);
+  assert.deepEqual(w.teams[1].bench.map((p) => p.name), ["Bench RB"]);
+  assert.equal(w.teams[1].hasBench, true);
+  // No current-period roster: starters only, slot falls back to the player's position.
+  assert.deepEqual(w.teams[2].starters.map((p) => [p.slot, p.name]), [["WR", "Old WR"]]);
+  assert.equal(w.teams[2].hasBench, false);
 });

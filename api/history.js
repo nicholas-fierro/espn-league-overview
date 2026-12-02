@@ -22,10 +22,12 @@ export async function GET(request) {
     for (let y = FIRST_SEASON; y <= latest; y++) years.push(y);
     const all = await Promise.all(years.map(async (season) => {
       if (finished.has(season)) return [season, finished.get(season)];
-      const s = computeStandings(await fetchLeague({ ...creds, season }));
-      const over = s.bracket?.champion && (s.lastPlace?.basis === "toilet" || s.lastPlace?.basis === "record");
-      if (over) finished.set(season, s);
-      return [season, s];
+      const league = await fetchLeague({ ...creds, season });
+      const standings = computeStandings(league);
+      const entry = { standings, league };
+      const over = standings.bracket?.champion && (standings.lastPlace?.basis === "toilet" || standings.lastPlace?.basis === "record");
+      if (over) finished.set(season, entry);
+      return [season, entry];
     }));
     return json(buildHistory(Object.fromEntries(all), parseOrgNames(process.env.ORG_NAMES)), 200, {
       // Private: owner nicknames are in here. The browser may reuse it for 5 minutes.
