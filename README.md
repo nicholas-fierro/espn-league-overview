@@ -5,7 +5,8 @@ division winners, then the 2 best remaining records (with tiebreakers), then the
 highest scorer of everyone left as the 6th seed. That format started in 2025; earlier
 seasons are shown with ESPN's default format (division winners, then the 3 best records,
 ties broken by total points), which reproduces ESPN's official seeds for 2018-2024.
-Only team names are shown; owner names are never sent to the page.
+Only team names are shown; owner names are never sent to the page. Last place (ESPN's
+final rank once the season is over, otherwise the bottom of the standings) is shamed.
 
 ## How it works
 
@@ -13,6 +14,10 @@ Only team names are shown; owner names are never sent to the page.
   cookies stay secret), computes standings, caches 5 min at the edge.
 - `lib/espn.js` – calls `lm-api-reads.fantasy.espn.com` (views `mTeam`, `mSettings`,
   `mMatchupScore`, `mStatus`) and normalizes the payload.
+- `lib/bracket.js` – 6-team bracket. Finished/live playoffs show the bracket ESPN actually
+  ran (ESPN's seeds, real scores, champion); before that it's projected from computed seeds.
+- `api/logo.js` – proxies custom logos from ESPN's image host, which need the league
+  cookies. Only that host is allowed.
 - `lib/standings.js` – records are rebuilt from completed regular-season matchups
   (so head-to-head is exact), then seeding + tiebreakers.
 - `lib/config.js` – playoff format per season and tiebreaker order. **Edit this to match your league.**

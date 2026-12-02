@@ -142,3 +142,43 @@ test("seasons before 2025 use ESPN's default format and reproduce ESPN's seeds",
 test("seasons from 2025 use the league format", () => {
   assert.equal(computeStandings(normalize(real)).format.name, "League format");
 });
+
+test("completed season: bracket is the one ESPN ran, with the real champion", () => {
+  const r = computeStandings(normalize(real2024));
+  const b = r.bracket;
+  assert.equal(b.kind, "actual");
+  // 2024: 1 beat 4 and 3 in the final; 3 upset 2 in the semis.
+  assert.deepEqual(b.left.wildcard.teams.map((t) => t.seed), [4, 5]);
+  assert.deepEqual(b.right.wildcard.teams.map((t) => t.seed), [3, 6]);
+  assert.equal(b.final.status, "final");
+  assert.equal(b.champion.seed, 1);
+  assert.equal(b.champion.id, real2024.teams.find((t) => t.rankCalculatedFinal === 1).id);
+  assert.deepEqual(b.final.teams.map((t) => t.won), [true, false]);
+});
+
+test("in-progress season: bracket is projected from computed seeds", () => {
+  const r = computeStandings(normalize(real));
+  const b = r.bracket;
+  assert.equal(b.kind, "projected");
+  assert.deepEqual(b.left.wildcard.teams.map((t) => t.id), [r.seeds[3].id, r.seeds[4].id]);
+  assert.deepEqual(b.right.wildcard.teams.map((t) => t.id), [r.seeds[2].id, r.seeds[5].id]);
+  assert.equal(b.left.semifinal.teams[0].id, r.seeds[0].id);
+  assert.equal(b.left.semifinal.teams[1], null); // waiting on the wild card
+  assert.equal(b.champion, null);
+});
+
+test("last place: ESPN's final rank when the season is over, else bottom of standings", () => {
+  const done = computeStandings(normalize(real2024));
+  assert.deepEqual(done.lastPlace, { id: real2024.teams.find((t) => t.rankCalculatedFinal === 12).id, basis: "final" });
+  const live = computeStandings(normalize(real));
+  assert.deepEqual(live.lastPlace, { id: live.overall.at(-1).id, basis: "standings" });
+});
+
+test("ESPN-hosted custom logos go through the proxy; others are left alone", async () => {
+  const { proxiedLogo } = await import("../api/logo.js");
+  assert.match(proxiedLogo("https://mystique-api.fantasy.espn.com/apis/v1/domains/lm/images/x"), /^\/api\/logo\?u=/);
+  assert.equal(proxiedLogo("https://i.imgur.com/a.png"), "https://i.imgur.com/a.png");
+  const { GET } = await import("../api/logo.js");
+  const res = await GET(new Request("http://x/api/logo?u=" + encodeURIComponent("https://evil.example.com/a.png")));
+  assert.equal(res.status, 403);
+});

@@ -5,6 +5,7 @@ import http from "node:http";
 import { readFile } from "node:fs/promises";
 import { existsSync, readFileSync } from "node:fs";
 import { GET } from "../api/league.js";
+import { GET as logoGET } from "../api/logo.js";
 import { normalize } from "../lib/espn.js";
 import { computeStandings } from "../lib/standings.js";
 import { makeFixture } from "../tests/fixture.mjs";
@@ -20,6 +21,11 @@ const PORT = Number(process.env.PORT || 3000);
 http
   .createServer(async (req, res) => {
     const url = new URL(req.url, `http://localhost:${PORT}`);
+    if (url.pathname === "/api/logo") {
+      const r = await logoGET(new Request(url));
+      res.writeHead(r.status, Object.fromEntries(r.headers));
+      return res.end(Buffer.from(await r.arrayBuffer()));
+    }
     if (url.pathname === "/api/league") {
       if (process.env.MOCK) {
         res.writeHead(200, { "Content-Type": "application/json" });
