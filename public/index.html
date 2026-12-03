@@ -318,102 +318,137 @@
     .shame .lg { width: 72px; height: 72px; }
   }
   /* ---------- team pop-up ---------- */
+  /* Desktop: a two-pane dialog sized to the viewport, no scrollbars. Left rail = who
+     (franchise, career, seasons); right pane = what (a season or one game).
+     Phones: a full-screen sheet that scrolls as one column. */
   [data-team] { cursor: pointer; }
   [data-team]:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   .tm .t:hover, .shame .who:hover { text-decoration: underline; text-decoration-color: rgba(255, 210, 94, .6); text-underline-offset: 3px; }
+  html:has(dialog.team-modal[open]) { overflow: hidden; }
   dialog.team-modal {
-    width: min(640px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); padding: 0; border: 1px solid var(--line); border-radius: 16px;
-    background: linear-gradient(180deg, var(--panel-2), var(--panel)); color: var(--chalk); box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .9);
+    width: min(1040px, calc(100vw - 48px)); height: min(720px, calc(100dvh - 48px)); max-width: none; max-height: none;
+    padding: 0; border: 1px solid var(--line); border-radius: 16px; overflow: hidden;
+    background: var(--panel); color: var(--chalk); box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .9);
   }
+  dialog.team-modal.solo { width: min(760px, calc(100vw - 48px)); }
   dialog.team-modal::backdrop { background: rgba(3, 7, 5, .72); backdrop-filter: blur(3px); }
-  .tmod { position: relative; padding: 22px 22px 20px; }
-  .tmod-x { position: absolute; right: 12px; top: 12px; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: rgba(0, 0, 0, .3); color: var(--chalk); font-size: 1.2rem; line-height: 1; cursor: pointer; }
+  .tmod { position: relative; display: grid; grid-template-columns: 280px minmax(0, 1fr); height: 100%; }
+  .tmod.solo { grid-template-columns: minmax(0, 1fr); }
+  .tm-rail {
+    display: flex; flex-direction: column; gap: 16px; min-height: 0; padding: 22px 16px 16px 22px;
+    background: linear-gradient(180deg, var(--panel-2), var(--panel) 60%); border-right: 1px solid var(--line);
+  }
+  .tm-main { min-height: 0; overflow-y: auto; scrollbar-width: none; padding: 22px 26px 22px; }
+  .tm-main::-webkit-scrollbar, .tmod-years::-webkit-scrollbar { display: none; }
+  .tmod-x {
+    position: absolute; right: 14px; top: 14px; z-index: 5; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; padding: 0;
+    border: 1px solid var(--line); background: rgba(0, 0, 0, .35); color: var(--chalk); font-size: 1.15rem; line-height: 1; cursor: pointer;
+  }
   .tmod-x:hover { border-color: var(--gold); color: var(--gold); }
-  .tmod-head { display: grid; grid-template-columns: 96px 1fr; gap: 16px; align-items: center; padding-right: 36px; }
-  .tmod-head .lg { width: 96px; height: 96px; border-radius: 14px; overflow: hidden; border: 1px solid rgba(255, 255, 255, .15); box-shadow: 0 10px 24px -12px rgba(0, 0, 0, .9); }
+  .tmod-head { display: grid; grid-template-columns: 64px 1fr; gap: 14px; align-items: center; }
+  .tmod-head .lg { width: 64px; height: 64px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255, 255, 255, .15); box-shadow: 0 10px 24px -12px rgba(0, 0, 0, .9); }
   .tmod-head .lg img, .tmod-head .lg .mono { width: 100%; height: 100%; object-fit: cover; }
-  .tmod-head .lg .mono { font-size: 1.8rem; }
-  .tmod-k { font: 700 .72rem/1 var(--cond); letter-spacing: .26em; text-transform: uppercase; color: var(--gold); }
-  .tmod-org { font: 400 clamp(1.9rem, 7vw, 2.6rem)/1 var(--display); text-transform: uppercase; letter-spacing: .01em; margin-top: 4px; }
-  .tmod-team { font: 700 1.05rem/1.2 var(--cond); letter-spacing: .03em; color: var(--muted); margin-top: 4px; }
+  .tmod-head .lg .mono { font-size: 1.3rem; }
+  .tmod-k { font: 700 .68rem/1 var(--cond); letter-spacing: .26em; text-transform: uppercase; color: var(--gold); }
+  .tmod-org { font: 400 1.9rem/1 var(--display); text-transform: uppercase; letter-spacing: .01em; margin-top: 4px; overflow-wrap: anywhere; }
+  .tmod-team { font: 600 .88rem/1.2 var(--cond); letter-spacing: .03em; color: var(--muted); margin-top: 4px; }
   .tmod-team b { color: var(--chalk); }
-  .tmod-career { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 18px; }
-  .tmod-career > div { background: rgba(0, 0, 0, .25); border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; }
-  .tmod-career .v { font: 400 1.35rem/1 var(--display); letter-spacing: .02em; }
-  .tmod-career .l { font: 700 .66rem/1.2 var(--cond); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
-  .tmod-career .y { font: 500 .72rem/1.25 var(--cond); color: var(--muted); margin-top: 3px; }
+  .tmod-career { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .tmod-career > div { min-width: 0; background: rgba(0, 0, 0, .22); border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; }
+  .tmod-career .v { font: 400 1.25rem/1 var(--display); letter-spacing: .02em; }
+  .tmod-career .l { font: 700 .6rem/1.2 var(--cond); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+  .tmod-career .y { font: 500 .7rem/1.25 var(--cond); color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tmod-career .gold .v { color: var(--gold); }
   .tmod-career .poo .v { color: #e0a85a; }
-  .tmod-years { display: flex; gap: 6px; overflow-x: auto; margin: 18px -22px 0; padding: 4px 22px 8px; scrollbar-width: thin; }
+  .tmod-years-h { margin: 0 0 -8px; font: 700 .66rem/1 var(--cond); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+  .tmod-years { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; gap: 0; margin: 0 -8px; }
   .tmod-years button {
-    flex: none; display: grid; justify-items: center; gap: 4px; width: 58px; padding: 6px 4px 5px; border-radius: 10px; cursor: pointer;
-    border: 1px solid var(--line); background: rgba(0, 0, 0, .25); color: var(--muted); font: 700 .78rem/1 var(--cond); letter-spacing: .06em;
+    flex: none; display: grid; grid-template-columns: 24px 36px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 4px 8px;
+    border: 1px solid transparent; border-radius: 8px; background: none; color: var(--muted); text-align: left; cursor: pointer; font: 600 .78rem/1.1 var(--cond); letter-spacing: .02em;
   }
-  .tmod-years button .yl { width: 36px; height: 36px; border-radius: 7px; overflow: hidden; position: relative; }
-  .tmod-years button .yl img, .tmod-years button .yl .mono { width: 100%; height: 100%; object-fit: cover; font-size: .7rem; }
-  .tmod-years button .badge { position: absolute; right: -2px; bottom: -3px; font-size: .8rem; }
-  .tmod-years button[aria-pressed="true"] { border-color: var(--gold); color: var(--chalk); background: rgba(255, 210, 94, .1); }
-  .tmod-years button:hover { color: var(--chalk); }
-  .tmod-season { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 14px; }
-  .tmod-finish { display: inline-flex; align-items: center; gap: 8px; font: 400 1.2rem/1 var(--display); letter-spacing: .03em; text-transform: uppercase; padding: 7px 11px 6px; border-radius: 8px; border: 1px solid var(--line); background: rgba(0, 0, 0, .25); }
+  .tmod-years .yl { width: 24px; height: 24px; border-radius: 6px; overflow: hidden; position: relative; }
+  .tmod-years .yl img, .tmod-years .yl .mono { width: 100%; height: 100%; object-fit: cover; font-size: .55rem; }
+  .tmod-years .yy { font: 700 .9rem/1 var(--cond); letter-spacing: .06em; color: var(--chalk); }
+  .tmod-years .yf { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tmod-years .yi { font-size: .85rem; }
+  .tmod-years button:hover { background: rgba(255, 255, 255, .04); color: var(--chalk); }
+  .tmod-years button[aria-pressed="true"] { border-color: rgba(255, 210, 94, .5); background: rgba(255, 210, 94, .08); color: var(--chalk); }
+  .tmod-years button[aria-pressed="true"] .yy { color: var(--gold); }
+
+  /* season pane */
+  .ss-top { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; min-height: 34px; padding-right: 44px; }
+  .ss-k { font: 400 1.5rem/1 var(--display); text-transform: uppercase; letter-spacing: .02em; }
+  .tmod-finish { display: inline-flex; align-items: center; gap: 8px; font: 400 1rem/1 var(--display); letter-spacing: .03em; text-transform: uppercase; padding: 6px 10px 5px; border-radius: 8px; border: 1px solid var(--line); background: rgba(0, 0, 0, .25); }
   .tmod-finish.champion { color: var(--gold); border-color: rgba(255, 210, 94, .6); }
   .tmod-finish.runnerUp { color: #d6dde3; }
   .tmod-finish.last { color: #e0a85a; border-color: rgba(224, 168, 90, .6); }
-  .tmod-finish.pending { color: var(--muted); font-family: "Caveat", cursive; font-size: 1.3rem; text-transform: none; letter-spacing: 0; border-style: dashed; }
-  .tmod-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 14px; margin-top: 14px; }
-  .tmod-stats .l { font: 700 .66rem/1 var(--cond); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-  .tmod-stats .v { font: 600 1.05rem/1.3 var(--cond); letter-spacing: .02em; margin-top: 3px; }
-  .tmod-stats .v .pill { display: inline-block; font: 700 .66rem/1 var(--cond); letter-spacing: .1em; text-transform: uppercase; color: var(--c); border: 1px solid var(--c); border-radius: 3px; padding: 2px 4px 1px; margin-left: 4px; vertical-align: 2px; }
-  .glog-h { display: flex; align-items: baseline; gap: 10px; margin: 18px 0 8px; font: 700 .72rem/1 var(--cond); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
-  .glog-h span { letter-spacing: .06em; text-transform: none; font-weight: 500; }
-  .glog { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; }
-  .glog button {
-    position: relative; display: grid; grid-template-columns: 22px 1fr; grid-template-rows: auto auto; gap: 1px 6px; align-items: center;
-    padding: 6px 6px 5px; border-radius: 8px; border: 1px solid var(--line); background: rgba(0, 0, 0, .25); color: var(--chalk);
-    cursor: pointer; text-align: left; font: 600 .72rem/1.1 var(--cond); letter-spacing: .02em;
+  .tmod-finish.pending { color: var(--muted); font-family: "Caveat", cursive; font-size: 1.2rem; text-transform: none; letter-spacing: 0; border-style: dashed; }
+  .tmod-stats {
+    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px 14px; margin-top: 16px;
+    padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: rgba(0, 0, 0, .18);
   }
-  .glog button:hover { border-color: var(--muted); }
-  .glog .wk { grid-column: 1 / -1; display: flex; justify-content: space-between; font-weight: 700; color: var(--muted); letter-spacing: .08em; font-size: .64rem; text-transform: uppercase; }
+  .tmod-stats .l { font: 700 .62rem/1.1 var(--cond); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .tmod-stats .v { font: 600 1rem/1.3 var(--cond); letter-spacing: .02em; margin-top: 4px; }
+  .tmod-stats .v .pill { display: inline-block; font: 700 .62rem/1 var(--cond); letter-spacing: .1em; text-transform: uppercase; color: var(--c); border: 1px solid var(--c); border-radius: 3px; padding: 2px 4px 1px; margin-left: 4px; vertical-align: 2px; }
+  .glog-h { display: flex; align-items: baseline; gap: 10px; margin: 20px 0 6px; font: 700 .7rem/1 var(--cond); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+  .glog-h span { letter-spacing: .06em; text-transform: none; font-weight: 500; }
+  /* Game log: one row per week, reading top to bottom (two columns on desktop, filled down first). */
+  .glog { display: grid; grid-auto-flow: column; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(var(--rows, 9), auto); column-gap: 22px; }
+  .glog button {
+    display: grid; grid-template-columns: 40px 22px minmax(0, 1fr) 20px 92px; align-items: center; gap: 8px; min-height: 34px; padding: 5px 8px;
+    border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; color: var(--chalk);
+    cursor: pointer; text-align: left; font: 600 .84rem/1.1 var(--cond); letter-spacing: .02em;
+  }
+  .glog button:hover { background: rgba(255, 255, 255, .04); }
+  .glog button:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+  .glog .wk { font: 700 .66rem/1 var(--cond); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
   .glog .ol { width: 22px; height: 22px; border-radius: 5px; overflow: hidden; }
   .glog .ol img, .glog .ol .mono { width: 100%; height: 100%; object-fit: cover; font-size: .5rem; }
-  .glog .rs { font: 400 .95rem/1 var(--display); letter-spacing: .02em; }
-  .glog .sc2 { grid-column: 1 / -1; font-variant-numeric: tabular-nums; color: var(--muted); font-size: .7rem; white-space: nowrap; }
+  .glog .on { min-width: 0; display: flex; align-items: center; gap: 6px; }
+  .glog .on .n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .glog .tg { flex: none; font: 700 .56rem/1 var(--cond); letter-spacing: .12em; text-transform: uppercase; color: var(--gold); border: 1px solid rgba(255, 210, 94, .45); border-radius: 3px; padding: 2px 4px 1px; }
+  .glog .toilet .tg { color: #e0a85a; border-color: rgba(224, 168, 90, .45); }
+  .glog .rs { font: 400 .95rem/1 var(--display); letter-spacing: .02em; text-align: center; }
+  .glog .sc2 { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .78rem; text-align: right; white-space: nowrap; }
   .glog .W .rs { color: var(--rec); }
   .glog .L .rs { color: var(--out); }
   .glog .T .rs { color: var(--gold); }
-  .glog .up { border-style: dashed; color: var(--muted); }
   .glog .up .rs { color: var(--muted); font-family: "Caveat", cursive; font-size: 1rem; }
-  .glog .playoff { border-color: rgba(255, 210, 94, .45); background: rgba(255, 210, 94, .06); }
-  .glog .toilet { border-color: rgba(224, 168, 90, .4); background: rgba(224, 168, 90, .06); }
-  .glog .bye { cursor: default; }
-  .mu-back { border: 0; background: none; color: var(--gold); font: 700 .78rem/1 var(--cond); letter-spacing: .14em; text-transform: uppercase; cursor: pointer; padding: 4px 0; }
-  .mu-title { font: 700 .72rem/1 var(--cond); letter-spacing: .22em; text-transform: uppercase; color: var(--muted); margin: 10px 0 10px; }
-  .mu-board { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; }
-  .mu-side { display: grid; grid-template-columns: 44px 1fr; gap: 8px; align-items: center; min-width: 0; }
-  .mu-side.r { grid-template-columns: 1fr 44px; text-align: right; }
+  .glog .playoff { background: rgba(255, 210, 94, .05); }
+  .glog .toilet { background: rgba(224, 168, 90, .05); }
+  .glog .bye { cursor: default; color: var(--muted); }
+  .glog .bye:hover { background: rgba(255, 210, 94, .05); }
+
+  /* game pane */
+  .mu-top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; min-height: 34px; padding-right: 44px; }
+  .mu-back { border: 1px solid var(--line); border-radius: 6px; background: rgba(0, 0, 0, .25); color: var(--gold); font: 700 .74rem/1 var(--cond); letter-spacing: .14em; text-transform: uppercase; cursor: pointer; padding: 7px 10px 6px; }
+  .mu-back:hover { border-color: var(--gold); }
+  .mu-title { font: 700 .72rem/1 var(--cond); letter-spacing: .22em; text-transform: uppercase; color: var(--muted); }
+  .mu-board { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; margin-top: 16px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: rgba(0, 0, 0, .18); }
+  .mu-side { display: grid; grid-template-columns: 48px 1fr; gap: 10px; align-items: center; min-width: 0; }
+  .mu-side.r { grid-template-columns: 1fr 48px; text-align: right; }
   .mu-side.r .lg { order: 2; }
-  .mu-side .lg { width: 44px; height: 44px; border-radius: 8px; overflow: hidden; }
+  .mu-side .lg { width: 48px; height: 48px; border-radius: 9px; overflow: hidden; }
   .mu-side .lg img, .mu-side .lg .mono { width: 100%; height: 100%; object-fit: cover; font-size: .8rem; }
   .mu-side [data-pick] { cursor: pointer; }
   .mu-side [data-pick]:hover .nm, .mu-side [data-pick]:focus-visible .nm { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
   .mu-side .nm { font: 700 .92rem/1.1 var(--cond); text-transform: uppercase; overflow-wrap: anywhere; }
   .mu-side .org { font: 600 .72rem/1.2 var(--cond); color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
-  .mu-side .tot { font: 400 1.6rem/1 var(--display); letter-spacing: .02em; margin-top: 3px; }
+  .mu-side .tot { font: 400 1.7rem/1 var(--display); letter-spacing: .02em; margin-top: 3px; }
   .mu-side.win .tot { color: var(--gold); }
   .mu-vs { font: 700 .7rem/1 var(--cond); color: var(--muted); letter-spacing: .2em; }
-  .mu-lines { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; margin-top: 14px; }
+  .mu-lines { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; margin-top: 12px; }
   .mu-lines ul { list-style: none; margin: 0; padding: 0; }
   .mu-lines li { display: grid; grid-template-columns: 38px 1fr auto; gap: 6px; align-items: baseline; padding: 5px 0; border-bottom: 1px solid rgba(255, 255, 255, .06); font: 500 .85rem/1.2 var(--cond); }
   .mu-lines li .sl { font-weight: 700; font-size: .68rem; letter-spacing: .08em; color: var(--muted); }
   .mu-lines li .p { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .mu-lines li .pp { font-variant-numeric: tabular-nums; font-weight: 700; }
   .mu-lines li.top .pp { color: var(--gold); }
-  .mu-lines details { margin-top: 8px; }
+  .mu-lines details { margin-top: 6px; }
   .mu-lines summary { cursor: pointer; font: 700 .68rem/1 var(--cond); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); padding: 4px 0; }
   .mu-lines details li { color: var(--muted); }
   .mu-note { font: 500 .78rem/1.3 var(--cond); color: var(--muted); margin-top: 8px; }
-  .mu-league { margin-top: 18px; }
-  .mu-league .rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 6px; }
+  .mu-league .rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px; }
   .mu-league button { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 7px 9px; border-radius: 8px; border: 1px solid var(--line); background: rgba(0, 0, 0, .22); color: var(--chalk); text-align: left; cursor: pointer; font: 600 .8rem/1.2 var(--cond); }
   .mu-league button:hover, .mu-league button[aria-current="true"] { border-color: var(--gold); }
   .mu-league .n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -421,22 +456,53 @@
   .mu-league .w { color: var(--chalk); }
   .mu-league .l { color: var(--muted); font-weight: 500; }
   .mu-league .k { grid-column: 1 / -1; font-size: .62rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-  @media (max-width: 520px) {
-    .glog { grid-template-columns: repeat(4, 1fr); }
-    .mu-lines { gap: 0 8px; }
-    .mu-lines li { grid-template-columns: 30px 1fr auto; font-size: .76rem; gap: 4px; }
-    .mu-side { grid-template-columns: 34px 1fr; } .mu-side.r { grid-template-columns: 1fr 34px; }
-    .mu-side .lg { width: 34px; height: 34px; }
-    .mu-side .tot { font-size: 1.3rem; }
-  }
   .tmod-msg { padding: 30px 0; text-align: center; color: var(--muted); font: 600 .9rem/1.4 var(--cond); letter-spacing: .06em; }
-  @media (max-width: 520px) {
-    .tmod { padding: 18px 16px 16px; }
-    .tmod-head { grid-template-columns: 72px 1fr; gap: 12px; }
-    .tmod-head .lg { width: 72px; height: 72px; }
-    .tmod-career { grid-template-columns: repeat(2, 1fr); }
-    .tmod-years { margin: 16px -16px 0; padding: 4px 16px 8px; }
-    .tmod-stats { grid-template-columns: repeat(2, 1fr); }
+
+  /* narrower desktops: stats wrap to 3 */
+  @media (max-width: 980px) { .tmod-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+  /* phones and small tablets: a full-screen sheet, one scrolling column */
+  @media (max-width: 719px) {
+    dialog.team-modal, dialog.team-modal.solo {
+      width: 100%; height: 100%; max-width: 100%; max-height: 100%; margin: 0; inset: 0;
+      border: 0; border-radius: 0; box-shadow: none; background: var(--panel);
+    }
+    dialog.team-modal[open] { animation: sheet-up .26s cubic-bezier(.2, .8, .2, 1); }
+    @keyframes sheet-up { from { transform: translateY(32px); opacity: 0; } }
+    .tmod, .tmod.solo { display: block; height: 100%; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+    .tm-rail { display: block; padding: calc(16px + env(safe-area-inset-top)) 16px 2px; border-right: 0; }
+    .tm-main { overflow: visible; padding: 16px 16px calc(28px + env(safe-area-inset-bottom)); scroll-margin-top: 0; }
+    .tmod.solo .tm-main { padding-top: calc(16px + env(safe-area-inset-top)); }
+    .tmod-x { position: fixed; top: calc(12px + env(safe-area-inset-top)); right: 12px; width: 36px; height: 36px; background: rgba(7, 13, 11, .8); backdrop-filter: blur(6px); }
+    .tmod-head { grid-template-columns: 56px 1fr; gap: 12px; padding-right: 44px; }
+    .tmod-head .lg { width: 56px; height: 56px; }
+    .tmod-org { font-size: clamp(1.5rem, 8vw, 2rem); }
+    .tmod-career { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 14px; }
+    .tmod-career > div { padding: 7px 7px 6px; }
+    .tmod-career .v { font-size: 1.1rem; }
+    .tmod-career .l { font-size: .54rem; letter-spacing: .1em; }
+    .tmod-career .y { font-size: .62rem; }
+    .tmod-years-h { display: none; }
+    .tmod-years { flex-direction: row; overflow-x: auto; overflow-y: visible; margin: 14px -16px 0; padding: 0 16px 6px; gap: 6px; }
+    .tmod-years button { grid-template-columns: none; justify-items: center; gap: 4px; width: 56px; padding: 6px 4px 5px; border: 1px solid var(--line); background: rgba(0, 0, 0, .25); }
+    .tmod-years .yl { width: 34px; height: 34px; }
+    .tmod-years .yy { font-size: .76rem; }
+    .tmod-years .yf { display: none; }
+    .tmod-years .yi { position: absolute; margin: 22px 0 0 26px; font-size: .75rem; }
+    .tmod-years button { position: relative; }
+    .tm-main { border-top: 1px solid var(--line); margin-top: 8px; }
+    .ss-top, .mu-top { padding-right: 0; }
+    .ss-k { font-size: 1.25rem; }
+    .tmod-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 10px 12px; }
+    .glog { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+    .glog button { grid-template-columns: 38px 22px minmax(0, 1fr) 20px 84px; min-height: 40px; }
+    .mu-board { padding: 10px; }
+    .mu-lines { gap: 0 10px; }
+    .mu-lines li { grid-template-columns: 30px 1fr auto; font-size: .78rem; gap: 4px; }
+    .mu-side { grid-template-columns: 36px 1fr; gap: 8px; } .mu-side.r { grid-template-columns: 1fr 36px; }
+    .mu-side .lg { width: 36px; height: 36px; }
+    .mu-side .tot { font-size: 1.35rem; }
+    .mu-league .rows { grid-template-columns: 1fr 1fr; }
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
@@ -887,9 +953,13 @@ const FINISH_ICON = { champion: "🏆", runnerUp: "🥈", last: "💩" };
 function renderModal() {
   const box = $("#tmod");
   const close = `<button class="tmod-x" type="button" aria-label="Close" data-close>×</button>`;
-  if (modalTeam == null && modalMatch) {
-    box.innerHTML = `${close}${historyData ? matchupHTML(null, modalYear, modalMatch)
-      : `<div class="tmod-msg">${historyErr ? `Couldn't load the matchup: ${esc(historyErr)}` : "Pulling the box score…"}</div>`}`;
+  // A game opened from a bracket has no team: one pane, no rail.
+  const solo = modalTeam == null && Boolean(modalMatch);
+  box.classList.toggle("solo", solo);
+  modal.classList.toggle("solo", solo);
+  if (solo) {
+    box.innerHTML = `${close}<section class="tm-main">${historyData ? matchupHTML(null, modalYear, modalMatch)
+      : `<div class="tmod-msg">${historyErr ? `Couldn't load the matchup: ${esc(historyErr)}` : "Pulling the box score…"}</div>`}</section>`;
     return;
   }
   const f = historyData?.franchises.find((x) => x.id === modalTeam);
@@ -897,8 +967,8 @@ function renderModal() {
     // Until the history arrives, show the team as it is on the page.
     const t = current?.overall.find((x) => x.id === modalTeam);
     box.innerHTML = `${close}
-      ${t ? `<div class="tmod-head"><div class="lg">${logo(t)}</div><div><div class="tmod-k">Franchise</div><div class="tmod-org">${esc(t.name)}</div></div></div>` : ""}
-      <div class="tmod-msg">${historyErr ? `Couldn't load team history: ${esc(historyErr)}` : "Pulling the record books…"}</div>`;
+      <aside class="tm-rail">${t ? `<div class="tmod-head"><div class="lg">${logo(t)}</div><div><div class="tmod-k">Franchise</div><div class="tmod-org">${esc(t.name)}</div></div></div>` : ""}</aside>
+      <section class="tm-main"><div class="tmod-msg">${historyErr ? `Couldn't load team history: ${esc(historyErr)}` : "Pulling the record books…"}</div></section>`;
     return;
   }
   const years = Object.keys(f.seasons).map(Number).sort((a, b) => b - a);
@@ -910,6 +980,7 @@ function renderModal() {
   const finCls = fin.done ? fin.kind : "pending";
 
   box.innerHTML = `${close}
+    <aside class="tm-rail">
     <div class="tmod-head">
       <div class="lg">${logo(r)}</div>
       <div>
@@ -924,13 +995,17 @@ function renderModal() {
       <div class="poo"><div class="v">${c.lastPlaces.length}</div><div class="l">Last places</div><div class="y">${yrs(c.lastPlaces)}</div></div>
       <div><div class="v">${c.wins}-${c.losses}${c.ties ? "-" + c.ties : ""}</div><div class="l">All-time record</div><div class="y">${pts1(c.pointsFor)} pts since ${years[years.length - 1]}</div></div>
     </div>
+    <div class="tmod-years-h">Seasons</div>
     <div class="tmod-years" role="group" aria-label="Season">
-      ${years.map((y) => { const s = f.seasons[y]; const icon = s.finish.done ? FINISH_ICON[s.finish.kind] : "";
+      ${years.map((y) => { const s = f.seasons[y]; const icon = s.finish.done ? FINISH_ICON[s.finish.kind] ?? "" : "";
         return `<button type="button" data-year="${y}" aria-pressed="${y === modalYear}" title="${esc(s.name)} · ${esc(s.finish.label)}">
-          <span class="yl">${logo({ id: f.id, ...s })}${icon ? `<span class="badge">${icon}</span>` : ""}</span>${y}</button>`; }).join("")}
+          <span class="yl">${logo({ id: f.id, ...s })}</span><span class="yy">${y}</span><span class="yf">${esc(s.finish.label)}</span><span class="yi">${icon}</span></button>`; }).join("")}
     </div>
+    </aside>
+    <section class="tm-main">
     ${modalMatch ? matchupHTML(f, modalYear, modalMatch) : `<div class="tmod-season">
-      <span class="tmod-finish ${finCls}">${FINISH_ICON[fin.kind] && fin.done ? FINISH_ICON[fin.kind] + " " : ""}${esc(fin.label)}</span>
+      <div class="ss-top"><span class="ss-k">${modalYear} season</span>
+      <span class="tmod-finish ${finCls}">${FINISH_ICON[fin.kind] && fin.done ? FINISH_ICON[fin.kind] + " " : ""}${esc(fin.label)}</span></div>
       <div class="tmod-stats">
         <div><div class="l">Record</div><div class="v">${rec(r)}</div></div>
         <div><div class="l">Points for</div><div class="v">${pts(r.pointsFor)}</div></div>
@@ -940,7 +1015,8 @@ function renderModal() {
         <div><div class="l">${r.final ? "Seed" : "Projected seed"}</div><div class="v">${r.seed ? `${ordinal(r.seed)}<span class="pill" style="--c:${VIA[r.via].c}">${VIA[r.via].short}</span>` : "–"}</div></div>
       </div>
       ${gameLogHTML(f, modalYear)}
-    </div>`}`;
+    </div>`}
+    </section>`;
   box.querySelector(`.tmod-years [aria-pressed="true"]`)?.scrollIntoView({ block: "nearest", inline: "center" });
 }
 
@@ -955,19 +1031,20 @@ function gameLogHTML(f, year) {
   const games = f.seasons[year].games ?? [];
   if (!games.length) return "";
   const cell = (g) => {
-    if (g.kind === "bye") return `<button type="button" class="bye playoff" disabled title="First-round bye"><span class="wk"><span>Wk ${g.week}</span><span>Bye</span></span><span class="sc2">${g.pts != null ? pts1(g.pts) + " pts" : ""}</span></button>`;
+    if (g.kind === "bye") return `<button type="button" class="bye playoff" disabled title="First-round bye"><span class="wk">Wk ${g.week}</span><span></span><span class="on"><span class="n">First-round bye</span></span><span class="rs">–</span><span class="sc2">${g.pts != null ? pts1(g.pts) + " pts" : ""}</span></button>`;
     const o = teamIn(g.opp, year);
     const up = !g.result;
     const SHORT = { "Wild card": "WC", "Round 1": "R1", Semifinal: "Semi", Championship: "Final", "Sacko game": "Sacko" };
     const tag = g.kind === "reg" ? "" : (g.kind === "toilet" ? "🚽 " : "") + (SHORT[g.round] ?? g.round);
     return `<button type="button" class="${up ? "up" : g.result} ${g.kind === "reg" ? "" : g.kind}" data-week="${g.week}" data-a="${f.id}" data-b="${g.opp}" title="Week ${g.week}${g.round ? " · " + g.round : ""} vs ${esc(o.name)}">
-      <span class="wk"><span>Wk ${g.week}</span><span>${esc(tag)}</span></span>
-      <span class="ol">${logo(o)}</span><span class="rs">${up ? (g.pts != null && (g.pts || g.oppPts) ? "live" : "vs") : g.result}</span>
-      <span class="sc2">${g.pts != null && (g.pts || g.oppPts) ? `${pts1(g.pts)}–${pts1(g.oppPts)}` : esc(o.name)}</span></button>`;
+      <span class="wk">Wk ${g.week}</span>
+      <span class="ol">${logo(o)}</span><span class="on"><span class="n">${esc(o.name)}</span>${tag ? `<span class="tg">${esc(tag)}</span>` : ""}</span>
+      <span class="rs">${up ? (g.pts != null && (g.pts || g.oppPts) ? "live" : "vs") : g.result}</span>
+      <span class="sc2">${g.pts != null && (g.pts || g.oppPts) ? `${pts1(g.pts)}–${pts1(g.oppPts)}` : ""}</span></button>`;
   };
   const reg = games.filter((g) => g.kind === "reg"), post = games.filter((g) => g.kind !== "reg");
   return `<div class="glog-h">Game log <span>tap a game for the box score</span></div>
-    <div class="glog">${reg.map(cell).join("")}${post.map(cell).join("")}</div>`;
+    <div class="glog" style="--rows:${Math.ceil(games.length / 2)}">${reg.map(cell).join("")}${post.map(cell).join("")}</div>`;
 }
 
 function loadWeek(year, week) {
@@ -1025,7 +1102,7 @@ function matchupHTML(f, year, m) {
         <span class="n ${bw ? "w" : "l"}">${esc(y.name)}</span><span class="s ${bw ? "w" : "l"}">${r.pb != null ? pts1(r.pb) : ""}</span></button>`; }).join("")}
     </div></div>` : "";
 
-  return `<div class="tmod-season">${back}<div class="mu-title">${esc(label)}${final ? "" : " · not final"}</div>
+  return `<div class="tmod-season"><div class="mu-top">${back}<div class="mu-title">${esc(label)}${final ? "" : " · not final"}</div></div>
     <div class="mu-board">${side(a, totA, final && totA >= totB, false)}<span class="mu-vs">vs</span>${b ? side(b, totB, final && totB > totA, true) : "<div></div>"}</div>
     ${lines}${league}</div>`;
 }
@@ -1037,7 +1114,8 @@ $("#tmod").addEventListener("click", (e) => {
   if (w && !w.disabled) {
     modalMatch = { week: Number(w.dataset.week), a: Number(w.dataset.a), b: Number(w.dataset.b) || null };
     renderModal();
-    $("#tmod .tmod-season")?.scrollIntoView({ block: "start", behavior: "smooth" });
+    // The sheet (phones) scrolls as one column: bring the game into view. Desktop's pane starts at the top.
+    if (matchMedia("(max-width: 719px)").matches) $("#tmod .tm-main")?.scrollIntoView({ block: "start", behavior: "smooth" });
     return;
   }
   const p = e.target.closest("[data-pick]");
