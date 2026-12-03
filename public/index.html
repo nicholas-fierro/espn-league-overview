@@ -49,29 +49,35 @@
 
   /* ---------- masthead ---------- */
   .mast { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px; }
-  /* The masthead sticks to the top and collapses as the page scrolls: --p goes 0 → 1 over the first
-     ~140px (set from JS). The label and status line fade and fold away, the title shrinks to one line,
-     and a full-width ink bar fades in behind the title and season cards. No jumps: every size is a
-     blend of its two ends. */
-  html { overflow-anchor: none; } /* the header's height follows the scroll: don't let anchoring fight it */
-  .mast { --p: 0; position: sticky; top: 0; z-index: 20; padding-bottom: 6px; padding-top: calc(10px * var(--p)); row-gap: calc(18px - 10px * var(--p)); }
+  /* The masthead sticks and collapses as the page scrolls, without ever changing its layout (a layout
+     change per scroll frame is what made it stutter on phones). It sticks at top: -D, so its top D px
+     scroll away while the season cards stay; the title glides down into the strip that stays and
+     shrinks, the label and status line fade, and an ink bar fades in behind the strip. Only transform
+     and opacity animate: on a scroll timeline where the browser has one (off the main thread), else
+     driven by --p from a scroll listener. D, the title's end point and the range are measured in JS. */
+  .mast { position: sticky; top: calc(-1 * var(--mast-d, 0px)); z-index: 20; padding-bottom: 6px; }
   .mast::before {
-    content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: calc(100vw - var(--sbw, 0px)); transform: translateX(-50%);
-    background: rgba(7, 13, 11, .94); border-bottom: 1px solid var(--line); box-shadow: 0 12px 28px -18px rgba(0, 0, 0, .9);
-    opacity: var(--p); pointer-events: none;
+    content: ""; position: absolute; z-index: -1; top: var(--mast-d, 0px); bottom: 0; left: 50%; width: calc(100vw - var(--sbw, 0px)); transform: translateX(-50%);
+    background: rgba(7, 13, 11, .95); border-bottom: 1px solid var(--line); box-shadow: 0 12px 28px -18px rgba(0, 0, 0, .9);
+    opacity: 0; pointer-events: none;
   }
-  @supports (backdrop-filter: blur(1px)) { .mast::before { background: rgba(7, 13, 11, .82); backdrop-filter: blur(10px); } }
   .mast > div:first-child { min-width: 0; max-width: 100%; }
-  .mast .kicker { overflow: hidden; max-height: calc(1em * (1 - var(--p))); opacity: calc(1 - 2 * var(--p)); }
-  .mast h1 {
-    margin-top: calc(8px * (1 - var(--p)));
-    /* One line at every width (capped at 8.6vw so phones fit it), so it never re-wraps mid-shrink. */
-    font-size: calc(min(clamp(2.4rem, 6.2vw, 4.4rem), 8.6vw) * (1 - var(--p)) + 1.6rem * var(--p));
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    text-shadow: 0 3px 0 rgba(0, 0, 0, calc(.55 * (1 - var(--p))));
+  /* One line at every width (capped at 8.6vw so phones fit it). */
+  .mast h1 { font-size: min(clamp(2.4rem, 6.2vw, 4.4rem), 8.6vw); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transform-origin: 0 0; }
+  .mast::before, .mast h1, .mast .kicker, .mast .ticker-row { animation: linear both; will-change: transform, opacity; }
+  .mast::before { animation-name: sx-bar; }
+  .mast h1 { animation-name: sx-title; }
+  .mast .kicker, .mast .ticker-row { animation-name: sx-fade; }
+  @keyframes sx-bar { 55% { opacity: 0; } to { opacity: 1; } }
+  @keyframes sx-title { to { transform: translateY(var(--t-y, 0px)) scale(var(--t-k, 1)); } }
+  @keyframes sx-fade { 50%, to { opacity: 0; visibility: hidden; } }
+  @supports (animation-timeline: scroll()) {
+    .mast::before, .mast h1, .mast .kicker, .mast .ticker-row { animation-timeline: scroll(root); animation-range: 0 var(--mast-end, 140px); }
   }
-  .mast .ticker-row { overflow: hidden; max-height: calc(44px * (1 - var(--p))); margin-top: calc(14px * (1 - var(--p))); opacity: calc(1 - 2 * var(--p)); }
-  .mast.mini .kicker, .mast.mini .ticker-row { visibility: hidden; }
+  @supports not (animation-timeline: scroll()) {
+    .mast::before, .mast h1, .mast .kicker, .mast .ticker-row { animation-duration: 1s; animation-play-state: paused; animation-delay: calc(var(--p, 0) * -1s); }
+  }
+  .sx-measure, .sx-measure *, .sx-measure::before { animation: none !important; }
   .kicker { font: 700 .8rem/1 var(--cond); letter-spacing: .28em; text-transform: uppercase; color: var(--gold); }
   h1 {
     margin: 8px 0 0; font: 400 clamp(2.4rem, 6.2vw, 4.4rem)/.92 var(--display); text-transform: uppercase;
@@ -649,21 +655,23 @@
     }
     .tmod-career { margin: 4px 16px 0; }
     .tmod-years { position: sticky; top: var(--tmh, 82px); z-index: 3; margin: 6px 0 0; padding: 8px 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
-    /* It collapses as the sheet scrolls: --p goes 0 → 1 over the first 90px (set from JS). */
-    .tmod { --p: 0; overflow-anchor: none; }
-    .tmod-head {
-      padding-top: calc(16px - 6px * var(--p) + env(safe-area-inset-top)); padding-bottom: calc(10px - 2px * var(--p));
-      grid-template-columns: calc(56px - 20px * var(--p)) 1fr; gap: calc(12px - 2px * var(--p));
+    /* It collapses like the masthead, layout untouched: the head sticks at top: -D so its top scrolls
+       away; the logo, franchise name and team line glide into the strip that stays (the name and logo
+       shrink) and the label fades. Transform and opacity only; end points measured in JS. */
+    .tmod-head { top: calc(-1 * var(--h-d, 0px)); }
+    .tmod-org { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tmod-team { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tmod-head .lg, .tmod-org, .tmod-team, .tmod-k { transform-origin: 0 0; animation: linear both; will-change: transform, opacity; }
+    .tmod-head .lg { animation-name: sx-lg; }
+    .tmod-org { animation-name: sx-org; }
+    .tmod-team { animation-name: sx-team; }
+    .tmod-k { animation-name: sx-fade; }
+    @supports (animation-timeline: scroll()) {
+      .tmod-head .lg, .tmod-org, .tmod-team, .tmod-k { animation-timeline: scroll(nearest); animation-range: 0 var(--h-end, 90px); }
     }
-    .tmod-head .lg { width: calc(56px - 20px * var(--p)); height: calc(56px - 20px * var(--p)); border-radius: calc(12px - 4px * var(--p)); }
-    .tmod-k { overflow: hidden; max-height: calc(1em * (1 - var(--p))); opacity: calc(1 - 2 * var(--p)); }
-    .tmod-org {
-      margin-top: calc(4px * (1 - var(--p))); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-      font-size: calc(clamp(1.5rem, 8vw, 2rem) * (1 - var(--p)) + 1.2rem * var(--p));
+    @supports not (animation-timeline: scroll()) {
+      .tmod-head .lg, .tmod-org, .tmod-team, .tmod-k { animation-duration: 1s; animation-play-state: paused; animation-delay: calc(var(--p, 0) * -1s); }
     }
-    .tmod-team { margin-top: calc(4px - 2px * var(--p)); font-size: calc(.88rem - .1rem * var(--p)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .tmod-years button { padding: calc(6px - 2px * var(--p)) 4px calc(5px - 2px * var(--p)); }
-    .tmod-years .yl { width: calc(34px - 8px * var(--p)); height: calc(34px - 8px * var(--p)); }
     .tm-main { margin-top: 0; }
     .ss-top, .mu-top { padding-right: 0; }
     .ss-k { font-size: 1.25rem; }
@@ -685,7 +693,14 @@
     .mu-side .tot { font-size: 1.35rem; }
     .mu-league .rows { grid-template-columns: 1fr 1fr; }
   }
-  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  @keyframes sx-lg { to { transform: translate(var(--lg-x, 0px), var(--lg-y, 0px)) scale(var(--lg-k, 1)); } }
+  @keyframes sx-org { to { transform: translate(var(--org-x, 0px), var(--org-y, 0px)) scale(var(--org-k, 1)); } }
+  @keyframes sx-team { to { transform: translate(var(--tm-x, 0px), var(--tm-y, 0px)); } }
+  /* Reduced motion stops timed animations; the scroll-linked collapse (sx-*) only moves with the finger. */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+    *:not(.mast, .mast h1, .mast .kicker, .mast .ticker-row, .tmod-head .lg, .tmod-org, .tmod-team, .tmod-k), *::after { animation: none !important; }
+  }
 </style>
 </head>
 <body>
@@ -824,20 +839,33 @@ function paintSeasons() {
 }
 // Fade the right edge while there are more cards to scroll to; keep the picked one in view.
 const seasonFade = () => hsUpdate($("#seasons-wrap"));
-// Sticky masthead: its collapse (--p, 0 → 1) follows the scroll over the first 140px, once a frame.
-const mast = $(".mast");
-let mastRaf = 0;
+// Sticky masthead: measure how far it collapses (D: the part that scrolls away) and where the title
+// ends up; CSS does the rest. Browsers without scroll timelines get --p from a scroll listener.
+const SCROLL_TL = CSS.supports("animation-timeline: scroll()");
 // 100vw counts the vertical scrollbar; the header bar subtracts it so the page never scrolls sideways
 const sbw = () => document.documentElement.style.setProperty("--sbw", innerWidth - document.documentElement.clientWidth + "px");
 addEventListener("resize", sbw); new ResizeObserver(sbw).observe(document.body); sbw();
-function mastCheck() {
-  mastRaf = 0;
-  const p = Math.min(1, Math.max(0, scrollY / 140));
-  mast.style.setProperty("--p", p.toFixed(3));
-  mast.classList.toggle("mini", p >= 1);
+const mast = $(".mast");
+let mastEnd = 140;
+function mastMeasure() {
+  mast.classList.add("sx-measure");
+  const m = mast.getBoundingClientRect(), t = $("#title").getBoundingClientRect(), sw = $("#seasons-wrap").getBoundingClientRect();
+  const k = Math.min(1, 1.6 * parseFloat(getComputedStyle(document.documentElement).fontSize) / parseFloat(getComputedStyle($("#title")).fontSize));
+  mast.classList.remove("sx-measure");
+  const main = mast.parentElement, top0 = main.getBoundingClientRect().top + scrollY + parseFloat(getComputedStyle(main).paddingTop);
+  const d = Math.max(0, Math.round(sw.top - m.top - 8 - t.height * k - 10));
+  mastEnd = Math.max(1, top0 + d);
+  mast.style.setProperty("--mast-d", d + "px");
+  mast.style.setProperty("--mast-end", mastEnd + "px");
+  mast.style.setProperty("--t-y", (d + 10 - (t.top - m.top)).toFixed(1) + "px");
+  mast.style.setProperty("--t-k", k.toFixed(3));
+  mastCheck();
 }
-addEventListener("scroll", () => { mastRaf ||= requestAnimationFrame(mastCheck); }, { passive: true });
-mastCheck();
+let mastRaf = 0;
+function mastCheck() { mastRaf = 0; if (!SCROLL_TL) mast.style.setProperty("--p", Math.min(1, Math.max(0, scrollY / mastEnd)).toFixed(3)); }
+if (!SCROLL_TL) addEventListener("scroll", () => { mastRaf ||= requestAnimationFrame(mastCheck); }, { passive: true });
+new ResizeObserver(() => mastMeasure()).observe(mast);
+document.fonts?.ready.then(mastMeasure);
 
 const showSeason = () => {
   const b = nav.querySelector(`[aria-pressed="true"]`);
@@ -1496,18 +1524,41 @@ modal.addEventListener("close", () => { modalTeam = null; modalYear = null; moda
 // The game log is laid out differently on phones: re-render when crossing the breakpoint.
 PHONE.addEventListener("change", () => { if (modal.open) renderModal(); });
 
-// Phone sheet: the season picker sticks just under the franchise header (--tmh = its height), and the
-// header shrinks to one line once the sheet scrolls past it.
+// Phone sheet: measure the franchise header's collapse (D, where the logo, name and team line end up);
+// the season picker sticks just under the strip that stays (--tmh).
 const tmodBox = $("#tmod");
-const headRO = new ResizeObserver((es) => { for (const e of es) tmodBox.style.setProperty("--tmh", e.target.offsetHeight + "px"); });
+let headEnd = 90;
+const VARS = ["--h-d", "--h-end", "--tmh", "--lg-x", "--lg-y", "--lg-k", "--org-x", "--org-y", "--org-k", "--tm-x", "--tm-y"];
+function headMeasure() {
+  const head = tmodBox.querySelector(".tmod-head");
+  if (!head || !PHONE.matches) { VARS.forEach((v) => tmodBox.style.removeProperty(v)); return; }
+  head.classList.add("sx-measure");
+  const rel = (el) => { if (!el) return null; const r = el.getBoundingClientRect(), h = head.getBoundingClientRect(); return { x: r.left - h.left, y: r.top - h.top, w: r.width, h: r.height }; };
+  const H = head.offsetHeight, lg = rel(head.querySelector(".lg")), org = rel(head.querySelector(".tmod-org")), tm = rel(head.querySelector(".tmod-team"));
+  const orgFs = parseFloat(getComputedStyle(head.querySelector(".tmod-org")).fontSize);
+  const safe = parseFloat(getComputedStyle(head).paddingTop) - 16;
+  head.classList.remove("sx-measure");
+  const LG = 36, PAD = 8, orgK = Math.min(1, 19.2 / orgFs), textX = lg.x + LG + 10;
+  const tmTop = tm ? H - PAD - tm.h : H - PAD;
+  const orgTop = tmTop - (tm ? 2 : 0) - org.h * orgK;
+  const d = Math.max(0, Math.round(Math.min(orgTop, tmTop - LG + (tm ? tm.h : 0)) - safe - PAD));
+  const mid = (d + safe + PAD + H - PAD) / 2;
+  const set = (k, v) => tmodBox.style.setProperty(k, v);
+  set("--h-d", d + "px"); set("--h-end", Math.max(1, head.offsetTop + d) + "px"); set("--tmh", H - d + "px");
+  set("--lg-x", "0px"); set("--lg-y", (mid - LG / 2 - lg.y).toFixed(1) + "px"); set("--lg-k", (LG / lg.w).toFixed(3));
+  set("--org-x", (textX - org.x).toFixed(1) + "px"); set("--org-y", (orgTop - org.y).toFixed(1) + "px"); set("--org-k", orgK.toFixed(3));
+  if (tm) { set("--tm-x", (textX - tm.x).toFixed(1) + "px"); set("--tm-y", (tmTop - tm.y).toFixed(1) + "px"); }
+  headEnd = Math.max(1, head.offsetTop + d);
+}
+const headRO = new ResizeObserver(() => headMeasure());
 new MutationObserver(() => { headRO.disconnect(); const h = tmodBox.querySelector(".tmod-head"); if (h) headRO.observe(h); })
   .observe(tmodBox, { childList: true });
+PHONE.addEventListener("change", headMeasure);
 let tmodRaf = 0;
-tmodBox.addEventListener("scroll", () => {
+if (!SCROLL_TL) tmodBox.addEventListener("scroll", () => {
   tmodRaf ||= requestAnimationFrame(() => {
     tmodRaf = 0;
-    const p = PHONE.matches ? Math.min(1, tmodBox.scrollTop / 90) : 0;
-    tmodBox.style.setProperty("--p", p.toFixed(3));
+    tmodBox.style.setProperty("--p", (PHONE.matches ? Math.min(1, tmodBox.scrollTop / headEnd) : 0).toFixed(3));
   });
 }, { passive: true });
 modal.addEventListener("close", () => { tmodBox.style.setProperty("--p", "0"); tmodBox.scrollTop = 0; });
