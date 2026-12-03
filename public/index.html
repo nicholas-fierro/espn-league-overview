@@ -106,6 +106,9 @@
     display: inline-block; margin-top: 10px; font: 700 .78rem/1 var(--cond); letter-spacing: .18em; text-transform: uppercase;
     padding: 6px 10px 5px; border-radius: 4px; background: rgba(0, 0, 0, .35); border: 1px solid rgba(255, 255, 255, .12); color: var(--muted);
   }
+  .stage-title .stc { display: flex; justify-content: center; align-items: center; gap: 7px; margin-top: 9px; font: 700 .72rem/1 var(--cond); letter-spacing: .2em; text-transform: uppercase; color: #ffb3a9; }
+  .stage-title .stc i { width: 8px; height: 8px; border-radius: 50%; background: var(--out); animation: blink 1.2s steps(1, end) infinite; }
+  @keyframes blink { 50% { opacity: .15; } }
   .stage-title .tag.final { color: var(--gold); border-color: rgba(255, 210, 94, .35); }
 
   .bracket {
@@ -242,25 +245,7 @@
   @media (max-width: 899px) { .tile.safe::before { display: none; } }
   .tile.safe::before { content: "SAFE"; position: absolute; right: 6px; top: 4px; z-index: 2; font: 700 .58rem/1 var(--cond); letter-spacing: .16em; color: var(--rec); }
 
-  /* ---------- clinch: inked vs pencilled ---------- */
-  .lock-key { display: flex; justify-content: center; gap: 16px; margin-top: 10px; font: 600 .74rem/1 var(--cond); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
-  .lock-key span { display: inline-flex; align-items: center; gap: 6px; }
-  .lock-key i { width: 18px; height: 11px; border-radius: 3px; }
-  .k-ink { background: rgba(255, 255, 255, .25); border: 1.5px solid var(--gold); }
-  .k-pencil { border: 1.5px dashed rgba(205, 210, 200, .7); background: repeating-linear-gradient(-35deg, rgba(220, 222, 215, .18) 0 1px, transparent 1px 4px); }
-  .tile.pencil {
-    background:
-      repeating-linear-gradient(-35deg, rgba(225, 228, 220, .07) 0 1px, transparent 1px 5px),
-      linear-gradient(90deg, rgba(14, 18, 16, .92), rgba(22, 27, 24, .9));
-    border: 1.5px dashed rgba(205, 210, 200, .55); box-shadow: none;
-  }
-  .match .tile.pencil:nth-child(1) { transform: rotate(-.5deg); }
-  .match .tile.pencil:nth-child(2) { transform: rotate(.45deg); }
-  .tile.pencil .logo { background: #2a2f2c; }
-  .tile.pencil .logo img, .tile.pencil .logo .mono { filter: grayscale(1) contrast(.85) brightness(.8); opacity: .72; }
-  .tile.pencil .nm { font: 700 1.2rem/1 "Caveat", cursive; text-transform: none; letter-spacing: 0; color: #cfd5cd; }
-  .tile.pencil .rc { font-family: "Caveat", cursive; font-size: .95rem; color: #9aa39b; }
-  .pencil-mark { position: absolute; right: 6px; bottom: 3px; z-index: 2; font-size: .85rem; color: rgba(215, 220, 210, .6); transform: rotate(10deg); }
+  /* ---------- clinch: locked seeds are inked with a stamp ---------- */
   .tile.inked .stamp {
     position: absolute; right: 6px; bottom: 5px; z-index: 2; padding: 2px 5px 1px; border: 1.5px solid var(--gold); border-radius: 3px;
     font: 400 .66rem/1 var(--display); letter-spacing: .1em; text-transform: uppercase; color: var(--gold);
@@ -271,8 +256,6 @@
   .stage.bowl .tile.inked { border-color: rgba(224, 168, 90, .55); }
   @media (max-width: 899px) {
     .tile.inked .stamp { right: 2px; top: 2px; bottom: auto; font-size: .5rem; padding: 1px 3px; }
-    .pencil-mark { right: 3px; bottom: auto; top: 2px; font-size: .7rem; }
-    .lock-key { gap: 10px; font-size: .62rem; letter-spacing: .08em; }
   }
   .cl { display: inline-grid; place-items: center; min-width: 17px; height: 17px; margin-left: 7px; padding: 0 4px; border-radius: 4px; font: 700 .72rem/1 var(--cond); text-transform: lowercase; color: var(--ink); background: var(--muted); vertical-align: 1px; }
   .cl-z, .cl-y, .cl-x { background: var(--gold); }
@@ -298,11 +281,10 @@
     .tile .logo { width: 100%; height: auto; aspect-ratio: 1; }
     .tile .meta { padding: 3px 2px 4px; align-items: center; text-align: center; }
     .tile .rc, .tile .nm .em { display: none; }
-    .tile .nm, .tile.pencil .nm {
+    .tile .nm {
       width: 100%; font: 700 clamp(.5rem, 2vw, .68rem)/1.1 var(--cond); letter-spacing: .01em; text-transform: uppercase;
       overflow-wrap: anywhere; -webkit-line-clamp: 2;
     }
-    .tile.pencil .nm { font-family: "Caveat", cursive; font-size: clamp(.68rem, 2.6vw, .9rem); text-transform: none; line-height: 1; }
     .tile .sc { margin: 0; font-size: clamp(.68rem, 2.7vw, .9rem); }
     .tile .seed { top: 2px; left: 2px; min-width: 15px; height: 15px; font-size: .66rem; line-height: 15px; padding: 0 3px; }
     .tile.tbd { aspect-ratio: 1; }
@@ -606,37 +588,35 @@ const TOILET = `<svg class="trophy toilet" viewBox="0 0 92 120" aria-hidden="tru
   <text x="46" y="48" font-size="22" text-anchor="middle">💩</text>
 </svg>`;
 
-// Projected brackets: a team is inked in only once its exact seed is locked. Clinching
-// the playoffs (or the Sacko Bowl) isn't enough while the seed can still move.
+// Projected brackets: a team whose exact seed is locked is inked in with a stamp.
+// Everything else looks normal; the bracket as a whole is marked as subject to change.
 const STAMP = { z: ["Bye", "Clinched a first-round bye"], y: ["Div", "Clinched the division"], x: ["In", "Clinched a playoff spot"], e: ["Out", "Eliminated from the playoffs: locked into the Sacko Bowl"] };
-function lockState(t, mode, pencil) {
-  if (!pencil || !t) return null;
+function lockState(t, mode, projected) {
+  if (!projected || !t) return null;
   const st = clinch?.status?.[t.id] ?? null;
   const sameSide = mode === "losers" ? st === "e" : ["x", "y", "z"].includes(st);
-  if (sameSide && clinch?.seedLock?.[t.id] === t.seed) {
-    return { cls: "inked", stamp: STAMP[st], tip: `Seed ${t.seed} locked. ${STAMP[st][1]}` };
-  }
-  if (sameSide) return { cls: "pencil", note: st === "e" ? "out" : "in", tip: `${STAMP[st][1]}, but seed ${t.seed} could still change` };
-  return { cls: "pencil", tip: "Pencilled in: not clinched, could still change" };
+  return sameSide && clinch?.seedLock?.[t.id] === t.seed
+    ? { cls: "inked", stamp: STAMP[st], tip: `Seed ${t.seed} locked. ${STAMP[st][1]}` }
+    : null;
 }
 
-function tile(t, id, mode = "winners", pencil = false) {
+function tile(t, id, mode = "winners", projected = false) {
   if (!t) return `<div class="tile tbd" ${id ? `data-k="${id}"` : ""}><div class="meta">TBD</div></div>`;
   // Playoffs: advancing = won. Sacko Bowl: advancing = lost (sinking toward last).
   const cls = t.advanced == null ? "" : mode === "losers" ? (t.advanced ? "sunk" : "safe") : (t.advanced ? "won" : "lost");
   const shame = t.id === lastId;
-  const lock = lockState(t, mode, pencil);
+  const lock = lockState(t, mode, projected);
   const via = mode === "winners" ? viaById.get(t.id) : null;
   const tips = [lock?.tip, via && `${via.via}${via.tiebreak ? ` (won a ${via.tiedWith + 1}-way tie on ${via.tiebreak})` : ""}`].filter(Boolean);
   return `<div data-team="${t.id}" tabindex="0" role="button" class="tile ${cls}${shame ? " shamed" : ""}${lock ? " " + lock.cls : ""}${via ? " via" : ""}" style="--c:${color(t.id)}${via ? `;--v:${VIA[via.via].c}` : ""}" ${id ? `data-k="${id}"` : ""} title="${esc([t.name, ...tips].join(" · "))}">
-    ${lock?.stamp ? `<span class="stamp">${lock.stamp[0]}</span>` : lock ? `<span class="pencil-mark" aria-hidden="true">${lock.note ? lock.note + " " : ""}✎</span>` : ""}
+    ${lock?.stamp ? `<span class="stamp">${lock.stamp[0]}</span>` : ""}
     <div class="logo">${t.seed ? `<span class="seed">${t.seed}</span>` : ""}${logo(t)}</div>
     <div class="meta"><div class="nm">${shame ? `<span class="em">${SHAME_L} </span>` : ""}${esc(t.name)}${shame ? `<span class="em"> ${SHAME_R}</span>` : ""}</div>${t.score != null ? `<div class="sc">${pts(t.score)}</div>` : t.rec ? `<div class="rc">${t.rec}</div>` : ""}</div>
   </div>`;
 }
 
-function matchHTML(m, key, mode, pencil) {
-  return `<div class="match" data-m="${key}">${tile(m.teams[0], key + "a", mode, pencil)}${tile(m.teams[1], key + "b", mode, pencil)}</div>`;
+function matchHTML(m, key, mode, projected) {
+  return `<div class="match" data-m="${key}">${tile(m.teams[0], key + "a", mode, projected)}${tile(m.teams[1], key + "b", mode, projected)}</div>`;
 }
 
 function bracketHTML(b, d, recById, o) {
@@ -646,25 +626,24 @@ function bracketHTML(b, d, recById, o) {
   const F = withRec(b.final);
   const live = [L.wc, L.sf, R.wc, R.sf, F].some((m) => m.status === "live");
   const tag = b.result ? `<span class="tag final">Final</span>`
-    : b.kind === "projected" ? `<span class="tag">Projected · if the season ended today</span>`
+    : b.kind === "projected" ? `<span class="tag">Projected · if the season ended today</span><span class="stc"><i></i>Subject to change</span>`
     : `<span class="tag">${live ? "Live" : "In progress"}</span>`;
   const m = b.mode;
-  const pencil = b.kind === "projected" && !!clinch;
-  const key = pencil ? `<div class="lock-key"><span><i class="k-ink"></i>Inked: seed locked</span><span><i class="k-pencil"></i>Pencilled: could still change</span></div>` : "";
+  const projected = b.kind === "projected" && !!clinch; // ink locked seeds
   return `<section class="stage ${o.cls ?? ""}">
-    <div class="stage-title"><div class="yr">${d.season}</div><div class="big">${o.title}</div>${tag}${key}</div>
+    <div class="stage-title"><div class="yr">${d.season}</div><div class="big">${o.title}</div>${tag}</div>
     <div class="bracket" id="${o.id}">
       <svg class="wires" aria-hidden="true"></svg>
-      <div class="col wc"><div class="round" data-short="Round 1">${o.r1}</div>${matchHTML(L.wc, "lw", m, pencil)}</div>
-      <div class="col sf"><div class="round" data-short="Semis">Semifinal</div>${matchHTML(L.sf, "ls", m, pencil)}</div>
+      <div class="col wc"><div class="round" data-short="Round 1">${o.r1}</div>${matchHTML(L.wc, "lw", m, projected)}</div>
+      <div class="col sf"><div class="round" data-short="Semis">Semifinal</div>${matchHTML(L.sf, "ls", m, projected)}</div>
       <div class="center">
         ${o.icon}
         <div class="round" data-short="Final">${o.finalLabel}</div>
-        ${matchHTML(F, "f", m, pencil)}
+        ${matchHTML(F, "f", m, projected)}
         ${b.result ? `<div class="champ"><div class="lbl">${o.resultLabel}</div><div class="who">${esc(b.result.name)}</div></div>` : ""}
       </div>
-      <div class="col sf right"><div class="round" data-short="Semis">Semifinal</div>${matchHTML(R.sf, "rs", m, pencil)}</div>
-      <div class="col wc right"><div class="round" data-short="Round 1">${o.r1}</div>${matchHTML(R.wc, "rw", m, pencil)}</div>
+      <div class="col sf right"><div class="round" data-short="Semis">Semifinal</div>${matchHTML(R.sf, "rs", m, projected)}</div>
+      <div class="col wc right"><div class="round" data-short="Round 1">${o.r1}</div>${matchHTML(R.wc, "rw", m, projected)}</div>
     </div>
     ${o.footer ?? ""}
   </section>`;
@@ -829,7 +808,7 @@ function explain(d) {
       : "A fixed bracket with no reseeding: 4 vs 5 and 3 vs 6, then 1 vs the 4/5 winner and 2 vs the 3/6 winner, then the championship."} Each game goes to whichever team scored more that week, regardless of who ESPN matched them against.${f.name === "ESPN default" ? "" : " ESPN's own bracket used its default seeding, so ESPN shows a different result; the bracket here is the league's."}</p>
     <p><b>Sacko Bowl</b> (same weeks). Seeds 7–12 in standings order, and the loser of each game moves on: 8 vs 9 and 7 vs 10 while the worst two (11 and 12) sit out, then ${b?.reseed ? "reseeded: 12 vs the best seed still sinking and 11 vs the other" : "12 vs the 8/9 loser and 11 vs the 7/10 loser"}, then the Sacko game. Its loser finishes last. ESPN's consolation bracket isn't used.</p>
     ${lastLine}
-    ${d.clinch ? `<p><b>Clinched or not.</b> With ${d.clinch.gamesLeft} regular-season games left, every win/loss combination is played out. On the brackets, a team is inked in only when its exact seed is locked in all of them; everyone else is pencilled, marked "in" or "out" once they've clinched their side but could still change seeds. In the standings: z clinched a bye, y the division, x a playoff spot, e eliminated. Points can't be enumerated, so they're bounded by this season's lowest and highest weekly scores (${pts(d.clinch.bounds.low)}–${pts(d.clinch.bounds.high)}).${d.clinch.complete ? "" : " Too many games remain to check every team yet."}</p>` : ""}
+    ${d.clinch ? `<p><b>Clinched or not.</b> With ${d.clinch.gamesLeft} regular-season games left, every win/loss combination is played out. On the brackets, a team gets a gold stamp once its exact seed is locked in all of them; the rest of the projected bracket is subject to change. In the standings: z clinched a bye, y the division, x a playoff spot, e eliminated. Points can't be enumerated, so they're bounded by this season's lowest and highest weekly scores (${pts(d.clinch.bounds.low)}–${pts(d.clinch.bounds.high)}).${d.clinch.complete ? "" : " Too many games remain to check every team yet."}</p>` : ""}
     <p class="src">Checked against the league's records: every champion and every last place, 2016–2025.</p>`;
 }
 
