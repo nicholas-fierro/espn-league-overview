@@ -63,17 +63,53 @@
   .ticker .done { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
   @keyframes pulse { 70% { box-shadow: 0 0 0 9px rgba(255, 111, 97, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 111, 97, 0); } }
 
-  .seasons { display: flex; gap: 6px; overflow-x: auto; padding: 4px 2px 6px; scrollbar-width: none; max-width: 100%; }
+  /* Season picker: a strip of trophy cards (year, champion, last place) that scrolls sideways. */
+  .seasons-wrap { flex: 1 1 100%; }
+
+  /* Sideways scroller (season cards, game-log weeks): the track hides its scrollbar and is cut at the
+     container's edges; an arrow (over a fade) shows on each side while there is more that way. */
+  .hscroll { position: relative; min-width: 0; --hs-fade: var(--ink); }
+  .hs-track { position: relative; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .hs-track::-webkit-scrollbar { display: none; }
+  .hscroll::before, .hscroll::after {
+    content: ""; position: absolute; top: 0; bottom: 0; z-index: 1; width: 52px; pointer-events: none; opacity: 0; transition: opacity .15s;
+  }
+  .hscroll::before { left: 0; background: linear-gradient(270deg, transparent, var(--hs-fade) 75%); }
+  .hscroll::after { right: 0; background: linear-gradient(90deg, transparent, var(--hs-fade) 75%); }
+  .hs-btn {
+    position: absolute; top: 50%; z-index: 2; width: 30px; height: 30px; margin-top: -15px; display: grid; place-items: center; padding: 0;
+    border: 1px solid #3a5a4b; border-radius: 50%; background: rgba(7, 13, 11, .9); color: var(--chalk); cursor: pointer;
+    box-shadow: 0 6px 16px -6px rgba(0, 0, 0, .9); opacity: 0; pointer-events: none; transition: opacity .15s, color .15s, border-color .15s;
+  }
+  .hs-btn.prev { left: 2px; }
+  .hs-btn.next { right: 2px; }
+  .hs-btn:hover { border-color: var(--gold); color: var(--gold); }
+  .hscroll.can-prev::before, .hscroll.can-next::after { opacity: 1; }
+  .hscroll.can-prev .hs-btn.prev, .hscroll.can-next .hs-btn.next { opacity: 1; pointer-events: auto; }
+  @media (prefers-reduced-motion: reduce) { .hscroll::before, .hscroll::after, .hs-btn { transition: none; } }
+  .seasons { display: flex; gap: 6px; overflow-x: auto; padding: 4px 2px 10px; scrollbar-width: none; max-width: 100%; }
   .seasons::-webkit-scrollbar { display: none; }
   .seasons button {
-    flex: none; border: 1px solid var(--line); background: rgba(16, 31, 26, .7); border-radius: 6px;
-    padding: 7px 11px 6px; font: 700 .95rem/1 var(--cond); letter-spacing: .06em; cursor: pointer; color: var(--muted);
-    transition: color .15s, border-color .15s, background .15s;
+    flex: none; position: relative; width: 112px; display: flex; flex-direction: column; align-items: stretch; gap: 6px;
+    padding: 9px 10px 8px; border: 1px solid var(--line); border-radius: 9px; background: rgba(16, 31, 26, .7); color: var(--muted);
+    text-align: left; cursor: pointer; transition: color .15s, border-color .15s, background .15s;
   }
   .seasons button:hover { color: var(--chalk); border-color: #3a5a4b; }
+  .seasons button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .seasons .sy { font: 400 18px/1 var(--display); letter-spacing: .03em; color: var(--chalk); font-variant-numeric: tabular-nums; }
+  .seasons .sl { display: flex; align-items: center; gap: 5px; min-width: 0; height: 14px; letter-spacing: .02em; }
+  .seasons .sl .i { flex: none; font-size: 10.5px; }
+  .seasons .sl .n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .seasons .champ-l { font: 700 12.5px/1.1 var(--cond); color: var(--gold); }
+  .seasons .sacko-l { font: 600 11.5px/1.1 var(--cond); color: #c7b28f; }
+  .seasons .play-l { gap: 7px; font: 600 12.5px/1 var(--cond); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .seasons .play-l .live { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--out); box-shadow: 0 0 0 0 rgba(255, 111, 97, .6); animation: pulse 1.8s infinite; }
+  .seasons .tbd { font: 600 16px/1 "Caveat", cursive; color: var(--muted); }
   .seasons button[aria-pressed="true"] { background: var(--chalk); color: var(--ink); border-color: var(--chalk); }
-  .seasons button.era { position: relative; }
-  .seasons button.era::after { content: ""; position: absolute; left: 50%; bottom: -5px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--pts); }
+  .seasons button[aria-pressed="true"] .sy, .seasons button[aria-pressed="true"] .champ-l { color: var(--ink); }
+  .seasons button[aria-pressed="true"] .sacko-l { color: #6b4a1c; }
+  .seasons button[aria-pressed="true"] .play-l, .seasons button[aria-pressed="true"] .tbd { color: #4a5a50; }
+  .seasons button.era::after { content: ""; position: absolute; left: 50%; bottom: -6px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--pts); }
 
   /* ---------- section heads ---------- */
   .sec { margin-top: 44px; }
@@ -338,7 +374,7 @@
     display: flex; flex-direction: column; gap: 16px; min-height: 0; padding: 22px 16px 16px 22px;
     background: linear-gradient(180deg, var(--panel-2), var(--panel) 60%); border-right: 1px solid var(--line);
   }
-  .tm-main { min-height: 0; overflow-y: auto; scrollbar-width: none; padding: 22px 26px 22px; }
+  .tm-main { min-height: 0; overflow-y: auto; scrollbar-width: none; padding: 22px 26px 18px; }
   .tm-main::-webkit-scrollbar, .tmod-years::-webkit-scrollbar { display: none; }
   .tmod-x {
     position: absolute; right: 14px; top: 14px; z-index: 5; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; padding: 0;
@@ -392,32 +428,114 @@
   .tmod-stats .v .pill { display: inline-block; font: 700 .62rem/1 var(--cond); letter-spacing: .1em; text-transform: uppercase; color: var(--c); border: 1px solid var(--c); border-radius: 3px; padding: 2px 4px 1px; margin-left: 4px; vertical-align: 2px; }
   .glog-h { display: flex; align-items: baseline; gap: 10px; margin: 20px 0 6px; font: 700 .7rem/1 var(--cond); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
   .glog-h span { letter-spacing: .06em; text-transform: none; font-weight: 500; }
-  /* Game log: one row per week, reading top to bottom (two columns on desktop, filled down first). */
-  .glog { display: grid; grid-auto-flow: column; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(var(--rows, 9), auto); column-gap: 22px; }
+  .tg { flex: none; font: 700 .56rem/1 var(--cond); letter-spacing: .12em; text-transform: uppercase; color: var(--gold); border: 1px solid rgba(255, 210, 94, .45); border-radius: 3px; padding: 2px 4px 1px; }
+  .tg.sacko { color: #e0a85a; border-color: rgba(224, 168, 90, .45); }
+
+  /* Desktop game log: a strip of week chips, the picked week's box score under it. */
+  .wscroll { --hs-fade: var(--panel); margin: 8px -4px 0; }
+  .wscroll .hs-btn { top: auto; bottom: 19px; margin-top: 0; }
+  .wstrip { display: flex; flex-wrap: nowrap; gap: 18px; align-items: flex-end; padding: 4px; }
+  .wgrp { flex: none; display: flex; flex-direction: column; gap: 7px; }
+  .wgrp-h { display: flex; align-items: baseline; gap: 8px; font: 700 .7rem/1 var(--cond); letter-spacing: .2em; text-transform: uppercase; color: var(--chalk); white-space: nowrap; }
+  .wgrp-h .r { font: 400 .82rem/1 var(--display); letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+  .wgrp-h .hint { margin-left: 6px; font-size: .66rem; letter-spacing: .1em; color: var(--muted); }
+  .wgrp-h.po { color: var(--gold); }
+  .wgrp-h.sacko { color: #e0a85a; }
+  .chips { display: flex; gap: 3px; }
+  .chip {
+    flex: none; width: 34px; height: 60px; border-radius: 7px; border: 1px dashed var(--line); background: transparent;
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 5px 0; cursor: pointer;
+  }
+  .chip .cw { font: 700 .62rem/1 var(--cond); letter-spacing: .04em; color: var(--muted); font-variant-numeric: tabular-nums; }
+  /* .cl is also the standings clinch badge (margin, padding, min-width): reset it here. */
+  .chip .cl { flex: none; display: block; width: 18px; min-width: 0; height: 18px; margin: 0; padding: 0; border-radius: 4px; overflow: hidden; background: none; vertical-align: 0; }
+  .chip .cl img, .chip .cl .mono { width: 100%; height: 100%; object-fit: cover; font-size: .4rem; }
+  .chip .cr { font: 400 .88rem/1 var(--display); letter-spacing: .02em; }
+  .chip.W { border: 1px solid rgba(139, 226, 127, .35); background: rgba(139, 226, 127, .10); }
+  .chip.L { border: 1px solid rgba(255, 111, 97, .35); background: rgba(255, 111, 97, .10); }
+  .chip.T { border: 1px solid rgba(255, 210, 94, .35); background: rgba(255, 210, 94, .08); }
+  .chip.W .cr { color: var(--rec); }
+  .chip.L .cr { color: var(--out); }
+  .chip.T .cr { color: var(--gold); }
+  .chip.up .cr { font: 600 .95rem/1 "Caveat", cursive; color: var(--muted); }
+  .chip.playoff { border-top: 2px solid var(--gold); }
+  .chip.toilet { border-top: 2px solid #e0a85a; }
+  .chip.bye { cursor: default; border: 1px dashed rgba(255, 210, 94, .5); background: rgba(255, 210, 94, .05); }
+  .chip.bye.sacko { border-color: rgba(224, 168, 90, .5); background: rgba(224, 168, 90, .05); }
+  .chip.bye .cb { font: 700 .62rem/1 var(--cond); letter-spacing: .1em; color: var(--gold); }
+  .chip.bye.sacko .cb { color: #e0a85a; }
+  .chip.bye .cr { color: var(--muted); font-size: .8rem; }
+  .chip:not(:disabled):hover { filter: brightness(1.3); }
+  .chip:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .chip[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--gold), 0 10px 24px -12px rgba(255, 210, 94, .5); }
+  .chip[aria-pressed="true"] .cw { color: var(--gold); }
+  .gpanel { margin-top: 10px; border: 1px solid var(--line); border-radius: 12px; background: rgba(7, 13, 11, .35); padding: 11px 16px 8px; }
+  .gp-top { display: flex; align-items: center; gap: 8px; font: 700 .7rem/1 var(--cond); letter-spacing: .2em; text-transform: uppercase; }
+  .gp-top .rs { margin-left: 4px; font: 400 .95rem/1 var(--display); letter-spacing: .02em; }
+  .gp-top .by { font-size: .66rem; letter-spacing: .1em; }
+  .gp-top .nf { font-size: .66rem; letter-spacing: .14em; color: var(--muted); }
+  .gp-top .W { color: var(--rec); } .gp-top .L { color: var(--out); } .gp-top .T { color: var(--gold); }
+  .gpanel .mu-board { margin-top: 10px; padding: 0; border: 0; background: none; }
+  .gpanel .mu-side { grid-template-columns: 36px 1fr; } .gpanel .mu-side.r { grid-template-columns: 1fr 36px; }
+  .gpanel .mu-side .lg { width: 36px; height: 36px; border-radius: 8px; }
+  .gpanel .mu-side .nm { font-size: .86rem; }
+  .gpanel .mu-side .org { display: none; }
+  .gpanel .mu-side .tot { font-size: 1.45rem; margin-top: 2px; }
+  .gpanel .mu-side:not(.win) .tot { color: var(--muted); }
+  .gpanel .mu-lines { margin-top: 8px; gap: 0 28px; }
+  .gpanel .mu-lines li { align-items: center; height: 22px; padding: 0; font-size: .82rem; }
+  .gpanel .mu-lines details { margin-top: 2px; }
+  .gpanel .mu-lines summary { padding: 3px 0 0; }
+  .gpanel .mu-note { margin-top: 4px; font-size: .72rem; }
+  .gpanel .tmod-msg { padding: 20px 0; }
+  /* Around the league, compact: three to a row, one line per team. */
+  .mu-league.compact .glog-h { margin: 10px 0 5px; }
+  .mu-league.compact .rows { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .mu-league.compact button { gap: 0 8px; padding: 3px 8px; font-size: .76rem; line-height: 1.15; border-radius: 7px; }
+  .mu-league.compact button.playoff { border-left: 2px solid var(--gold); }
+  .mu-league.compact button.toilet { border-left: 2px solid #e0a85a; }
+  .mu-league.compact button[aria-current="true"] { background: rgba(255, 210, 94, .08); cursor: default; }
+  .mu-league.compact .k { display: none; }
+
+  /* Phone game log: a grouped list (regular season rows, then postseason tiles). */
+  .glog-sec { display: flex; align-items: baseline; gap: 8px; margin: 18px 0 6px; font: 700 .7rem/1 var(--cond); letter-spacing: .2em; text-transform: uppercase; color: var(--chalk); }
+  .glog-sec .r { font: 400 .9rem/1 var(--display); letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+  .glog-sec .pf { margin-left: auto; font-size: .7rem; letter-spacing: .1em; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .glog-sec.po { color: var(--gold); }
+  .glog-sec.sacko { color: #e0a85a; }
+  .glog { display: grid; grid-template-columns: minmax(0, 1fr); }
   .glog button {
-    display: grid; grid-template-columns: 40px 22px minmax(0, 1fr) 20px 92px; align-items: center; gap: 8px; min-height: 34px; padding: 5px 8px;
+    display: grid; grid-template-columns: 38px 22px minmax(0, 1fr) 20px 84px; align-items: center; gap: 8px; min-height: 44px; padding: 5px 8px;
     border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; color: var(--chalk);
     cursor: pointer; text-align: left; font: 600 .84rem/1.1 var(--cond); letter-spacing: .02em;
   }
   .glog button:hover { background: rgba(255, 255, 255, .04); }
-  .glog button:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
-  .glog .wk { font: 700 .66rem/1 var(--cond); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
-  .glog .ol { width: 22px; height: 22px; border-radius: 5px; overflow: hidden; }
-  .glog .ol img, .glog .ol .mono { width: 100%; height: 100%; object-fit: cover; font-size: .5rem; }
-  .glog .on { min-width: 0; display: flex; align-items: center; gap: 6px; }
-  .glog .on .n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .glog .tg { flex: none; font: 700 .56rem/1 var(--cond); letter-spacing: .12em; text-transform: uppercase; color: var(--gold); border: 1px solid rgba(255, 210, 94, .45); border-radius: 3px; padding: 2px 4px 1px; }
-  .glog .toilet .tg { color: #e0a85a; border-color: rgba(224, 168, 90, .45); }
-  .glog .rs { font: 400 .95rem/1 var(--display); letter-spacing: .02em; text-align: center; }
-  .glog .sc2 { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .78rem; text-align: right; white-space: nowrap; }
-  .glog .W .rs { color: var(--rec); }
-  .glog .L .rs { color: var(--out); }
-  .glog .T .rs { color: var(--gold); }
-  .glog .up .rs { color: var(--muted); font-family: "Caveat", cursive; font-size: 1rem; }
-  .glog .playoff { background: rgba(255, 210, 94, .05); }
-  .glog .toilet { background: rgba(224, 168, 90, .05); }
-  .glog .bye { cursor: default; color: var(--muted); }
-  .glog .bye:hover { background: rgba(255, 210, 94, .05); }
+  .glog button:focus-visible, .ptile:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+  .glog .wk, .ptile .pk { font: 700 .66rem/1 var(--cond); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .glog .ol, .ptile .ol { width: 22px; height: 22px; border-radius: 5px; overflow: hidden; flex: none; }
+  .glog .ol img, .glog .ol .mono, .ptile .ol img, .ptile .ol .mono { width: 100%; height: 100%; object-fit: cover; font-size: .5rem; }
+  .glog .n, .ptile .n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .glog .rs, .ptile .rs { font: 400 .95rem/1 var(--display); letter-spacing: .02em; text-align: center; }
+  .glog .sc2, .ptile .sc2 { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .78rem; text-align: right; white-space: nowrap; }
+  .glog .W .rs, .ptile.W .rs { color: var(--rec); }
+  .glog .L .rs, .ptile.L .rs { color: var(--out); }
+  .glog .T .rs, .ptile.T .rs { color: var(--gold); }
+  .glog .up .rs, .ptile.up .rs { color: var(--muted); font-family: "Caveat", cursive; font-size: 1rem; }
+  .ptiles { display: grid; gap: 6px; }
+  .ptile {
+    display: grid; gap: 6px; padding: 9px 11px; min-height: 46px; border-radius: 9px; text-align: left; cursor: pointer;
+    border: 1px solid rgba(255, 210, 94, .22); background: rgba(255, 210, 94, .05); color: var(--chalk); font: 600 .86rem/1.1 var(--cond); letter-spacing: .02em;
+  }
+  .ptile.toilet, .ptile.bye.sacko { border-color: rgba(224, 168, 90, .4); background: rgba(224, 168, 90, .05); }
+  .ptile .pt1, .ptile .pt2 { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .ptile .pk { color: var(--gold); }
+  .ptile.toilet .pk, .ptile.bye.sacko .pk { color: #e0a85a; }
+  .ptile .pt1 .rs { margin-left: auto; }
+  .ptile .sc2 { margin-left: auto; }
+  .ptile.bye { cursor: default; border-style: dashed; }
+  .ptile.bye .pt1 { justify-content: space-between; }
+  .ptile:not(.bye):hover { background: rgba(255, 210, 94, .09); }
+  .ptile.toilet:hover { background: rgba(224, 168, 90, .09); }
 
   /* game pane */
   .mu-top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; min-height: 34px; padding-right: 44px; }
@@ -494,8 +612,7 @@
     .ss-top, .mu-top { padding-right: 0; }
     .ss-k { font-size: 1.25rem; }
     .tmod-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 10px 12px; }
-    .glog { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
-    .glog button { grid-template-columns: 38px 22px minmax(0, 1fr) 20px 84px; min-height: 40px; }
+    .seasons button { width: 120px; }
     .mu-board { padding: 10px; }
     .mu-lines { gap: 0 10px; }
     .mu-lines li { grid-template-columns: 30px 1fr auto; font-size: .78rem; gap: 4px; }
@@ -521,7 +638,7 @@
         </div>
       </div>
     </div>
-    <nav class="seasons" id="seasons" aria-label="Season"></nav>
+    <div class="seasons-wrap hscroll" id="seasons-wrap"><button type="button" class="hs-btn prev" data-hs="-1" tabindex="-1" aria-label="Newer seasons"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><nav class="seasons hs-track" id="seasons" aria-label="Season"></nav><button type="button" class="hs-btn next" data-hs="1" tabindex="-1" aria-label="Older seasons"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button></div>
   </header>
   <div id="app"><div class="skeleton"></div></div>
   <dialog id="team-modal" class="team-modal" aria-label="Team history"><div class="tmod" id="tmod"></div></dialog>
@@ -566,6 +683,34 @@ const nameHTML = (t) => t.id === lastId
   ? `<span class="shame-name" title="Last place">${SHAME_L} <span class="t">${esc(t.name)}</span> ${SHAME_R}</span>`
   : `<span class="t">${esc(t.name)}</span>`;
 
+// ---------- sideways scrollers ----------
+// A .hscroll holds a .hs-track and two .hs-btn arrows; each arrow shows while there's more that way.
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)");
+const chev = (d) => `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const hsButtons = (what) => `<button type="button" class="hs-btn prev" data-hs="-1" tabindex="-1" aria-label="Earlier ${what}">${chev("M15 18l-6-6 6-6")}</button>`
+  + `<button type="button" class="hs-btn next" data-hs="1" tabindex="-1" aria-label="Later ${what}">${chev("M9 18l6-6-6-6")}</button>`;
+function hsUpdate(wrap) {
+  const t = wrap?.querySelector(".hs-track");
+  if (!t) return;
+  wrap.classList.toggle("can-prev", t.scrollLeft > 2);
+  wrap.classList.toggle("can-next", t.scrollLeft + t.clientWidth < t.scrollWidth - 2);
+}
+// Scroll an item to the middle of its track (without moving the page).
+function hsCenter(el, smooth = false) {
+  const t = el?.closest(".hs-track");
+  if (!t) return;
+  t.scrollTo({ left: el.offsetLeft - (t.clientWidth - el.offsetWidth) / 2, behavior: smooth && !REDUCED.matches ? "smooth" : "auto" });
+  hsUpdate(t.parentElement);
+}
+document.addEventListener("scroll", (e) => { if (e.target.classList?.contains("hs-track")) hsUpdate(e.target.parentElement); }, { capture: true, passive: true });
+addEventListener("resize", () => document.querySelectorAll(".hscroll").forEach(hsUpdate));
+document.addEventListener("click", (e) => {
+  const b = e.target.closest?.(".hs-btn");
+  if (!b) return;
+  const t = b.parentElement.querySelector(".hs-track");
+  t.scrollBy({ left: Number(b.dataset.hs) * t.clientWidth * 0.8, behavior: REDUCED.matches ? "auto" : "smooth" });
+});
+
 // ---------- seasons ----------
 const params = new URLSearchParams(location.search);
 const thisYear = new Date().getFullYear();
@@ -573,12 +718,52 @@ let season = Number(params.get("season")) || thisYear;
 const nav = $("#seasons");
 for (let y = thisYear; y >= FIRST_SEASON; y--) {
   const b = document.createElement("button");
-  b.textContent = y;
+  b.type = "button";
   b.dataset.y = y;
-  if (y >= LEAGUE_FORMAT_SINCE) { b.classList.add("era"); b.title = "League format: 6th seed goes to the top scorer left"; }
+  if (y >= LEAGUE_FORMAT_SINCE) b.classList.add("era");
   b.onclick = () => { season = y; params.set("season", y); history.replaceState(null, "", "?" + params); load(); };
   nav.append(b);
 }
+// Each card: the year, then the champion and last place (franchise names) from the history,
+// or a live "in play" line for a season with no champion yet. Year-only (same size) until the history arrives.
+const ERA_NOTE = "League format: 6th seed goes to the top scorer left";
+function paintSeasons() {
+  const who = (y, kind) => {
+    for (const f of historyData?.franchises ?? []) {
+      const s = f.seasons[y];
+      // The franchise name (as the team pop-up's "Franchise" heading shows it): steady across renames.
+      if (s?.finish.done && s.finish.kind === kind) return f.org || s.name;
+    }
+    return null;
+  };
+  for (const b of nav.children) {
+    const y = Number(b.dataset.y), era = y >= LEAGUE_FORMAT_SINCE ? `\n${ERA_NOTE}` : "";
+    const champ = historyData && who(y, "champion"), last = historyData && who(y, "last");
+    let lines, label, title;
+    if (!historyData) {
+      lines = `<span class="sl"></span><span class="sl"></span>`;
+      label = `${y} season`; title = era.trim();
+    } else if (!champ) {
+      lines = `<span class="sl play-l"><span class="live" aria-hidden="true"></span>In play</span><span class="sl tbd">tbd</span>`;
+      label = `${y} season, in progress`; title = `${y}: in play${era}`;
+    } else {
+      lines = `<span class="sl champ-l"><span class="i" aria-hidden="true">🏆</span><span class="n">${esc(champ)}</span></span>
+        ${last ? `<span class="sl sacko-l"><span class="i" aria-hidden="true">💩</span><span class="n">${esc(last)}</span></span>` : `<span class="sl tbd">tbd</span>`}`;
+      label = `${y} season: champion ${champ}, last place ${last ?? "to be decided"}`;
+      title = `${y} · 🏆 ${champ} · 💩 ${last ?? "tbd"}${era}`;
+    }
+    b.innerHTML = `<span class="sy">${y}</span>${lines}`;
+    b.setAttribute("aria-label", label);
+    if (title) b.title = title; else b.removeAttribute("title");
+  }
+  seasonFade();
+}
+// Fade the right edge while there are more cards to scroll to; keep the picked one in view.
+const seasonFade = () => hsUpdate($("#seasons-wrap"));
+const showSeason = () => {
+  const b = nav.querySelector(`[aria-pressed="true"]`);
+  if (b) hsCenter(b, true);
+};
 
 // Seasons are cached in the page: switching back to one renders instantly. A finished
 // season never changes; one still in play is refreshed in the background once it's
@@ -605,6 +790,7 @@ function fetchSeason(y) {
 
 async function load() {
   for (const b of nav.children) b.setAttribute("aria-pressed", String(Number(b.dataset.y) === season));
+  showSeason();
   const want = season;
   const hit = seasonCache.get(want);
   if (hit) {
@@ -913,6 +1099,9 @@ const modal = $("#team-modal");
 let historyData = null, historyErr = null, historyReq = null;
 let modalTeam = null, modalYear = null;
 let modalMatch = null; // { week, a, b } while a matchup is open
+let modalWeek = null; // the week picked in the desktop game log (null = default)
+let shownWeek = null; // the week whose box score is on screen, to re-render when it arrives
+let inlineMatch = null; // { week, a, b } of the game shown inline in the desktop log
 const weekCache = new Map(); // "season|week" -> lineups (or a pending promise)
 
 function loadHistory() {
@@ -924,7 +1113,7 @@ function loadHistory() {
       historyData = data;
     })
     .catch((e) => { historyErr = e.message; historyReq = null; })
-    .then(() => { if (modal.open) renderModal(); });
+    .then(() => { paintSeasons(); if (modal.open) renderModal(); });
   return historyReq;
 }
 
@@ -932,6 +1121,7 @@ function openTeam(id) {
   modalTeam = id;
   modalYear = season;
   modalMatch = null;
+  modalWeek = null;
   renderModal();
   if (!modal.open) modal.showModal();
   if (!historyData) loadHistory();
@@ -952,6 +1142,8 @@ const FINISH_ICON = { champion: "🏆", runnerUp: "🥈", last: "💩" };
 
 function renderModal() {
   const box = $("#tmod");
+  shownWeek = null;
+  inlineMatch = null;
   const close = `<button class="tmod-x" type="button" aria-label="Close" data-close>×</button>`;
   // A game opened from a bracket has no team: one pane, no rail.
   const solo = modalTeam == null && Boolean(modalMatch);
@@ -1018,6 +1210,9 @@ function renderModal() {
     </div>`}
     </section>`;
   box.querySelector(`.tmod-years [aria-pressed="true"]`)?.scrollIntoView({ block: "nearest", inline: "center" });
+  // Keep the picked week in view in the week strip; arrows show if it overflows.
+  const pc = box.querySelector(`.chip[aria-pressed="true"]`);
+  if (pc) hsCenter(pc); else box.querySelectorAll(".hscroll").forEach(hsUpdate);
 }
 
 // Who a franchise was in a given season (name and logo), from the history.
@@ -1027,24 +1222,75 @@ const teamIn = (id, year) => {
   return s ? { id, name: s.name, logo: s.logo, abbrev: s.abbrev, org: f.org } : { id, name: "?", org: null };
 };
 
+// Game log. Desktop: a strip of week chips with the picked week's box score inline.
+// Phones: a grouped list (regular season rows, postseason tiles); a tap opens the game.
+const PHONE = matchMedia("(max-width: 719px)");
+const SHORT = { "Wild card": "WC", "Round 1": "R1", Semifinal: "Semi", Championship: "Final", "Sacko game": "Sacko" };
+const hasPts = (g) => g.pts != null && Boolean(g.pts || g.oppPts);
+const isLive = (g) => !g.result && hasPts(g);
+const scoreTxt = (g) => hasPts(g) ? `${pts1(g.pts)}–${pts1(g.oppPts)}` : "";
+const tally = (list) => { const n = (r) => list.filter((g) => g.result === r).length; return `${n("W")}-${n("L")}${n("T") ? "-" + n("T") : ""}`; };
+const gameSays = (g, o) => g.kind === "bye"
+  ? `Week ${g.week}, first-round bye${g.pts != null ? `, ${pts1(g.pts)} points` : ""}`
+  : `Week ${g.week}${g.kind !== "reg" && g.round ? `, ${g.kind === "toilet" ? "Sacko Bowl " : ""}${g.round}` : ""}, ${g.result ? { W: "won", L: "lost", T: "tied" }[g.result] + " " + scoreTxt(g) : isLive(g) ? "in progress " + scoreTxt(g) : "not played yet"} vs ${o.name}`;
+
+// The week the desktop log opens on: a live game, else the latest result, else the first game. Never a bye.
+function pickedWeek(games) {
+  const real = games.filter((g) => g.kind !== "bye");
+  if (real.some((g) => g.week === modalWeek)) return modalWeek;
+  const live = real.find(isLive);
+  if (live) return live.week;
+  const done = real.filter((g) => g.result);
+  return done.length ? Math.max(...done.map((g) => g.week)) : real[0]?.week ?? null;
+}
+
 function gameLogHTML(f, year) {
   const games = f.seasons[year].games ?? [];
   if (!games.length) return "";
-  const cell = (g) => {
-    if (g.kind === "bye") return `<button type="button" class="bye playoff" disabled title="First-round bye"><span class="wk">Wk ${g.week}</span><span></span><span class="on"><span class="n">First-round bye</span></span><span class="rs">–</span><span class="sc2">${g.pts != null ? pts1(g.pts) + " pts" : ""}</span></button>`;
-    const o = teamIn(g.opp, year);
-    const up = !g.result;
-    const SHORT = { "Wild card": "WC", "Round 1": "R1", Semifinal: "Semi", Championship: "Final", "Sacko game": "Sacko" };
-    const tag = g.kind === "reg" ? "" : (g.kind === "toilet" ? "🚽 " : "") + (SHORT[g.round] ?? g.round);
-    return `<button type="button" class="${up ? "up" : g.result} ${g.kind === "reg" ? "" : g.kind}" data-week="${g.week}" data-a="${f.id}" data-b="${g.opp}" title="Week ${g.week}${g.round ? " · " + g.round : ""} vs ${esc(o.name)}">
-      <span class="wk">Wk ${g.week}</span>
-      <span class="ol">${logo(o)}</span><span class="on"><span class="n">${esc(o.name)}</span>${tag ? `<span class="tg">${esc(tag)}</span>` : ""}</span>
-      <span class="rs">${up ? (g.pts != null && (g.pts || g.oppPts) ? "live" : "vs") : g.result}</span>
-      <span class="sc2">${g.pts != null && (g.pts || g.oppPts) ? `${pts1(g.pts)}–${pts1(g.oppPts)}` : ""}</span></button>`;
-  };
   const reg = games.filter((g) => g.kind === "reg"), post = games.filter((g) => g.kind !== "reg");
-  return `<div class="glog-h">Game log <span>tap a game for the box score</span></div>
-    <div class="glog" style="--rows:${Math.ceil(games.length / 2)}">${reg.map(cell).join("")}${post.map(cell).join("")}</div>`;
+  const sacko = post.some((g) => g.kind === "toilet");
+  return PHONE.matches ? phoneLogHTML(f, year, reg, post, sacko) : chipLogHTML(f, year, games, reg, post, sacko);
+}
+
+function chipLogHTML(f, year, games, reg, post, sacko) {
+  const wk = pickedWeek(games);
+  const chip = (g) => {
+    if (g.kind === "bye") {
+      const says = gameSays(g);
+      return `<button type="button" class="chip bye ${sacko ? "sacko" : ""}" disabled aria-label="${esc(says)}" title="${esc(says)}"><span class="cw">${g.week}</span><span class="cb">BYE</span><span class="cr">–</span></button>`;
+    }
+    const o = teamIn(g.opp, year), says = gameSays(g, o), up = !g.result;
+    return `<button type="button" class="chip ${up ? "up" : g.result} ${g.kind === "reg" ? "" : g.kind}" data-chip="${g.week}" aria-pressed="${g.week === wk}" aria-label="${esc(says)}" title="${esc(says)}">
+      <span class="cw">${g.week}</span><span class="cl">${logo(o)}</span><span class="cr">${up ? (isLive(g) ? "live" : "vs") : g.result}</span></button>`;
+  };
+  const g = games.find((x) => x.week === wk && x.kind !== "bye");
+  return `<div class="hscroll wscroll">${hsButtons("weeks")}<div class="wstrip hs-track">
+      ${reg.length ? `<div class="wgrp"><div class="wgrp-h">Regular season <span class="r">${tally(reg)}</span><span class="hint">tap a week</span></div><div class="chips" role="group" aria-label="Regular season weeks">${reg.map(chip).join("")}</div></div>` : ""}
+      ${post.length ? `<div class="wgrp"><div class="wgrp-h ${sacko ? "sacko" : "po"}">${sacko ? "Sacko Bowl" : "Playoffs"}</div><div class="chips" role="group" aria-label="${sacko ? "Sacko Bowl" : "Playoff"} weeks">${post.map(chip).join("")}</div></div>` : ""}
+    </div></div>
+    ${g ? matchupHTML(f, year, (inlineMatch = { week: g.week, a: f.id, b: g.opp }), true) : ""}`;
+}
+
+function phoneLogHTML(f, year, reg, post, sacko) {
+  const row = (g) => {
+    const o = teamIn(g.opp, year), up = !g.result;
+    return `<button type="button" class="${up ? "up" : g.result}" data-week="${g.week}" data-a="${f.id}" data-b="${g.opp}" aria-label="${esc(gameSays(g, o))}">
+      <span class="wk">Wk ${g.week}</span><span class="ol">${logo(o)}</span><span class="n">${esc(o.name)}</span>
+      <span class="rs">${up ? (isLive(g) ? "live" : "vs") : g.result}</span><span class="sc2">${scoreTxt(g)}</span></button>`;
+  };
+  const tile = (g) => {
+    if (g.kind === "bye") return `<button type="button" class="ptile bye ${sacko ? "sacko" : ""}" disabled aria-label="${esc(gameSays(g))}">
+      <span class="pt1"><span class="pk">Wk ${g.week} · First-round bye</span><span class="sc2">${g.pts != null ? pts1(g.pts) + " pts" : ""}</span></span></button>`;
+    const o = teamIn(g.opp, year), up = !g.result;
+    return `<button type="button" class="ptile ${up ? "up" : g.result} ${g.kind}" data-week="${g.week}" data-a="${f.id}" data-b="${g.opp}" aria-label="${esc(gameSays(g, o))}">
+      <span class="pt1"><span class="pk">${g.kind === "toilet" ? "🚽 " : ""}Wk ${g.week} · ${esc(g.round)}</span><span class="rs">${up ? (isLive(g) ? "live" : "") : g.result}</span></span>
+      <span class="pt2"><span class="ol">${logo(o)}</span><span class="n">${esc(o.name)}</span><span class="sc2">${scoreTxt(g) || "tbd"}</span></span></button>`;
+  };
+  const pf = reg.reduce((x, g) => x + (g.pts ?? 0), 0);
+  return `${reg.length ? `<div class="glog-sec">Regular season <span class="r">${tally(reg)}</span><span class="pf">${pts1(pf)} PF</span></div>
+      <div class="glog">${reg.map(row).join("")}</div>` : ""}
+    ${post.length ? `<div class="glog-sec ${sacko ? "sacko" : "po"}">${sacko ? "Sacko Bowl" : "Playoffs"}</div>
+      <div class="ptiles">${post.map(tile).join("")}</div>` : ""}`;
 }
 
 function loadWeek(year, week) {
@@ -1053,15 +1299,16 @@ function loadWeek(year, week) {
     weekCache.set(k, fetch(`/api/week?season=${year}&week=${week}`)
       .then(async (res) => { const d = await res.json(); if (!res.ok) throw new Error(d.error || res.statusText); weekCache.set(k, d); })
       .catch((e) => weekCache.set(k, { error: e.message }))
-      .then(() => { if (modal.open && modalMatch?.week === week && modalYear === year) renderModal(); }));
+      .then(() => { if (modal.open && shownWeek === week && modalYear === year) renderModal(); }));
   }
   const v = weekCache.get(k);
   return v instanceof Promise ? null : v;
 }
 
-function matchupHTML(f, year, m) {
-  // No team in context (opened from a bracket): no game log to go back to.
-  const back = f ? `<button type="button" class="mu-back" data-back>← ${year} game log</button>` : "";
+function matchupHTML(f, year, m, inline = false) {
+  shownWeek = m.week;
+  // No team in context (opened from a bracket): no game log to go back to. Inline (desktop log): no back either.
+  const back = f && !inline ? `<button type="button" class="mu-back" data-back>← ${year} game log</button>` : "";
   const a = teamIn(m.a, year), b = m.b ? teamIn(m.b, year) : null;
   const myGame = (historyData.franchises.find((x) => x.id === m.a)?.seasons[year].games ?? []).find((g) => g.week === m.week);
   const label = `Week ${m.week}${myGame && myGame.kind !== "reg" ? ` · ${myGame.kind === "toilet" ? "Sacko Bowl" : "Playoffs"} ${myGame.round}` : ""}`;
@@ -1093,15 +1340,24 @@ function matchupHTML(f, year, m) {
     seen.add(fr.id); seen.add(g.opp);
     rows.push({ a: fr.id, b: g.opp, pa: g.pts, pb: g.oppPts, kind: g.kind, round: g.round, done: Boolean(g.result) });
   }
-  const league = rows.length > 1 ? `<div class="mu-league"><div class="glog-h">Week ${m.week} around the league</div><div class="rows">
+  const league = rows.length > 1 ? `<div class="mu-league ${inline ? "compact" : ""}"><div class="glog-h">Week ${m.week} around the league</div><div class="rows">
     ${rows.map((r) => { const x = teamIn(r.a, year), y = teamIn(r.b, year); const cur = (r.a === m.a && r.b === m.b) || (r.a === m.b && r.b === m.a);
       const aw = r.done && r.pa >= r.pb, bw = r.done && r.pb > r.pa;
-      return `<button type="button" data-week="${m.week}" data-a="${r.a}" data-b="${r.b}" aria-current="${cur}">
+      return `<button type="button" class="${r.kind === "reg" ? "" : r.kind}" data-week="${m.week}" data-a="${r.a}" data-b="${r.b}" aria-current="${cur}" title="${r.kind !== "reg" ? `${r.kind === "toilet" ? "Sacko Bowl" : "Playoffs"} · ${esc(r.round)}: ` : ""}${esc(x.name)} vs ${esc(y.name)}">
         ${r.kind !== "reg" ? `<span class="k">${r.kind === "toilet" ? "Sacko Bowl" : "Playoffs"} · ${esc(r.round)}</span>` : ""}
         <span class="n ${aw ? "w" : "l"}">${esc(x.name)}</span><span class="s ${aw ? "w" : "l"}">${r.pa != null ? pts1(r.pa) : ""}</span>
         <span class="n ${bw ? "w" : "l"}">${esc(y.name)}</span><span class="s ${bw ? "w" : "l"}">${r.pb != null ? pts1(r.pb) : ""}</span></button>`; }).join("")}
     </div></div>` : "";
 
+  if (inline) {
+    const g = myGame, rs = g?.result;
+    const tag = g && g.kind !== "reg" ? `<span class="tg ${g.kind === "toilet" ? "sacko" : ""}">${g.kind === "toilet" ? "🚽 " : ""}${esc(g.round)}</span>` : "";
+    const how = rs ? `<span class="rs ${rs}">${rs}</span>${rs !== "T" ? `<span class="by ${rs}">by ${pts1(Math.abs(g.pts - g.oppPts))}</span>` : ""}`
+      : `<span class="nf">${g && isLive(g) ? "In progress · not final" : "Not played yet"}</span>`;
+    return `<div class="gpanel"><div class="gp-top"><span>Week ${m.week}</span>${tag}${how}</div>
+      <div class="mu-board">${side(a, totA, final && totA >= totB, false)}<span class="mu-vs">vs</span>${b ? side(b, totB, final && totB > totA, true) : "<div></div>"}</div>
+      ${lines}</div>${league}`;
+  }
   return `<div class="tmod-season"><div class="mu-top">${back}<div class="mu-title">${esc(label)}${final ? "" : " · not final"}</div></div>
     <div class="mu-board">${side(a, totA, final && totA >= totB, false)}<span class="mu-vs">vs</span>${b ? side(b, totB, final && totB > totA, true) : "<div></div>"}</div>
     ${lines}${league}</div>`;
@@ -1109,23 +1365,26 @@ function matchupHTML(f, year, m) {
 
 $("#tmod").addEventListener("click", (e) => {
   const y = e.target.closest("[data-year]");
-  if (y) { modalYear = Number(y.dataset.year); modalMatch = null; renderModal(); return; }
+  if (y) { modalYear = Number(y.dataset.year); modalMatch = null; modalWeek = null; renderModal(); return; }
+  const c = e.target.closest("[data-chip]");
+  if (c) { modalWeek = Number(c.dataset.chip); renderModal(); $(`#tmod [data-chip="${modalWeek}"]`)?.focus(); return; }
   const w = e.target.closest("[data-week]");
+  if (w && !modalMatch && w.getAttribute("aria-current") === "true") return; // already the game shown inline
   if (w && !w.disabled) {
     modalMatch = { week: Number(w.dataset.week), a: Number(w.dataset.a), b: Number(w.dataset.b) || null };
     renderModal();
     // The sheet (phones) scrolls as one column: bring the game into view. Desktop's pane starts at the top.
-    if (matchMedia("(max-width: 719px)").matches) $("#tmod .tm-main")?.scrollIntoView({ block: "start", behavior: "smooth" });
+    if (PHONE.matches) $("#tmod .tm-main")?.scrollIntoView({ block: "start", behavior: "smooth" });
     return;
   }
   const p = e.target.closest("[data-pick]");
-  if (p && modalMatch) { pickTeam(Number(p.dataset.pick)); return; }
-  if (e.target.closest("[data-back]")) { modalMatch = null; renderModal(); return; }
+  if (p && (modalMatch ??= inlineMatch)) { pickTeam(Number(p.dataset.pick)); return; }
+  if (e.target.closest("[data-back]")) { modalWeek = modalMatch.week; modalMatch = null; renderModal(); return; }
   if (e.target.closest("[data-close]")) modal.close();
 });
 $("#tmod").addEventListener("keydown", (e) => {
   const p = (e.key === "Enter" || e.key === " ") && e.target.closest?.("[data-pick]");
-  if (p && modalMatch) { e.preventDefault(); pickTeam(Number(p.dataset.pick)); }
+  if (p && (modalMatch ??= inlineMatch)) { e.preventDefault(); pickTeam(Number(p.dataset.pick)); }
 });
 // Make a team from the open matchup the modal's team, seen from its side of the game.
 function pickTeam(id) {
@@ -1135,7 +1394,9 @@ function pickTeam(id) {
   renderModal();
 }
 modal.addEventListener("click", (e) => { if (e.target === modal) modal.close(); }); // backdrop
-modal.addEventListener("close", () => { modalTeam = null; modalYear = null; modalMatch = null; });
+modal.addEventListener("close", () => { modalTeam = null; modalYear = null; modalMatch = null; modalWeek = null; });
+// The game log is laid out differently on phones: re-render when crossing the breakpoint.
+PHONE.addEventListener("change", () => { if (modal.open) renderModal(); });
 
 const matchAt = (el) => Boolean(el && !modal.contains(el) && (openMatchup(Number(el.dataset.match), Number(el.dataset.a), Number(el.dataset.b)), true));
 document.addEventListener("click", (e) => {
@@ -1153,7 +1414,9 @@ document.addEventListener("keydown", (e) => {
 
 let rz;
 addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(wires, 80); });
+paintSeasons(); // year-only cards until the history arrives
 load();
+loadHistory(); // the season cards show each year's champion and last place
 </script>
 </body>
 </html>
