@@ -123,6 +123,18 @@
   .col .round { font: 700 .72rem/1 var(--cond); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
   .col.right .round { text-align: right; }
   .match { display: flex; flex-direction: column; gap: 6px; }
+  /* A set matchup: the whole pair is one button that opens its box score. */
+  .match.go { position: relative; gap: 16px; border-radius: 11px; cursor: pointer; }
+  .match.go:hover .tile { transform: translateY(-2px); }
+  .match.go:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+  .match.go .vs {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 3;
+    min-width: 26px; height: 20px; padding: 0 7px; border-radius: 10px; display: grid; place-items: center;
+    background: #0b0f0c; border: 1px solid rgba(255, 210, 94, .55); color: var(--gold);
+    font: 700 .68rem/1 var(--cond); letter-spacing: .12em; text-transform: uppercase; pointer-events: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .6);
+  }
+  .match.go:hover .vs { background: var(--gold); color: #0b0f0c; }
 
   .tile {
     --c: #445; position: relative; display: flex; align-items: stretch; height: 60px; border-radius: 9px; overflow: hidden;
@@ -277,6 +289,8 @@
     .bracket .round { font-size: 0; margin-bottom: 6px; text-align: center !important; }
     .bracket .round::after { content: attr(data-short); font-size: clamp(.55rem, 2.2vw, .7rem); letter-spacing: .12em; }
     .match { gap: 5px; }
+    .match.go { gap: 14px; }
+    .match.go .vs { min-width: 0; height: 16px; padding: 0 5px; font-size: .55rem; letter-spacing: .06em; }
     .tile { flex-direction: column; height: auto; border-radius: 8px; }
     .tile .logo { width: 100%; height: auto; aspect-ratio: 1; }
     .tile .meta { padding: 3px 2px 4px; align-items: center; text-align: center; }
@@ -380,6 +394,8 @@
   .mu-side.r .lg { order: 2; }
   .mu-side .lg { width: 44px; height: 44px; border-radius: 8px; overflow: hidden; }
   .mu-side .lg img, .mu-side .lg .mono { width: 100%; height: 100%; object-fit: cover; font-size: .8rem; }
+  .mu-side [data-pick] { cursor: pointer; }
+  .mu-side [data-pick]:hover .nm, .mu-side [data-pick]:focus-visible .nm { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
   .mu-side .nm { font: 700 .92rem/1.1 var(--cond); text-transform: uppercase; overflow-wrap: anywhere; }
   .mu-side .org { font: 600 .72rem/1.2 var(--cond); color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
   .mu-side .tot { font: 400 1.6rem/1 var(--display); letter-spacing: .02em; margin-top: 3px; }
@@ -600,7 +616,7 @@ function lockState(t, mode, projected) {
     : null;
 }
 
-function tile(t, id, mode = "winners", projected = false) {
+function tile(t, id, mode = "winners", projected = false, link = true) {
   if (!t) return `<div class="tile tbd" ${id ? `data-k="${id}"` : ""}><div class="meta">TBD</div></div>`;
   // Playoffs: advancing = won. Sacko Bowl: advancing = lost (sinking toward last).
   const cls = t.advanced == null ? "" : mode === "losers" ? (t.advanced ? "sunk" : "safe") : (t.advanced ? "won" : "lost");
@@ -608,7 +624,7 @@ function tile(t, id, mode = "winners", projected = false) {
   const lock = lockState(t, mode, projected);
   const via = mode === "winners" ? viaById.get(t.id) : null;
   const tips = [lock?.tip, via && `${via.via}${via.tiebreak ? ` (won a ${via.tiedWith + 1}-way tie on ${via.tiebreak})` : ""}`].filter(Boolean);
-  return `<div data-team="${t.id}" tabindex="0" role="button" class="tile ${cls}${shame ? " shamed" : ""}${lock ? " " + lock.cls : ""}${via ? " via" : ""}" style="--c:${color(t.id)}${via ? `;--v:${VIA[via.via].c}` : ""}" ${id ? `data-k="${id}"` : ""} title="${esc([t.name, ...tips].join(" · "))}">
+  return `<div ${link ? `data-team="${t.id}" tabindex="0" role="button"` : ""} class="tile ${cls}${shame ? " shamed" : ""}${lock ? " " + lock.cls : ""}${via ? " via" : ""}" style="--c:${color(t.id)}${via ? `;--v:${VIA[via.via].c}` : ""}" ${id ? `data-k="${id}"` : ""} title="${esc([t.name, ...tips].join(" · "))}">
     ${lock?.stamp ? `<span class="stamp">${lock.stamp[0]}</span>` : ""}
     <div class="logo">${t.seed ? `<span class="seed">${t.seed}</span>` : ""}${logo(t)}</div>
     <div class="meta"><div class="nm">${shame ? `<span class="em">${SHAME_L} </span>` : ""}${esc(t.name)}${shame ? `<span class="em"> ${SHAME_R}</span>` : ""}</div>${t.score != null ? `<div class="sc">${pts(t.score)}</div>` : t.rec ? `<div class="rc">${t.rec}</div>` : ""}</div>
@@ -616,7 +632,13 @@ function tile(t, id, mode = "winners", projected = false) {
 }
 
 function matchHTML(m, key, mode, projected) {
-  return `<div class="match" data-m="${key}">${tile(m.teams[0], key + "a", mode, projected)}${tile(m.teams[1], key + "b", mode, projected)}</div>`;
+  // Once both teams are set (not a projection), the pair opens that game's box score.
+  const [a, b] = m.teams;
+  if (!projected && a && b && m.week) {
+    const label = `${a.name} vs ${b.name}, week ${m.week}: open the box score`;
+    return `<div class="match go" data-m="${key}" data-match="${m.week}" data-a="${a.id}" data-b="${b.id}" tabindex="0" role="button" aria-label="${esc(label)}" title="${esc(label)}">${tile(a, key + "a", mode, projected, false)}<span class="vs">vs</span>${tile(b, key + "b", mode, projected, false)}</div>`;
+  }
+  return `<div class="match" data-m="${key}">${tile(a, key + "a", mode, projected)}${tile(b, key + "b", mode, projected)}</div>`;
 }
 
 function bracketHTML(b, d, recById, o) {
@@ -629,7 +651,7 @@ function bracketHTML(b, d, recById, o) {
     : b.kind === "projected" ? `<span class="tag">Projected · if the season ended today</span><span class="stc"><i></i>Subject to change</span>`
     : `<span class="tag">${live ? "Live" : "In progress"}</span>`;
   const m = b.mode;
-  const projected = b.kind === "projected" && !!clinch; // ink locked seeds
+  const projected = b.kind === "projected"; // ink locked seeds; matchups aren't set yet
   return `<section class="stage ${o.cls ?? ""}">
     <div class="stage-title"><div class="yr">${d.season}</div><div class="big">${o.title}</div>${tag}</div>
     <div class="bracket" id="${o.id}">
@@ -849,11 +871,27 @@ function openTeam(id) {
   if (!historyData) loadHistory();
 }
 
+// From a bracket: just the game, with no team in context. Picking a team inside it
+// sets that team (and keeps the game open).
+function openMatchup(week, a, b) {
+  modalTeam = null;
+  modalYear = season;
+  modalMatch = { week, a, b };
+  renderModal();
+  if (!modal.open) modal.showModal();
+  if (!historyData) loadHistory();
+}
+
 const FINISH_ICON = { champion: "🏆", runnerUp: "🥈", last: "💩" };
 
 function renderModal() {
   const box = $("#tmod");
   const close = `<button class="tmod-x" type="button" aria-label="Close" data-close>×</button>`;
+  if (modalTeam == null && modalMatch) {
+    box.innerHTML = `${close}${historyData ? matchupHTML(null, modalYear, modalMatch)
+      : `<div class="tmod-msg">${historyErr ? `Couldn't load the matchup: ${esc(historyErr)}` : "Pulling the box score…"}</div>`}`;
+    return;
+  }
   const f = historyData?.franchises.find((x) => x.id === modalTeam);
   if (!f) {
     // Until the history arrives, show the team as it is on the page.
@@ -945,7 +983,8 @@ function loadWeek(year, week) {
 }
 
 function matchupHTML(f, year, m) {
-  const back = `<button type="button" class="mu-back" data-back>← ${year} game log</button>`;
+  // No team in context (opened from a bracket): no game log to go back to.
+  const back = f ? `<button type="button" class="mu-back" data-back>← ${year} game log</button>` : "";
   const a = teamIn(m.a, year), b = m.b ? teamIn(m.b, year) : null;
   const myGame = (historyData.franchises.find((x) => x.id === m.a)?.seasons[year].games ?? []).find((g) => g.week === m.week);
   const label = `Week ${m.week}${myGame && myGame.kind !== "reg" ? ` · ${myGame.kind === "toilet" ? "Sacko Bowl" : "Playoffs"} ${myGame.round}` : ""}`;
@@ -953,8 +992,10 @@ function matchupHTML(f, year, m) {
   const ta = wk?.teams?.[m.a], tb = b ? wk?.teams?.[m.b] : null;
   const totA = myGame?.pts ?? ta?.total, totB = myGame?.oppPts ?? tb?.total;
   const final = Boolean(myGame?.result);
-  const side = (t, tot, win, r) => `<div class="mu-side ${r ? "r" : ""} ${win ? "win" : ""}"><div class="lg">${logo(t)}</div>
-    <div><div class="nm">${esc(t.name)}</div>${t.org && t.org.toLowerCase() !== t.name.toLowerCase() ? `<div class="org">${esc(t.org)}</div>` : ""}<div class="tot">${tot != null ? pts(tot) : "–"}</div></div></div>`;
+  // Name and logo pick that team: it becomes the modal's team, with this game still open.
+  const pick = (t) => t.id === f?.id ? "" : `data-pick="${t.id}" role="button" tabindex="0" title="${esc(t.name)}: team history"`;
+  const side = (t, tot, win, r) => `<div class="mu-side ${r ? "r" : ""} ${win ? "win" : ""}"><div class="lg" ${pick(t)}>${logo(t)}</div>
+    <div><div ${pick(t)}><div class="nm">${esc(t.name)}</div>${t.org && t.org.toLowerCase() !== t.name.toLowerCase() ? `<div class="org">${esc(t.org)}</div>` : ""}</div><div class="tot">${tot != null ? pts(tot) : "–"}</div></div></div>`;
   const list = (team, other) => {
     if (!team) return `<ul></ul>`;
     const best = Math.max(...team.starters.map((p) => p.pts));
@@ -999,18 +1040,35 @@ $("#tmod").addEventListener("click", (e) => {
     $("#tmod .tmod-season")?.scrollIntoView({ block: "start", behavior: "smooth" });
     return;
   }
+  const p = e.target.closest("[data-pick]");
+  if (p && modalMatch) { pickTeam(Number(p.dataset.pick)); return; }
   if (e.target.closest("[data-back]")) { modalMatch = null; renderModal(); return; }
   if (e.target.closest("[data-close]")) modal.close();
 });
+$("#tmod").addEventListener("keydown", (e) => {
+  const p = (e.key === "Enter" || e.key === " ") && e.target.closest?.("[data-pick]");
+  if (p && modalMatch) { e.preventDefault(); pickTeam(Number(p.dataset.pick)); }
+});
+// Make a team from the open matchup the modal's team, seen from its side of the game.
+function pickTeam(id) {
+  const m = modalMatch;
+  modalTeam = id;
+  modalMatch = { week: m.week, a: id, b: m.a === id ? m.b : m.a };
+  renderModal();
+}
 modal.addEventListener("click", (e) => { if (e.target === modal) modal.close(); }); // backdrop
 modal.addEventListener("close", () => { modalTeam = null; modalYear = null; modalMatch = null; });
 
+const matchAt = (el) => Boolean(el && !modal.contains(el) && (openMatchup(Number(el.dataset.match), Number(el.dataset.a), Number(el.dataset.b)), true));
 document.addEventListener("click", (e) => {
+  if (matchAt(e.target.closest("[data-match]"))) return;
   const el = e.target.closest("[data-team]");
   if (el && !modal.contains(el)) openTeam(Number(el.dataset.team));
 });
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Enter" && e.key !== " ") return;
+  const mt = e.target.closest?.("[data-match]");
+  if (mt && !modal.contains(mt)) { e.preventDefault(); matchAt(mt); return; }
   const el = e.target.closest?.("[data-team]");
   if (el && !modal.contains(el)) { e.preventDefault(); openTeam(Number(el.dataset.team)); }
 });
