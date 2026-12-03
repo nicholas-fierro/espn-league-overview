@@ -516,20 +516,67 @@ for (let y = thisYear; y >= FIRST_SEASON; y--) {
   nav.append(b);
 }
 
+// Seasons are cached in the page: switching back to one renders instantly. A finished
+// season never changes; one still in play is refreshed in the background once it's
+// more than 5 minutes old. After the first load, the other seasons are prefetched.
+const seasonCache = new Map(); // season -> { data, at }
+const seasonReq = new Map(); // season -> in-flight promise
+const STALE_MS = 5 * 60 * 1000;
+const isOver = (d) => Boolean(d.bracket?.champion && d.lastPlace && d.lastPlace.basis !== "standings");
+
+function fetchSeason(y) {
+  if (!seasonReq.has(y)) {
+    // v= busts responses browsers cached before the API sent max-age=0; bump it when the API shape changes.
+    const p = fetch(`/api/league?season=${y}&v=${API_VERSION}`).then(async (res) => {
+      if (res.status === 401) { location.href = "/login.html?next=" + encodeURIComponent(location.pathname + location.search); throw new Error("Password required"); }
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || res.statusText);
+      seasonCache.set(y, { data, at: Date.now() });
+      return data;
+    }).finally(() => seasonReq.delete(y));
+    seasonReq.set(y, p);
+  }
+  return seasonReq.get(y);
+}
+
 async function load() {
   for (const b of nav.children) b.setAttribute("aria-pressed", String(Number(b.dataset.y) === season));
+  const want = season;
+  const hit = seasonCache.get(want);
+  if (hit) {
+    render(hit.data);
+    if (!isOver(hit.data) && Date.now() - hit.at > STALE_MS) {
+      const before = JSON.stringify(hit.data);
+      fetchSeason(want).then((d) => { if (season === want && JSON.stringify(d) !== before && !modal.open) render(d); }).catch(() => {});
+    }
+    return;
+  }
   $("#status").innerHTML = "";
   $("#app").innerHTML = `<div class="skeleton"></div>`;
   try {
-    // v= busts responses browsers cached before the API sent max-age=0; bump it when the API shape changes.
-    const res = await fetch(`/api/league?season=${season}&v=${API_VERSION}`);
-    if (res.status === 401) { location.href = "/login.html?next=" + encodeURIComponent(location.pathname + location.search); return; }
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || res.statusText);
-    render(data);
+    const data = await fetchSeason(want);
+    if (season === want) render(data);
+    prefetchSeasons();
   } catch (e) {
-    $("#app").innerHTML = `<div class="card err" style="margin-top:30px">Couldn't load league data: ${esc(e.message)}</div>`;
+    if (season === want) $("#app").innerHTML = `<div class="card err" style="margin-top:30px">Couldn't load league data: ${esc(e.message)}</div>`;
   }
+}
+
+// Fetch the other seasons one at a time while the browser is idle, nearest first.
+let prefetched = false;
+function prefetchSeasons() {
+  if (prefetched) return;
+  prefetched = true;
+  const years = [...nav.children].map((b) => Number(b.dataset.y)).filter((y) => !seasonCache.has(y))
+    .sort((a, b) => Math.abs(a - season) - Math.abs(b - season));
+  const idle = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 200));
+  const next = () => {
+    const y = years.shift();
+    if (y == null) return;
+    if (seasonCache.has(y)) return next();
+    idle(() => fetchSeason(y).catch(() => {}).then(next));
+  };
+  next();
 }
 
 // ---------- bracket ----------
