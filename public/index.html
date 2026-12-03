@@ -49,6 +49,29 @@
 
   /* ---------- masthead ---------- */
   .mast { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px; }
+  /* The masthead sticks to the top and collapses as the page scrolls: --p goes 0 → 1 over the first
+     ~140px (set from JS). The label and status line fade and fold away, the title shrinks to one line,
+     and a full-width ink bar fades in behind the title and season cards. No jumps: every size is a
+     blend of its two ends. */
+  html { overflow-anchor: none; } /* the header's height follows the scroll: don't let anchoring fight it */
+  .mast { --p: 0; position: sticky; top: 0; z-index: 20; padding-bottom: 6px; padding-top: calc(10px * var(--p)); row-gap: calc(18px - 10px * var(--p)); }
+  .mast::before {
+    content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: 100vw; transform: translateX(-50%);
+    background: rgba(7, 13, 11, .94); border-bottom: 1px solid var(--line); box-shadow: 0 12px 28px -18px rgba(0, 0, 0, .9);
+    opacity: var(--p); pointer-events: none;
+  }
+  @supports (backdrop-filter: blur(1px)) { .mast::before { background: rgba(7, 13, 11, .82); backdrop-filter: blur(10px); } }
+  .mast > div:first-child { min-width: 0; max-width: 100%; }
+  .mast .kicker { overflow: hidden; max-height: calc(1em * (1 - var(--p))); opacity: calc(1 - 2 * var(--p)); }
+  .mast h1 {
+    margin-top: calc(8px * (1 - var(--p)));
+    /* One line at every width (capped at 8.6vw so phones fit it), so it never re-wraps mid-shrink. */
+    font-size: calc(min(clamp(2.4rem, 6.2vw, 4.4rem), 8.6vw) * (1 - var(--p)) + 1.6rem * var(--p));
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    text-shadow: 0 3px 0 rgba(0, 0, 0, calc(.55 * (1 - var(--p))));
+  }
+  .mast .ticker-row { overflow: hidden; max-height: calc(44px * (1 - var(--p))); margin-top: calc(14px * (1 - var(--p))); opacity: calc(1 - 2 * var(--p)); }
+  .mast.mini .kicker, .mast.mini .ticker-row { visibility: hidden; }
   .kicker { font: 700 .8rem/1 var(--cond); letter-spacing: .28em; text-transform: uppercase; color: var(--gold); }
   h1 {
     margin: 8px 0 0; font: 400 clamp(2.4rem, 6.2vw, 4.4rem)/.92 var(--display); text-transform: uppercase;
@@ -433,8 +456,13 @@
 
   /* Desktop game log: a strip of week chips, the picked week's box score under it. */
   .wscroll { --hs-fade: var(--panel); margin: 8px -4px 0; }
-  .wscroll .hs-btn { top: auto; bottom: 19px; margin-top: 0; }
+  .wscroll .hs-btn { top: auto; bottom: 25px; margin-top: 0; }
   .wstrip { display: flex; flex-wrap: nowrap; gap: 18px; align-items: flex-end; padding: 4px; }
+  .wpick {
+    display: grid; place-content: center; justify-items: center; gap: 8px; min-height: 220px; margin-top: 12px; padding: 24px; text-align: center;
+    border: 1px dashed var(--line); border-radius: 12px; font: 600 .9rem/1.35 var(--cond); letter-spacing: .04em; color: var(--muted);
+  }
+  .wpick .k { font: 700 .68rem/1 var(--cond); letter-spacing: .24em; text-transform: uppercase; color: var(--chalk); }
   .wgrp { flex: none; display: flex; flex-direction: column; gap: 7px; }
   .wgrp-h { display: flex; align-items: baseline; gap: 8px; font: 700 .7rem/1 var(--cond); letter-spacing: .2em; text-transform: uppercase; color: var(--chalk); white-space: nowrap; }
   .wgrp-h .r { font: 400 .82rem/1 var(--display); letter-spacing: .02em; font-variant-numeric: tabular-nums; }
@@ -443,7 +471,7 @@
   .wgrp-h.sacko { color: #e0a85a; }
   .chips { display: flex; gap: 3px; }
   .chip {
-    flex: none; width: 34px; height: 60px; border-radius: 7px; border: 1px dashed var(--line); background: transparent;
+    flex: none; width: 34px; height: 72px; border-radius: 7px; border: 1px dashed var(--line); background: transparent;
     display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 5px 0; cursor: pointer;
   }
   .chip .cw { font: 700 .62rem/1 var(--cond); letter-spacing: .04em; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -451,6 +479,10 @@
   .chip .cl { flex: none; display: block; width: 18px; min-width: 0; height: 18px; margin: 0; padding: 0; border-radius: 4px; overflow: hidden; background: none; vertical-align: 0; }
   .chip .cl img, .chip .cl .mono { width: 100%; height: 100%; object-fit: cover; font-size: .4rem; }
   .chip .cr { font: 400 .88rem/1 var(--display); letter-spacing: .02em; }
+  /* Margin under the result: green when ahead, red when behind (live games too). */
+  .chip .cd { min-height: 10px; font: 700 .6rem/1 var(--cond); letter-spacing: 0; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--muted); }
+  .chip .cd.pos { color: var(--rec); }
+  .chip .cd.neg { color: var(--out); }
   .chip.W { border: 1px solid rgba(139, 226, 127, .35); background: rgba(139, 226, 127, .10); }
   .chip.L { border: 1px solid rgba(255, 111, 97, .35); background: rgba(255, 111, 97, .10); }
   .chip.T { border: 1px solid rgba(255, 210, 94, .35); background: rgba(255, 210, 94, .08); }
@@ -608,11 +640,43 @@
     .tmod-years .yf { display: none; }
     .tmod-years .yi { position: absolute; margin: 22px 0 0 26px; font-size: .75rem; }
     .tmod-years button { position: relative; }
-    .tm-main { border-top: 1px solid var(--line); margin-top: 8px; }
+    /* The sheet keeps the franchise header and season picker pinned while the rest scrolls. The rail
+       dissolves (display: contents) so both can stick for the sheet's whole height. */
+    .tm-rail { display: contents; }
+    .tmod-head {
+      position: sticky; top: 0; z-index: 4; padding: calc(16px + env(safe-area-inset-top)) 60px 10px 16px;
+      background: var(--panel-2);
+    }
+    .tmod-career { margin: 4px 16px 0; }
+    .tmod-years { position: sticky; top: var(--tmh, 82px); z-index: 3; margin: 6px 0 0; padding: 8px 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
+    /* It collapses as the sheet scrolls: --p goes 0 → 1 over the first 90px (set from JS). */
+    .tmod { --p: 0; overflow-anchor: none; }
+    .tmod-head {
+      padding-top: calc(16px - 6px * var(--p) + env(safe-area-inset-top)); padding-bottom: calc(10px - 2px * var(--p));
+      grid-template-columns: calc(56px - 20px * var(--p)) 1fr; gap: calc(12px - 2px * var(--p));
+    }
+    .tmod-head .lg { width: calc(56px - 20px * var(--p)); height: calc(56px - 20px * var(--p)); border-radius: calc(12px - 4px * var(--p)); }
+    .tmod-k { overflow: hidden; max-height: calc(1em * (1 - var(--p))); opacity: calc(1 - 2 * var(--p)); }
+    .tmod-org {
+      margin-top: calc(4px * (1 - var(--p))); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      font-size: calc(clamp(1.5rem, 8vw, 2rem) * (1 - var(--p)) + 1.2rem * var(--p));
+    }
+    .tmod-team { margin-top: calc(4px - 2px * var(--p)); font-size: calc(.88rem - .1rem * var(--p)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tmod-years button { padding: calc(6px - 2px * var(--p)) 4px calc(5px - 2px * var(--p)); }
+    .tmod-years .yl { width: calc(34px - 8px * var(--p)); height: calc(34px - 8px * var(--p)); }
+    .tm-main { margin-top: 0; }
     .ss-top, .mu-top { padding-right: 0; }
     .ss-k { font-size: 1.25rem; }
     .tmod-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 10px 12px; }
-    .seasons button { width: 120px; }
+    .seasons { gap: 5px; padding-bottom: 8px; }
+    .seasons button { width: 88px; gap: 4px; padding: 6px 8px 6px; border-radius: 8px; }
+    .seasons .sy { font-size: 15px; }
+    .seasons .sl { height: 12px; gap: 4px; }
+    .seasons .sl .i { font-size: 9px; }
+    .seasons .champ-l { font-size: 11px; }
+    .seasons .sacko-l { font-size: 10px; }
+    .seasons .play-l { font-size: 10.5px; gap: 5px; }
+    .seasons .tbd { font-size: 13px; }
     .mu-board { padding: 10px; }
     .mu-lines { gap: 0 10px; }
     .mu-lines li { grid-template-columns: 30px 1fr auto; font-size: .78rem; gap: 4px; }
@@ -760,6 +824,18 @@ function paintSeasons() {
 }
 // Fade the right edge while there are more cards to scroll to; keep the picked one in view.
 const seasonFade = () => hsUpdate($("#seasons-wrap"));
+// Sticky masthead: its collapse (--p, 0 → 1) follows the scroll over the first 140px, once a frame.
+const mast = $(".mast");
+let mastRaf = 0;
+function mastCheck() {
+  mastRaf = 0;
+  const p = Math.min(1, Math.max(0, scrollY / 140));
+  mast.style.setProperty("--p", p.toFixed(3));
+  mast.classList.toggle("mini", p >= 1);
+}
+addEventListener("scroll", () => { mastRaf ||= requestAnimationFrame(mastCheck); }, { passive: true });
+mastCheck();
+
 const showSeason = () => {
   const b = nav.querySelector(`[aria-pressed="true"]`);
   if (b) hsCenter(b, true);
@@ -1099,7 +1175,7 @@ const modal = $("#team-modal");
 let historyData = null, historyErr = null, historyReq = null;
 let modalTeam = null, modalYear = null;
 let modalMatch = null; // { week, a, b } while a matchup is open
-let modalWeek = null; // the week picked in the desktop game log (null = default)
+let modalWeek = null; // the week picked in the desktop game log (null = none yet)
 let shownWeek = null; // the week whose box score is on screen, to re-render when it arrives
 let inlineMatch = null; // { week, a, b } of the game shown inline in the desktop log
 const weekCache = new Map(); // "season|week" -> lineups (or a pending promise)
@@ -1127,15 +1203,30 @@ function openTeam(id) {
   if (!historyData) loadHistory();
 }
 
-// From a bracket: just the game, with no team in context. Picking a team inside it
-// sets that team (and keeps the game open).
+// From a bracket: open the game in its winner's context (the loser's in the Sacko Bowl;
+// team a while it's undecided).
+// Desktop: the winner's season with that week picked in the game log (box score inline).
+// Phones: the box score, with "back" to the winner's game log. Until the history
+// arrives, the game shows alone.
 function openMatchup(week, a, b) {
   modalTeam = null;
   modalYear = season;
+  modalWeek = null;
   modalMatch = { week, a, b };
   renderModal();
   if (!modal.open) modal.showModal();
-  if (!historyData) loadHistory();
+  (historyData ? Promise.resolve() : loadHistory()).then(() => {
+    // Skip if the history failed or the person has moved on (closed, or picked something else).
+    if (!historyData || !modal.open || modalTeam != null || modalMatch?.week !== week || modalMatch.a !== a) return;
+    const g = historyData.franchises.find((x) => x.id === a)?.seasons[season]?.games?.find((x) => x.week === week);
+    // In the Sacko Bowl the loser is the story (losers advance): bring the loser in instead.
+    const aLost = g?.result === "L", sacko = g?.kind === "toilet";
+    const w = b && (sacko ? g?.result === "W" : aLost) ? b : a;
+    modalTeam = w;
+    if (PHONE.matches) modalMatch = { week, a: w, b: w === a ? b : a };
+    else { modalMatch = null; modalWeek = week; }
+    renderModal();
+  });
 }
 
 const FINISH_ICON = { champion: "🏆", runnerUp: "🥈", last: "💩" };
@@ -1235,13 +1326,9 @@ const gameSays = (g, o) => g.kind === "bye"
   : `Week ${g.week}${g.kind !== "reg" && g.round ? `, ${g.kind === "toilet" ? "Sacko Bowl " : ""}${g.round}` : ""}, ${g.result ? { W: "won", L: "lost", T: "tied" }[g.result] + " " + scoreTxt(g) : isLive(g) ? "in progress " + scoreTxt(g) : "not played yet"} vs ${o.name}`;
 
 // The week the desktop log opens on: a live game, else the latest result, else the first game. Never a bye.
+// The week picked in the desktop log; none until the person picks one (or a bracket game opened it).
 function pickedWeek(games) {
-  const real = games.filter((g) => g.kind !== "bye");
-  if (real.some((g) => g.week === modalWeek)) return modalWeek;
-  const live = real.find(isLive);
-  if (live) return live.week;
-  const done = real.filter((g) => g.result);
-  return done.length ? Math.max(...done.map((g) => g.week)) : real[0]?.week ?? null;
+  return games.some((g) => g.kind !== "bye" && g.week === modalWeek) ? modalWeek : null;
 }
 
 function gameLogHTML(f, year) {
@@ -1252,23 +1339,31 @@ function gameLogHTML(f, year) {
   return PHONE.matches ? phoneLogHTML(f, year, reg, post, sacko) : chipLogHTML(f, year, games, reg, post, sacko);
 }
 
+// A chip's score differential: "+17.1" / "−17.1", coloured by who's ahead; blank until points exist.
+function margin(g) {
+  if (!(g.result || isLive(g))) return `<span class="cd"></span>`;
+  const d = Math.round((g.pts - g.oppPts) * 10) / 10;
+  return `<span class="cd ${d > 0 ? "pos" : d < 0 ? "neg" : ""}">${d > 0 ? "+" : d < 0 ? "−" : ""}${pts1(Math.abs(d))}</span>`;
+}
+
 function chipLogHTML(f, year, games, reg, post, sacko) {
   const wk = pickedWeek(games);
   const chip = (g) => {
     if (g.kind === "bye") {
       const says = gameSays(g);
-      return `<button type="button" class="chip bye ${sacko ? "sacko" : ""}" disabled aria-label="${esc(says)}" title="${esc(says)}"><span class="cw">${g.week}</span><span class="cb">BYE</span><span class="cr">–</span></button>`;
+      return `<button type="button" class="chip bye ${sacko ? "sacko" : ""}" disabled aria-label="${esc(says)}" title="${esc(says)}"><span class="cw">${g.week}</span><span class="cb">BYE</span><span class="cr">–</span><span class="cd"></span></button>`;
     }
     const o = teamIn(g.opp, year), says = gameSays(g, o), up = !g.result;
     return `<button type="button" class="chip ${up ? "up" : g.result} ${g.kind === "reg" ? "" : g.kind}" data-chip="${g.week}" aria-pressed="${g.week === wk}" aria-label="${esc(says)}" title="${esc(says)}">
-      <span class="cw">${g.week}</span><span class="cl">${logo(o)}</span><span class="cr">${up ? (isLive(g) ? "live" : "vs") : g.result}</span></button>`;
+      <span class="cw">${g.week}</span><span class="cl">${logo(o)}</span><span class="cr">${up ? (isLive(g) ? "live" : "vs") : g.result}</span>${margin(g)}</button>`;
   };
   const g = games.find((x) => x.week === wk && x.kind !== "bye");
   return `<div class="hscroll wscroll">${hsButtons("weeks")}<div class="wstrip hs-track">
       ${reg.length ? `<div class="wgrp"><div class="wgrp-h">Regular season <span class="r">${tally(reg)}</span><span class="hint">tap a week</span></div><div class="chips" role="group" aria-label="Regular season weeks">${reg.map(chip).join("")}</div></div>` : ""}
       ${post.length ? `<div class="wgrp"><div class="wgrp-h ${sacko ? "sacko" : "po"}">${sacko ? "Sacko Bowl" : "Playoffs"}</div><div class="chips" role="group" aria-label="${sacko ? "Sacko Bowl" : "Playoff"} weeks">${post.map(chip).join("")}</div></div>` : ""}
     </div></div>
-    ${g ? matchupHTML(f, year, (inlineMatch = { week: g.week, a: f.id, b: g.opp }), true) : ""}`;
+    ${g ? matchupHTML(f, year, (inlineMatch = { week: g.week, a: f.id, b: g.opp }), true)
+      : `<div class="wpick"><span class="k">Box score</span><span>Select a week to see its box score and that week around the league.</span></div>`}`;
 }
 
 function phoneLogHTML(f, year, reg, post, sacko) {
@@ -1379,7 +1474,7 @@ $("#tmod").addEventListener("click", (e) => {
   }
   const p = e.target.closest("[data-pick]");
   if (p && (modalMatch ??= inlineMatch)) { pickTeam(Number(p.dataset.pick)); return; }
-  if (e.target.closest("[data-back]")) { modalWeek = modalMatch.week; modalMatch = null; renderModal(); return; }
+  if (e.target.closest("[data-back]")) { modalWeek = modalMatch?.week ?? null; modalMatch = null; renderModal(); return; }
   if (e.target.closest("[data-close]")) modal.close();
 });
 $("#tmod").addEventListener("keydown", (e) => {
@@ -1397,6 +1492,22 @@ modal.addEventListener("click", (e) => { if (e.target === modal) modal.close(); 
 modal.addEventListener("close", () => { modalTeam = null; modalYear = null; modalMatch = null; modalWeek = null; });
 // The game log is laid out differently on phones: re-render when crossing the breakpoint.
 PHONE.addEventListener("change", () => { if (modal.open) renderModal(); });
+
+// Phone sheet: the season picker sticks just under the franchise header (--tmh = its height), and the
+// header shrinks to one line once the sheet scrolls past it.
+const tmodBox = $("#tmod");
+const headRO = new ResizeObserver((es) => { for (const e of es) tmodBox.style.setProperty("--tmh", e.target.offsetHeight + "px"); });
+new MutationObserver(() => { headRO.disconnect(); const h = tmodBox.querySelector(".tmod-head"); if (h) headRO.observe(h); })
+  .observe(tmodBox, { childList: true });
+let tmodRaf = 0;
+tmodBox.addEventListener("scroll", () => {
+  tmodRaf ||= requestAnimationFrame(() => {
+    tmodRaf = 0;
+    const p = PHONE.matches ? Math.min(1, tmodBox.scrollTop / 90) : 0;
+    tmodBox.style.setProperty("--p", p.toFixed(3));
+  });
+}, { passive: true });
+modal.addEventListener("close", () => { tmodBox.style.setProperty("--p", "0"); tmodBox.scrollTop = 0; });
 
 const matchAt = (el) => Boolean(el && !modal.contains(el) && (openMatchup(Number(el.dataset.match), Number(el.dataset.a), Number(el.dataset.b)), true));
 document.addEventListener("click", (e) => {
