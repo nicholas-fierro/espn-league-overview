@@ -11,10 +11,12 @@ import { GET as leagueGET } from "../api/league.js";
 import { GET as historyGET } from "../api/history.js";
 import { GET as weekGET } from "../api/week.js";
 import { GET as oddsGET } from "../api/odds.js";
+import { GET as oddsHistoryGET } from "../api/odds-history.js";
 import { GET as logoGET } from "../api/logo.js";
 import { POST as loginPOST } from "../api/login.js";
 import middleware, { config as mwConfig } from "../middleware.js";
 import { computeOdds, parsePicks } from "../lib/odds.js";
+import { weeklyOdds } from "../lib/oddsHistory.js";
 import { FIRST_SEASON, formatForSeason } from "../lib/config.js";
 import { normalize } from "../lib/espn.js";
 import { computeStandings } from "../lib/standings.js";
@@ -30,7 +32,7 @@ export function loadEnvLocal(file = ".env.local") {
 
 const json = (body) => new Response(JSON.stringify(body), { headers: { "Content-Type": "application/json" } });
 
-// Mock mode answers /api/league, /api/odds and /api/history from fixtures; everything else is
+// Mock mode answers /api/league, /api/odds, /api/odds-history and /api/history from fixtures; everything else is
 // real. The current (mock) season is mid-week: week 13 is live, unless MOCK_WEEKS says otherwise.
 // Past seasons are the anonymized real seasons in tests/fixtures/history.
 const MOCK_SEASON = 2026;
@@ -38,12 +40,17 @@ const mockWeeks = Number(process.env.MOCK_WEEKS) || 12;
 const fixture = async () => normalize((await import("../tests/fixture.mjs")).makeFixture({ weeksPlayed: mockWeeks, live: mockWeeks < 14, season: MOCK_SEASON }));
 const pastFile = (y) => new URL(`../tests/fixtures/history/espn-${y}.json`, import.meta.url);
 const seasonFixture = async (y) => (!y || y === MOCK_SEASON || !existsSync(pastFile(y)) ? fixture() : normalize(JSON.parse(await readFile(pastFile(y), "utf8"))));
+const oddsMemo = new Map();
 const mock = {
   "/api/league": async (url) => json(computeStandings(await seasonFixture(Number(url.searchParams.get("season"))))),
   "/api/odds": async (url) => {
     const league = await seasonFixture(Number(url.searchParams.get("season")));
     const o = computeOdds(league, formatForSeason(league.season), { picks: parsePicks(url.searchParams.get("picks")) });
     return o ? json({ teams: o.teams, sims: o.sims }) : new Response(JSON.stringify({ error: "No regular-season games left to pick" }), { status: 409 });
+  },
+  "/api/odds-history": async (url) => {
+    const league = await seasonFixture(Number(url.searchParams.get("season")));
+    return json({ season: league.season, ...weeklyOdds(league, formatForSeason(league.season), { memo: oddsMemo }) });
   },
   "/api/history": async () => {
     const all = {};
@@ -60,6 +67,7 @@ const routes = {
   "/api/history": historyGET,
   "/api/week": weekGET,
   "/api/odds": oddsGET,
+  "/api/odds-history": oddsHistoryGET,
   "/api/logo": logoGET,
 };
 
