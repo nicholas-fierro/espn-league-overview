@@ -41,6 +41,8 @@ describe("routes", () => {
   it("views: Odds and What if only with odds; My team only with a team", () => {
     expect(viewsFor("playoffs", { hasOdds: true, hasTeam: false }).map((v) => v.label)).toEqual(["Bracket", "Odds", "What if"]);
     expect(viewsFor("playoffs", { hasOdds: false, hasTeam: false }).map((v) => v.label)).toEqual(["Bracket"]);
+    // After the regular season: Odds comes back (chart and final table), What if doesn't.
+    expect(viewsFor("playoffs", { hasOdds: false, hasTeam: false, regularSeasonDone: true }).map((v) => v.label)).toEqual(["Bracket", "Odds"]);
     expect(viewsFor("team", { hasOdds: true, hasTeam: false })).toEqual([]);
     expect(viewsFor("team", { hasOdds: true, hasTeam: true }).map((v) => v.label)).toEqual(["This season", "Games", "History"]);
   });
@@ -48,6 +50,9 @@ describe("routes", () => {
   it("settles routes the data can't show", () => {
     const years = [2025, 2024];
     expect(settleRoute({ tab: "playoffs", view: "odds" }, { hasOdds: false, historyYears: years })).toEqual({ tab: "playoffs", view: "bracket" });
+    const after: Route = { tab: "playoffs", view: "odds" };
+    expect(settleRoute(after, { hasOdds: false, historyYears: years, regularSeasonDone: true })).toBe(after);
+    expect(settleRoute({ tab: "playoffs", view: "whatif" }, { hasOdds: false, historyYears: years, regularSeasonDone: true })).toEqual({ tab: "playoffs", view: "bracket" });
     const odds: Route = { tab: "playoffs", view: "whatif" };
     expect(settleRoute(odds, { hasOdds: true, historyYears: years })).toBe(odds);
     expect(settleRoute({ tab: "history", year: 2026 }, { hasOdds: true, historyYears: years })).toEqual({ tab: "history", year: null });
