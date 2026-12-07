@@ -35,3 +35,14 @@ Steps 1-5 done, except the subdomain (owner chose the plain URL for now).
   (playoffSeedingRule TOTAL_POINTS_SCORED), this league uses H2H first.
 - When cookies expire: update ESPN_S2/SWID in .env.local and in Vercel, then redeploy.
 Remaining: nice-to-haves above.
+
+## Playoff odds (2026-12-06)
+- lib/odds.js: Monte Carlo over the remaining regular-season games, seeded with the real
+  rules via computeStandings (lite). Team score ~ normal(season mean shrunk toward league
+  mean by 4 games, team SD floored at 20). RNG seeded from scores played, so numbers are
+  stable between reloads. 20,000 sims, ~0.2 s. Returned as `odds` from /api/league.
+- api/odds.js: same with `picks=week-home-away:HOME|AWAY,...` forced (the What if section).
+- Page: odds column in bubble cards, divisions and full standings; Playoff odds section
+  (seed grid in path colours) under the bracket; "hold" % on projected bracket tiles;
+  What if section (tap winners).
+- Known gap: an in-progress week is simulated from scratch; live partial scores are ignored.

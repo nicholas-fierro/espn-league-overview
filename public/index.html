@@ -265,6 +265,56 @@
   .divs .opt { display: none; }
   .divs th, .divs td { padding: 8px 5px; }
 
+  /* ---------- playoff odds ---------- */
+  /* An odds cell: a thin bar and the figure. Gold once a team is more likely in than out. */
+  td.od { width: 1%; }
+  .od .ow { display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; }
+  .od .ob { width: 56px; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+  .od .ob i { display: block; height: 100%; background: var(--muted); }
+  .od .ob i.hi { background: var(--gold); }
+  .od b { min-width: 3.2em; text-align: right; font-weight: 700; }
+  .od.sure b { color: var(--gold); letter-spacing: .08em; font-size: .82rem; }
+  .od.gone b { color: var(--muted); letter-spacing: .08em; font-size: .82rem; }
+  .divs .od .ob { display: none; }
+  /* The seed grid: one row per team, a heat cell per seed in that seed's path colour. */
+  .oddsgrid { border-collapse: separate; border-spacing: 3px; }
+  .oddsgrid th, .oddsgrid td { border-bottom: 0; padding: 7px 6px; }
+  .oddsgrid tr + tr td { box-shadow: 0 -1px 0 var(--line); }
+  .oddsgrid td.big b { font: 400 1.12rem/1 var(--display); letter-spacing: .02em; }
+  .oddsgrid .sd { text-align: center; min-width: 3.1em; border-radius: 6px; box-shadow: none !important; font-size: .9rem;
+    background: color-mix(in srgb, var(--c) var(--a), transparent); color: var(--chalk); }
+  .oddsgrid .sd.dk { color: var(--ink); font-weight: 700; }
+  .oddsgrid th.sh { text-align: center; color: var(--c); }
+  .odds-note { margin: 10px 2px 0; color: var(--muted); font-size: .86rem; max-width: 900px; }
+  .tile .hold { color: var(--gold); }
+  /* What-if: tap who wins each remaining game. */
+  .wi { display: grid; gap: 16px; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); align-items: start; }
+  .wi-weeks { display: flex; flex-direction: column; gap: 8px; }
+  .wi-wk { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 0 0; font: 700 .82rem/1 var(--cond); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  .wi-game { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .wi-pick {
+    display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 6px 10px; text-align: left; cursor: pointer;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--panel); font: 600 .95rem/1.1 var(--cond); letter-spacing: .02em;
+  }
+  .wi-pick .lg { flex: none; width: 26px; height: 26px; border-radius: 5px; overflow: hidden; }
+  .wi-pick .lg .mono { font-size: .7rem; }
+  .wi-pick:hover { border-color: #3a5a4b; }
+  .wi-pick:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .wi-pick[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: var(--ink); font-weight: 700; }
+  .wi-pick.lost { color: var(--muted); text-decoration: line-through; background: var(--turf); }
+  .wi-reset { border: 1px solid #3a5a4b; border-radius: 999px; background: none; padding: 7px 12px; cursor: pointer; font: 700 .74rem/1 var(--cond); letter-spacing: .14em; text-transform: uppercase; }
+  .wi-reset:hover { border-color: var(--gold); color: var(--gold); }
+  .wi-reset:disabled { opacity: .4; cursor: default; border-color: #3a5a4b; color: inherit; }
+  .wi-out .msg { color: var(--muted); padding: 10px 2px; }
+  .wi-out .dl { width: 1%; font-size: .85rem; padding-left: 2px; }
+  .up { color: var(--rec); } .down { color: var(--out); }
+  .wi-out.busy table { opacity: .55; transition: opacity .15s; }
+  @media (max-width: 760px) { .wi { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 520px) {
+    .od .ob { display: none; }
+    .wi-pick { font-size: .88rem; padding: 6px 8px; }
+  }
+
   /* ---------- hall of shame ---------- */
   .shame-name { white-space: nowrap; }
   .shame-name .t { text-decoration: underline wavy rgba(160, 110, 50, .85); text-underline-offset: 4px; }
@@ -727,7 +777,7 @@
 <script type="module">
 const LEAGUE_FORMAT_SINCE = 2025; // matches lib/config.js
 const FIRST_SEASON = 2016; // matches lib/config.js
-const API_VERSION = 5;
+const API_VERSION = 6;
 const VIA = {
   "Division winner": { c: "var(--div)", short: "Division" },
   "Best record": { c: "var(--rec)", short: "Record" },
@@ -758,6 +808,25 @@ function logo(t) {
 let lastId = null;
 let clinch = null; // { status: { teamId: z|y|x|e|null }, seedLock: { teamId: 1-12 } } while the regular season is still going
 let viaById = new Map(); // playoff teams: how they got in (division, record, points) and any tiebreak
+let odds = null; // simulated playoff odds while regular-season games remain: { sims, weeksLeft, remaining, teams: { id: { playoff, bye, division, seeds } } }
+
+// A probability as the page shows it. The simulation can't prove anything, so 0 and 1 read
+// "<1%" and ">99%" unless the exact clinch check settled it (then IN / OUT).
+function pct(p, id) {
+  const st = id != null ? clinch?.status?.[id] : null;
+  if (st === "e") return "OUT";
+  if (st && p >= 1) return "IN";
+  if (p == null) return "–";
+  if (p >= 0.995) return ">99%";
+  if (p < 0.005) return "<1%";
+  return Math.round(p * 100) + "%";
+}
+function oddsCell(t, cls = "") {
+  const p = odds?.teams?.[t.id]?.playoff;
+  if (p == null) return `<td class="od ${cls}"></td>`;
+  const txt = pct(p, t.id), sure = txt === "IN" ? " sure" : txt === "OUT" ? " gone" : "";
+  return `<td class="od${sure} ${cls}"><span class="ow"><span class="ob"><i class="${p >= .5 ? "hi" : ""}" style="width:${(p * 100).toFixed(1)}%"></i></span><b>${txt}</b></span></td>`;
+}
 const nameHTML = (t) => t.id === lastId
   ? `<span class="shame-name" title="Last place">${SHAME_L} <span class="t">${esc(t.name)}</span> ${SHAME_R}</span>`
   : `<span class="t">${esc(t.name)}</span>`;
@@ -982,11 +1051,12 @@ function tile(t, id, mode = "winners", projected = false, link = true) {
   const shame = t.id === lastId;
   const lock = lockState(t, mode, projected);
   const via = mode === "winners" ? viaById.get(t.id) : null;
-  const tips = [lock?.tip, via && `${via.via}${via.tiebreak ? ` (won a ${via.tiedWith + 1}-way tie on ${via.tiebreak})` : ""}`].filter(Boolean);
+  const hold = !lock && t.hold != null ? pct(t.hold) : null;
+  const tips = [lock?.tip, via && `${via.via}${via.tiebreak ? ` (won a ${via.tiedWith + 1}-way tie on ${via.tiebreak})` : ""}`, hold && `${hold} to finish as the ${ordinal(t.seed)} seed`].filter(Boolean);
   return `<div ${link ? `data-team="${t.id}" tabindex="0" role="button"` : ""} class="tile ${cls}${shame ? " shamed" : ""}${lock ? " " + lock.cls : ""}${via ? " via" : ""}" style="--c:${color(t.id)}${via ? `;--v:${VIA[via.via].c}` : ""}" ${id ? `data-k="${id}"` : ""} title="${esc([t.name, ...tips].join(" · "))}">
     ${lock?.stamp ? `<span class="stamp">${lock.stamp[0]}</span>` : ""}
     <div class="logo">${t.seed ? `<span class="seed">${t.seed}</span>` : ""}${logo(t)}</div>
-    <div class="meta"><div class="nm">${shame ? `<span class="em">${SHAME_L} </span>` : ""}${esc(t.name)}${shame ? `<span class="em"> ${SHAME_R}</span>` : ""}</div>${t.score != null ? `<div class="sc">${pts(t.score)}</div>` : t.rec ? `<div class="rc">${t.rec}</div>` : ""}</div>
+    <div class="meta"><div class="nm">${shame ? `<span class="em">${SHAME_L} </span>` : ""}${esc(t.name)}${shame ? `<span class="em"> ${SHAME_R}</span>` : ""}</div>${t.score != null ? `<div class="sc">${pts(t.score)}</div>` : t.rec ? `<div class="rc">${t.rec}${hold ? ` · <span class="hold">${hold} hold</span>` : ""}</div>` : ""}</div>
   </div>`;
 }
 
@@ -1001,7 +1071,9 @@ function matchHTML(m, key, mode, projected) {
 }
 
 function bracketHTML(b, d, recById, o) {
-  const withRec = (m) => ({ ...m, teams: m.teams.map((t) => t && { ...t, rec: b.kind === "projected" || t.score == null ? rec(recById.get(t.id)) : null }) });
+  // Projected playoff bracket: each seeded team also shows its chance of keeping that exact seed.
+  const holdOf = (t) => b.kind === "projected" && b.mode !== "losers" && t.seed ? odds?.teams?.[t.id]?.seeds?.[t.seed - 1] ?? null : null;
+  const withRec = (m) => ({ ...m, teams: m.teams.map((t) => t && { ...t, rec: b.kind === "projected" || t.score == null ? rec(recById.get(t.id)) : null, hold: holdOf(t) }) });
   const L = { wc: withRec(b.left.wildcard), sf: withRec(b.left.semifinal) };
   const R = { wc: withRec(b.right.wildcard), sf: withRec(b.right.semifinal) };
   const F = withRec(b.final);
@@ -1071,6 +1143,7 @@ function render(d) {
   current = d;
   lastId = d.lastPlace?.id ?? null;
   clinch = d.clinch;
+  odds = d.odds ?? null;
   document.title = `${d.leagueName} · ${d.season}`;
   $("#title").textContent = d.leagueName;
   const done = d.regularSeasonWeeks && d.weeksPlayed >= d.regularSeasonWeeks;
@@ -1103,17 +1176,15 @@ function render(d) {
   }) + (overridden ? `<p class="bowl-note">Replayed from the weekly scores, this bracket sinks ${esc(d.toiletBowl.result.name)}. The league's records name ${esc(byId.get(d.lastPlace.id)?.name)} last for ${d.season}, so that's who's shamed.</p>` : "") : "";
 
 
-  const mark = (t) => { const st = clinch?.status?.[t.id]; return st ? `<b class="cl cl-${st}" title="${STAMP[st][1]}">${st}</b>` : ""; };
-  const tm = (t) => `<div class="tm" data-team="${t.id}" tabindex="0" role="button"><div class="lg">${logo(t)}</div>${t.seed ? `<i class="dot" style="--c:${VIA[t.via].c}" title="${t.via}"></i>` : ""}${nameHTML(t)}${mark(t)}</div>`;
 
   const bubble = `<div class="cards">
     <div class="card"><h3>Chasing the record spots</h3>
-      <table><tr><th></th><th>Team</th><th>Rec</th><th>GB</th></tr>
-      ${d.bubble.record.map((t, i) => `<tr class="${t.id === lastId ? "last" : ""}"><td>${i + 1}</td><td>${tm(t)}</td><td>${rec(t)}</td><td class="bad">${t.gamesBack ?? "–"}</td></tr>`).join("")}
+      <table><tr><th></th><th>Team</th><th>Rec</th><th>GB</th>${odds ? "<th>Odds</th>" : ""}</tr>
+      ${d.bubble.record.map((t, i) => `<tr class="${t.id === lastId ? "last" : ""}"><td>${i + 1}</td><td>${tm(t)}</td><td>${rec(t)}</td><td class="bad">${t.gamesBack ?? "–"}</td>${odds ? oddsCell(t) : ""}</tr>`).join("")}
       </table></div>
     ${f.pointsWildcards ? `<div class="card"><h3>Chasing the points spot</h3>
-      <table><tr><th></th><th>Team</th><th>PF</th><th>Back</th></tr>
-      ${d.bubble.points.map((t, i) => `<tr class="${t.id === lastId ? "last" : ""}"><td>${i + 1}</td><td>${tm(t)}</td><td>${pts(t.pointsFor)}</td><td class="bad">${t.pointsBack != null ? pts(t.pointsBack) : "–"}</td></tr>`).join("")}
+      <table><tr><th></th><th>Team</th><th>PF</th><th>Back</th>${odds ? "<th>Odds</th>" : ""}</tr>
+      ${d.bubble.points.map((t, i) => `<tr class="${t.id === lastId ? "last" : ""}"><td>${i + 1}</td><td>${tm(t)}</td><td>${pts(t.pointsFor)}</td><td class="bad">${t.pointsBack != null ? pts(t.pointsBack) : "–"}</td>${odds ? oddsCell(t) : ""}</tr>`).join("")}
       </table></div>` : ""}
   </div>`;
 
@@ -1135,8 +1206,8 @@ function render(d) {
   const row = (t, i) => `<tr class="${t.seed ? "in" : ""} ${t.id === lastId ? "last" : ""} ${clinch?.status?.[t.id] === "e" ? "elim" : ""}">
     <td>${i + 1}</td><td>${tm(t)}</td>
     <td>${rec(t)}</td><td>${pts(t.pointsFor)}</td><td class="opt">${pts(t.pointsAgainst)}</td>
-    <td>${t.seed ? ordinal(t.seed) : ""}</td></tr>`;
-  const head = `<tr><th>#</th><th>Team</th><th>Rec</th><th>PF</th><th class="opt">PA</th><th>Seed</th></tr>`;
+    <td>${t.seed ? ordinal(t.seed) : ""}</td>${odds ? oddsCell(t) : ""}</tr>`;
+  const head = `<tr><th>#</th><th>Team</th><th>Rec</th><th>PF</th><th class="opt">PA</th><th>Seed</th>${odds ? "<th>Odds</th>" : ""}</tr>`;
 
   const divs = d.divisions.length > 1 ? `<section class="sec">
     <div class="sec-h"><h2>Divisions</h2><span class="rule"></span></div>
@@ -1147,6 +1218,8 @@ function render(d) {
 
   $("#app").innerHTML = `
     ${bracket}
+    ${odds ? oddsHTML(d) : ""}
+    ${odds ? whatIfHTML(d, byId) : ""}
     ${done ? "" : `<section class="sec"><div class="sec-h"><h2>On the bubble</h2><span class="rule"></span></div>${bubble}</section>`}
     ${shame}
     ${divs}
@@ -1157,10 +1230,142 @@ function render(d) {
     </section>`;
 
   $("#help-body").innerHTML = explain(d);
+  if (odds) runWhatIf(d);
   wires();
   requestAnimationFrame(wires);
   document.fonts?.ready.then(wires);
 }
+
+// A team in a table: logo, how it got in (dot), name, clinch letter. Opens the team pop-up.
+const mark = (t) => { const st = clinch?.status?.[t.id]; return st ? `<b class="cl cl-${st}" title="${STAMP[st][1]}">${st}</b>` : ""; };
+const tm = (t) => `<div class="tm" data-team="${t.id}" tabindex="0" role="button"><div class="lg">${logo(t)}</div>${t.seed && VIA[t.via] ? `<i class="dot" style="--c:${VIA[t.via].c}" title="${t.via}"></i>` : ""}${nameHTML(t)}${mark(t)}</div>`;
+
+// ---------- playoff odds ----------
+// Seed columns take the colour of the path that fills them (division, record, points).
+function seedPaths(f) {
+  const out = [];
+  for (let i = 0; i < f.divisions; i++) out.push("var(--div)");
+  for (let i = 0; i < f.recordWildcards; i++) out.push("var(--rec)");
+  for (let i = 0; i < f.pointsWildcards; i++) out.push("var(--pts)");
+  return out;
+}
+
+function oddsHTML(d) {
+  const f = d.format, paths = seedPaths(f);
+  const order = new Map(d.overall.map((t, i) => [t.id, i]));
+  const teams = [...d.overall].sort((a, b) => odds.teams[b.id].playoff - odds.teams[a.id].playoff || order.get(a.id) - order.get(b.id));
+  const cell = (p, i) => {
+    if (!p) return `<td class="sd" style="--c:${paths[i] ?? "var(--muted)"};--a:4%"></td>`;
+    const a = Math.round(12 + p * 70);
+    return `<td class="sd${p >= .45 ? " dk" : ""}" style="--c:${paths[i] ?? "var(--muted)"};--a:${a}%">${pct(p)}</td>`;
+  };
+  const legend = `<div class="legend">
+    <span style="--c:var(--div)"><i></i>Seeds 1–${f.divisions} · division winners</span>
+    <span style="--c:var(--rec)"><i></i>Seeds ${f.divisions + 1}–${f.divisions + f.recordWildcards} · best records</span>
+    ${f.pointsWildcards ? `<span style="--c:var(--pts)"><i></i>Seed ${paths.length} · top scorer left</span>` : ""}
+  </div>`;
+  return `<section class="sec">
+    <div class="sec-h"><h2>Playoff odds</h2><span class="rule"></span><span class="aside">${odds.weeksLeft} week${odds.weeksLeft === 1 ? "" : "s"} left · ${odds.sims.toLocaleString()} sims</span></div>
+    ${legend}
+    <div class="card tablewrap"><table class="oddsgrid">
+      <tr><th></th><th>Team</th><th>Playoffs</th><th>Bye</th><th>Div</th>${paths.map((c, i) => `<th class="sh" style="--c:${c}">${i + 1}</th>`).join("")}</tr>
+      ${teams.map((t) => { const o = odds.teams[t.id]; return `<tr class="${t.seed ? "in" : ""} ${clinch?.status?.[t.id] === "e" ? "elim" : ""}">
+        <td>${t.seed ?? ""}</td><td>${tm(t)}</td>${oddsCell(t, "big")}<td>${o.bye ? pct(o.bye) : ""}</td><td>${o.division ? pct(o.division) : ""}</td>${o.seeds.map(cell).join("")}</tr>`; }).join("")}
+    </table></div>
+    <p class="odds-note">Every remaining game is played out ${odds.sims.toLocaleString()} times from both teams' ${d.season} weekly scores, then seeded with the league's rules and tiebreaks. Clinch letters are proven; these are estimates. Tap a team for its history.</p>
+  </section>`;
+}
+
+// What-if: picks live in the page, per season, until reset. The server reruns the odds with
+// those winners forced; results are cached by pick set so stepping back is instant.
+let picks = {}, picksSeason = null;
+const whatIfCache = new Map();
+const picksKey = () => Object.entries(picks).sort().map(([k, v]) => `${k}:${v}`).join(",");
+
+function whatIfHTML(d, byId) {
+  if (picksSeason !== d.season) { picks = {}; picksSeason = d.season; }
+  const live = new Set(odds.remaining.map((g) => g.key));
+  for (const k of Object.keys(picks)) if (!live.has(k)) delete picks[k]; // that game has been played since
+  const weeks = [...new Set(odds.remaining.map((g) => g.week))];
+  const btn = (g, side) => {
+    const t = byId.get(side === "HOME" ? g.homeId : g.awayId);
+    const p = picks[g.key];
+    return `<button type="button" class="wi-pick${p && p !== side ? " lost" : ""}" data-pick="${g.key}" data-side="${side}" aria-pressed="${p === side}" aria-label="${esc(t.name)} beats ${esc(byId.get(side === "HOME" ? g.awayId : g.homeId).name)}, week ${g.week}"><span class="lg">${logo(t)}</span><span>${esc(t.name)}</span></button>`;
+  };
+  return `<section class="sec">
+    <div class="sec-h"><h2>What if</h2><span class="rule"></span><span class="aside">Pick the winners</span></div>
+    <div class="wi">
+      <div class="wi-weeks">
+        ${weeks.map((w, i) => `<div class="wi-wk"><span>Week ${w}</span>${i === 0 ? `<button type="button" class="wi-reset" data-reset ${Object.keys(picks).length ? "" : "disabled"}>Reset picks</button>` : ""}</div>
+          ${odds.remaining.filter((g) => g.week === w).map((g) => `<div class="wi-game">${btn(g, "HOME")}${btn(g, "AWAY")}</div>`).join("")}`).join("")}
+      </div>
+      <div class="card wi-out" id="wi-out" aria-live="polite"></div>
+    </div>
+  </section>`;
+}
+
+let wiTimer = 0, wiSeq = 0;
+function runWhatIf(d) {
+  const out = $("#wi-out");
+  if (!out) return;
+  const key = picksKey();
+  const n = Object.keys(picks).length;
+  if (!n) { out.classList.remove("busy"); out.innerHTML = `<h3>If that happens</h3><p class="msg">Tap who wins any remaining game and the playoff odds are rerun with those results locked in. Tap again to undo.</p>`; return; }
+  const cached = whatIfCache.get(`${d.season}|${key}`);
+  if (cached) { out.classList.remove("busy"); out.innerHTML = whatIfTable(d, cached, n); return; }
+  out.classList.add("busy");
+  if (!out.querySelector("table")) out.innerHTML = `<h3>If that happens</h3><p class="msg">Rerunning ${odds.sims.toLocaleString()} seasons…</p>`;
+  clearTimeout(wiTimer);
+  const seq = ++wiSeq;
+  wiTimer = setTimeout(async () => {
+    try {
+      const res = await fetch(`/api/odds?season=${d.season}&picks=${encodeURIComponent(key)}&v=${API_VERSION}`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || res.statusText);
+      whatIfCache.set(`${d.season}|${key}`, data);
+      if (seq !== wiSeq || current !== d) return;
+      out.classList.remove("busy");
+      out.innerHTML = whatIfTable(d, data, n);
+    } catch (err) {
+      if (seq !== wiSeq) return;
+      out.classList.remove("busy");
+      out.innerHTML = `<h3>If that happens</h3><p class="msg">Couldn't rerun the odds: ${esc(err.message)}</p>`;
+    }
+  }, 220);
+}
+
+function whatIfTable(d, data, n) {
+  const delta = (a, b, cls = "") => {
+    const x = Math.round((b - a) * 100);
+    return x ? `<td class="dl ${cls} ${x > 0 ? "up" : "down"}">${x > 0 ? "+" : "−"}${Math.abs(x)}</td>` : `<td class="dl ${cls}"></td>`;
+  };
+  const order = new Map(d.overall.map((t, i) => [t.id, i]));
+  const teams = [...d.overall].sort((a, b) => data.teams[b.id].playoff - data.teams[a.id].playoff || order.get(a.id) - order.get(b.id));
+  return `<h3>If that happens · ${n} pick${n === 1 ? "" : "s"}</h3>
+    <div class="tablewrap"><table><tr><th></th><th>Team</th><th>Playoffs</th><th></th><th>Bye</th><th></th><th class="opt">Div</th><th class="opt"></th></tr>
+    ${teams.map((t, i) => { const a = odds.teams[t.id], b = data.teams[t.id]; return `<tr><td>${i + 1}</td><td>${tm(t)}</td>
+      <td><b>${pct(b.playoff, clinch?.status?.[t.id] ? t.id : null)}</b></td>${delta(a.playoff, b.playoff)}
+      <td>${b.bye ? pct(b.bye) : ""}</td>${delta(a.bye, b.bye)}<td class="opt">${b.division ? pct(b.division) : ""}</td>${delta(a.division, b.division, "opt")}</tr>`; }).join("")}
+    </table></div>
+    <p class="odds-note">Change against today's odds, in percentage points.</p>`;
+}
+
+document.addEventListener("click", (e) => {
+  const b = e.target.closest?.("[data-pick]");
+  const r = e.target.closest?.("[data-reset]");
+  if (!b && !r) return;
+  if (r) picks = {};
+  else picks[b.dataset.pick] === b.dataset.side ? delete picks[b.dataset.pick] : (picks[b.dataset.pick] = b.dataset.side);
+  // Update the buttons in place (no full re-render, so the page doesn't jump).
+  for (const el of document.querySelectorAll("[data-pick]")) {
+    const p = picks[el.dataset.pick];
+    el.setAttribute("aria-pressed", String(p === el.dataset.side));
+    el.classList.toggle("lost", Boolean(p && p !== el.dataset.side));
+  }
+  const rs = $("[data-reset]");
+  if (rs) rs.disabled = !Object.keys(picks).length;
+  if (current) runWhatIf(current);
+});
 
 function wires() {
   if (current?.bracket) drawWires(current.bracket, "bracket");
@@ -1190,6 +1395,7 @@ function explain(d) {
     <p><b>Sacko Bowl</b> (same weeks). Seeds 7–12 in standings order, and the loser of each game moves on: 8 vs 9 and 7 vs 10 while the worst two (11 and 12) sit out, then ${b?.reseed ? "reseeded: 12 vs the best seed still sinking and 11 vs the other" : "12 vs the 8/9 loser and 11 vs the 7/10 loser"}, then the Sacko game. Its loser finishes last. ESPN's consolation bracket isn't used.</p>
     ${lastLine}
     ${d.clinch ? `<p><b>Clinched or not.</b> With ${d.clinch.gamesLeft} regular-season games left, every win/loss combination is played out. On the brackets, a team gets a gold stamp once its exact seed is locked in all of them; the rest of the projected bracket is subject to change. In the standings: z clinched a bye, y the division, x a playoff spot, e eliminated. Points can't be enumerated, so they're bounded by this season's lowest and highest weekly scores (${pts(d.clinch.bounds.low)}–${pts(d.clinch.bounds.high)}).${d.clinch.complete ? "" : " Too many games remain to check every team yet."}</p>` : ""}
+    ${d.odds ? `<p><b>Playoff odds.</b> The rest of the regular season is played out ${d.odds.sims.toLocaleString()} times. Each team's score in a game is drawn around its average this season, pulled a little toward the league average (a few weeks of luck shouldn't count for everything), with its own week-to-week swing. Every finish is seeded with the rules above, and the odds are how often each team landed where. On the projected bracket, "hold" is the chance a team finishes in exactly that seed. In What if, tap the winners you want and the odds are rerun with those games decided.</p>` : ""}
     <p class="src">Checked against the league's records: every champion and every last place, 2016–2025.</p>`;
 }
 

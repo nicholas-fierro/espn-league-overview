@@ -7,6 +7,9 @@ import { existsSync, readFileSync } from "node:fs";
 import { GET } from "../api/league.js";
 import { GET as historyGET } from "../api/history.js";
 import { GET as weekGET } from "../api/week.js";
+import { GET as oddsGET } from "../api/odds.js";
+import { computeOdds, parsePicks } from "../lib/odds.js";
+import { formatForSeason } from "../lib/config.js";
 import { GET as logoGET } from "../api/logo.js";
 import { POST as loginPOST } from "../api/login.js";
 import middleware, { config as mwConfig } from "../middleware.js";
@@ -52,6 +55,17 @@ http
     }
     if (url.pathname === "/api/week") {
       const r = await weekGET(new Request(url, { headers }));
+      res.writeHead(r.status, Object.fromEntries(r.headers));
+      return res.end(await r.text());
+    }
+    if (url.pathname === "/api/odds") {
+      if (process.env.MOCK) {
+        const league = normalize(makeFixture());
+        const o = computeOdds(league, formatForSeason(league.season), { picks: parsePicks(url.searchParams.get("picks")) });
+        res.writeHead(200, { "Content-Type": "application/json" });
+        return res.end(JSON.stringify({ teams: o.teams, sims: o.sims }));
+      }
+      const r = await oddsGET(new Request(url, { headers }));
       res.writeHead(r.status, Object.fromEntries(r.headers));
       return res.end(await r.text());
     }
