@@ -4,6 +4,7 @@
 import { fetchLeague } from "../lib/espn.js";
 import { computeOdds, parsePicks } from "../lib/odds.js";
 import { isAuthed } from "../lib/auth.js";
+import { currentSeason } from "../lib/season.js";
 import { FIRST_SEASON, formatForSeason } from "../lib/config.js";
 
 // Picking winners fires several requests in a row: reuse the league for a minute
@@ -15,14 +16,16 @@ export async function GET(request) {
   if (!(await isAuthed(request))) return json({ error: "Password required" }, 401, { "Cache-Control": "no-store" });
   const url = new URL(request.url);
   const leagueId = process.env.LEAGUE_ID;
-  const season = Number(url.searchParams.get("season") || process.env.SEASON || new Date().getFullYear());
   if (!leagueId) return json({ error: "LEAGUE_ID env var is not set" }, 500);
-  if (!Number.isInteger(season) || season < FIRST_SEASON || season > 2100) return json({ error: `season must be ${FIRST_SEASON} or later` }, 400);
+  const creds = { leagueId, espnS2: process.env.ESPN_S2, swid: process.env.SWID };
 
   try {
+    const asked = url.searchParams.get("season");
+    const season = asked ? Number(asked) : (await currentSeason(creds)).season;
+    if (!Number.isInteger(season) || season < FIRST_SEASON || season > 2100) return json({ error: `season must be ${FIRST_SEASON} or later` }, 400);
     let hit = memo.get(season);
     if (!hit || Date.now() - hit.at > MEMO_MS) {
-      const league = await fetchLeague({ leagueId, season, espnS2: process.env.ESPN_S2, swid: process.env.SWID });
+      const league = await fetchLeague({ ...creds, season });
       hit = { at: Date.now(), league };
       memo.set(season, hit);
     }
