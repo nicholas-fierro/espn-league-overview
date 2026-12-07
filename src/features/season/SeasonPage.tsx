@@ -3,6 +3,7 @@ import { cssVars } from "../../lib/css";
 import { SeasonProvider, useSeasonView } from "../../state/SeasonContext";
 import type { LeagueSeason } from "../../types/api";
 import { BracketStage } from "../bracket/BracketStage";
+import { LiveWeek } from "../odds/LiveWeek";
 import { PlayoffOdds } from "../odds/PlayoffOdds";
 import { WhatIf } from "../odds/WhatIf";
 import { HallOfShame } from "../shame/HallOfShame";
@@ -27,6 +28,7 @@ function SeasonSections() {
   return (
     <>
       {d.bracket && <Playoffs />}
+      {d.odds && <LiveWeek odds={d.odds} />}
       {d.odds && <PlayoffOdds odds={d.odds} />}
       {d.odds && <WhatIf key={d.season} odds={d.odds} />}
       {!done && <Bubble />}

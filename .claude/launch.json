@@ -1,7 +1,39 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "dev", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev"], "port": 3000 },
-    { "name": "dev-localpw", "runtimeExecutable": "env", "runtimeArgs": ["SITE_PASSWORD=local-test", "npm", "run", "dev"], "port": 3000 }
+    {
+      "name": "dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
+      "port": 3000
+    },
+    {
+      "name": "dev-localpw",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "SITE_PASSWORD=local-test",
+        "npm",
+        "run",
+        "dev"
+      ],
+      "port": 3000
+    },
+    {
+      "name": "dev-alt",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "SITE_PASSWORD=local-test",
+        "npx",
+        "vite",
+        "--port",
+        "3002",
+        "--strictPort",
+        "--bypass-lock"
+      ],
+      "port": 3002
+    }
   ]
 }

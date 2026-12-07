@@ -102,18 +102,43 @@ export interface TeamOdds {
   seeds: number[];
 }
 
+/** Playoff and bye odds given one result this week (null: the sims never saw it). */
+export interface IfResult {
+  playoff: number | null;
+  bye: number | null;
+}
+
+/** One side of a game this week: how often it wins in the sims, and its odds either way. */
+export interface Stakes {
+  win: number;
+  ifWin: IfResult;
+  ifLose: IfResult;
+}
+
 export interface RemainingGame {
   key: string;
   week: number;
   homeId: TeamId;
   awayId: TeamId;
+  /** This week's games only. */
+  home?: Stakes;
+  away?: Stakes;
+  /** Games in progress: running scores and ESPN's projected finals. */
+  homePts?: number;
+  awayPts?: number;
+  homeProj?: number | null;
+  awayProj?: number | null;
 }
 
 export interface Odds {
   sims: number;
   weeksLeft: number;
+  /** True while any of this week's games has points on the board. */
+  live: boolean;
   remaining: RemainingGame[];
   teams: Record<TeamId, TeamOdds>;
+  /** While live: the same sims with live scores ignored (the odds at kickoff). */
+  kickoff?: Record<TeamId, Omit<TeamOdds, "seeds">>;
 }
 
 /** GET /api/league?season= */

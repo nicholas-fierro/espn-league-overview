@@ -1,7 +1,7 @@
 // TanStack Query definitions: cache keys and caching rules for each API call.
 // Components use these through hooks (useQuery(leagueQuery(2025))), never fetch directly.
 import { QueryClient, queryOptions } from "@tanstack/react-query";
-import { STALE_MS } from "../config/league";
+import { LIVE_REFRESH_MS, STALE_MS } from "../config/league";
 import type { LeagueSeason } from "../types/api";
 import { api } from "./client";
 
@@ -20,13 +20,18 @@ export const queryClient = new QueryClient({
 /** A season is over once it has a champion and a last place that isn't just the standings. */
 export const isSeasonOver = (d: LeagueSeason) => Boolean(d.bracket?.champion && d.lastPlace && d.lastPlace.basis !== "standings");
 
+/** True while this week's games are in progress. */
+export const isLiveNow = (d: LeagueSeason | undefined) => Boolean(d?.odds?.live);
+
 // A finished season never changes; one still in play is refreshed in the background when
-// it's shown again more than 5 minutes after it was fetched.
+// it's shown again more than 5 minutes after it was fetched. While games are live it
+// refreshes itself every 90 seconds the page is visible.
 export const leagueQuery = (season: number) =>
   queryOptions({
     queryKey: ["league", season],
     queryFn: () => api.league(season),
-    staleTime: (q) => (q.state.data && isSeasonOver(q.state.data) ? Infinity : STALE_MS),
+    staleTime: (q) => (q.state.data && isSeasonOver(q.state.data) ? Infinity : isLiveNow(q.state.data) ? LIVE_REFRESH_MS : STALE_MS),
+    refetchInterval: (q) => (isLiveNow(q.state.data) ? LIVE_REFRESH_MS : false),
   });
 
 /** True once the cached data for `season` says it's over (its box scores can't change). */
@@ -54,10 +59,11 @@ export const weekQuery = (season: number, week: number) =>
     retryOnMount: false,
   });
 
-// What-if odds by pick set, so stepping back to an earlier set is instant.
-export const whatIfQuery = (season: number, picks: string) =>
+// What-if odds by pick set, so stepping back to an earlier set is instant. While games
+// are live, `asOf` (the live scores they were run from) keeps results from going stale.
+export const whatIfQuery = (season: number, picks: string, asOf = "") =>
   queryOptions({
-    queryKey: ["odds", season, picks],
+    queryKey: ["odds", season, picks, asOf],
     queryFn: () => api.odds(season, picks),
     staleTime: Infinity,
   });

@@ -15,7 +15,7 @@ export function StatusTicker({ d, season, loading, refreshing }: {
     <div className="ticker" aria-live="polite">
       {d ? (isRegularSeasonDone(d)
         ? <><span className="done"></span><b>{d.season}</b> regular season final</>
-        : <><span className="live"></span><b>{d.season}</b> · week {d.weeksPlayed} of {d.regularSeasonWeeks ?? "?"} in the books</>)
+        : <><span className="live"></span><b>{d.season}</b> · week {d.weeksPlayed} of {d.regularSeasonWeeks ?? "?"} in the books{d.odds?.live && <> · week {d.weeksPlayed + 1} live</>}</>)
         : loading ? <><span className="spin" aria-hidden="true"></span><b>{season}</b> · loading…</> : null}
       {d && refreshing && <span className="upd"> · updating…</span>}
     </div>

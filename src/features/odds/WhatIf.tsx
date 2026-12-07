@@ -10,6 +10,7 @@ import { pct } from "../../lib/format";
 import { useSeasonView } from "../../state/SeasonContext";
 import type { Odds, RemainingGame, Side, WhatIfOdds } from "../../types/api";
 import { TeamCell } from "../standings/TeamCell";
+import { liveStamp } from "./live";
 import { livePicks, picksKey, togglePick, type Picks } from "./picks";
 import { byPlayoffOdds } from "./seedPaths";
 
@@ -63,9 +64,10 @@ function WhatIfResults({ season, picks, n, odds }: { season: number; picks: Pick
   const key = picksKey(picks);
   const settledKey = useDebouncedValue(key, WHAT_IF_DEBOUNCE_MS);
   // Reads the cache for the picks on screen (instant when seen before)...
-  const current = useQuery({ ...whatIfQuery(season, key), enabled: false });
+  const asOf = liveStamp(odds);
+  const current = useQuery({ ...whatIfQuery(season, key, asOf), enabled: false });
   // ...and asks the server once the taps have settled.
-  const settled = useQuery({ ...whatIfQuery(season, settledKey), enabled: n > 0 && settledKey === key });
+  const settled = useQuery({ ...whatIfQuery(season, settledKey, asOf), enabled: n > 0 && settledKey === key });
   // While a new pick set is on its way, the last table stays up, dimmed.
   const shown = useRef<{ data: WhatIfOdds; n: number } | null>(null);
 

@@ -29,7 +29,8 @@ export function loadEnvLocal(file = ".env.local") {
 const json = (body) => new Response(JSON.stringify(body), { headers: { "Content-Type": "application/json" } });
 
 // Mock mode answers /api/league and /api/odds from the fixture; everything else is real.
-const fixture = async () => normalize((await import("../tests/fixture.mjs")).makeFixture());
+// The mock league is mid-week: week 13 is live.
+const fixture = async () => normalize((await import("../tests/fixture.mjs")).makeFixture({ live: true }));
 const mock = {
   "/api/league": async () => json(computeStandings(await fixture())),
   "/api/odds": async (url) => {

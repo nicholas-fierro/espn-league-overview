@@ -29,7 +29,9 @@ export async function GET(request) {
     const odds = computeOdds(hit.league, formatForSeason(season), { picks: parsePicks(url.searchParams.get("picks")) });
     if (!odds) return json({ error: "No regular-season games left to pick" }, 409);
     return json({ teams: odds.teams, sims: odds.sims }, 200, {
-      "Cache-Control": "public, max-age=0, s-maxage=120, stale-while-revalidate=240",
+      "Cache-Control": odds.live
+        ? "public, max-age=0, s-maxage=60, stale-while-revalidate=60"
+        : "public, max-age=0, s-maxage=120, stale-while-revalidate=240",
     });
   } catch (err) {
     return json({ error: err.message }, 502);

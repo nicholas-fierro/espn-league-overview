@@ -25,9 +25,12 @@ export async function GET(request) {
       espnS2: process.env.ESPN_S2,
       swid: process.env.SWID,
     });
-    return json(computeStandings(league), 200, {
-      // Cache at the edge for 5 minutes; serve stale while refreshing.
-      "Cache-Control": "public, max-age=0, s-maxage=300, stale-while-revalidate=600",
+    const result = computeStandings(league);
+    return json(result, 200, {
+      // Cache at the edge for 5 minutes (1 while games are live); serve stale while refreshing.
+      "Cache-Control": result.odds?.live
+        ? "public, max-age=0, s-maxage=60, stale-while-revalidate=60"
+        : "public, max-age=0, s-maxage=300, stale-while-revalidate=600",
     });
   } catch (err) {
     return json({ error: err.message }, 502);
