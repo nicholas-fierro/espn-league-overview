@@ -1,6 +1,7 @@
 import { SectionHead } from "../../components/SectionHead";
 import { cssVars, cx } from "../../lib/css";
 import { pct, plural, pts1 } from "../../lib/format";
+import { useMyTeam } from "../../state/MyTeamContext";
 import { useSeasonView } from "../../state/SeasonContext";
 import type { Odds } from "../../types/api";
 import { OddsCell } from "../standings/OddsCell";
@@ -11,6 +12,7 @@ import { byPlayoffOdds, seedPaths } from "./seedPaths";
 /** Simulated playoff odds: one row per team, a heat cell per seed in that seed's path colour. */
 export function PlayoffOdds({ odds }: { odds: Odds }) {
   const { data: d, clinchOf } = useSeasonView();
+  const { id: mine } = useMyTeam();
   const f = d.format, paths = seedPaths(f);
   const teams = byPlayoffOdds(d.overall, odds.teams);
   const cell = (p: number, i: number) => {
@@ -48,7 +50,7 @@ export function PlayoffOdds({ odds }: { odds: Odds }) {
           {teams.map((t) => {
             const o = odds.teams[t.id];
             return (
-              <tr key={t.id} className={cx(t.seed && "in", clinchOf(t.id) === "e" && "elim")}>
+              <tr key={t.id} className={cx(t.seed && "in", clinchOf(t.id) === "e" && "elim", t.id === mine && "mine")}>
                 <td>{t.seed ?? ""}</td><td><TeamCell team={t} /></td>{live && week(t.id)}<OddsCell id={t.id} className="big" />{live && move(t.id)}
                 <td>{o.bye ? pct(o.bye) : ""}</td><td>{o.division ? pct(o.division) : ""}</td>{o.seeds.map(cell)}
               </tr>

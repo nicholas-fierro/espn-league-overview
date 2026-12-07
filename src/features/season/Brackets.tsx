@@ -1,45 +1,12 @@
 import { Toilet, Trophy } from "../../components/icons";
 import { cssVars } from "../../lib/css";
-import { SeasonProvider, useSeasonView } from "../../state/SeasonContext";
-import type { LeagueSeason } from "../../types/api";
+import { useSeasonView } from "../../state/SeasonContext";
 import { BracketStage } from "../bracket/BracketStage";
-import { LiveWeek } from "../odds/LiveWeek";
-import { PlayoffOdds } from "../odds/PlayoffOdds";
-import { WhatIf } from "../odds/WhatIf";
-import { HallOfShame } from "../shame/HallOfShame";
-import { Bubble } from "../standings/Bubble";
-import { Divisions } from "../standings/Divisions";
-import { FullStandings } from "../standings/FullStandings";
 
-/** Everything under the masthead for one season. */
-export function SeasonPage({ data }: { data: LeagueSeason }) {
-  return (
-    <SeasonProvider data={data}>
-      <SeasonSections />
-    </SeasonProvider>
-  );
-}
+// The two brackets as the Playoffs tab and History season pages show them.
 
-export const isRegularSeasonDone = (d: LeagueSeason) => Boolean(d.regularSeasonWeeks && d.weeksPlayed >= d.regularSeasonWeeks);
-
-function SeasonSections() {
-  const { data: d } = useSeasonView();
-  const done = isRegularSeasonDone(d);
-  return (
-    <>
-      {d.bracket && <Playoffs />}
-      {d.odds && <LiveWeek odds={d.odds} />}
-      {d.odds && <PlayoffOdds odds={d.odds} />}
-      {d.odds && <WhatIf key={d.season} odds={d.odds} />}
-      {!done && <Bubble />}
-      <HallOfShame>{d.toiletBowl && <SackoBowl />}</HallOfShame>
-      <Divisions />
-      <FullStandings />
-    </>
-  );
-}
-
-function Playoffs() {
+/** The playoff bracket, with how each seed got in. */
+export function PlayoffBracket() {
   const { data: d } = useSeasonView();
   const b = d.bracket!, f = d.format;
   // How each seed got in is shown by colour on the bracket itself.
@@ -63,7 +30,8 @@ function Playoffs() {
   );
 }
 
-function SackoBowl() {
+/** The Sacko Bowl bracket (losers advance), under the Hall of Shame. */
+export function SackoBowl() {
   const { data: d, byId } = useSeasonView();
   const tb = d.toiletBowl!;
   // When the league's record overrides the replay (2025), say so instead of contradicting it.

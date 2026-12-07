@@ -33,3 +33,6 @@
   .od .ob { display: none; }
   .wi-pick { font-size: .88rem; padding: 6px 8px; }
 }
+/* Your team's games: a chalk edge on its pick and a faint tint behind the game. */
+.wi-game.mine { border-radius: 12px; background: rgba(238, 243, 234, .05); box-shadow: 0 0 0 4px rgba(238, 243, 234, .05); }
+.wi-pick.mine:not([aria-pressed="true"]) { border-color: rgba(238, 243, 234, .75); }

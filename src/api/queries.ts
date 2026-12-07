@@ -34,6 +34,17 @@ export const leagueQuery = (season: number) =>
     refetchInterval: (q) => (isLiveNow(q.state.data) ? LIVE_REFRESH_MS : false),
   });
 
+// The current season (the newest with games played; the server decides). Playoffs, Standings
+// and My team show it. Never cached for good, even once over: it changes when the next
+// season kicks off.
+export const currentLeagueQuery = () =>
+  queryOptions({
+    queryKey: ["league", "current"],
+    queryFn: () => api.league(),
+    staleTime: (q) => (isLiveNow(q.state.data) ? LIVE_REFRESH_MS : STALE_MS),
+    refetchInterval: (q) => (isLiveNow(q.state.data) ? LIVE_REFRESH_MS : false),
+  });
+
 /** True once the cached data for `season` says it's over (its box scores can't change). */
 const seasonOverInCache = (season: number) => {
   const d = queryClient.getQueryData<LeagueSeason>(["league", season]);

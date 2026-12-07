@@ -20,3 +20,5 @@ td.od { width: 1%; }
 .oddsgrid th.sh { text-align: center; color: var(--c); }
 .odds-note { margin: 10px 2px 0; color: var(--muted); font-size: .86rem; max-width: 900px; }
 .tile .hold { color: var(--gold); }
+.oddsgrid tr.mine td:not(.sd) { background: rgba(238, 243, 234, .06); }
+.oddsgrid tr.mine td:first-child { box-shadow: inset 2px 0 0 var(--chalk), 0 -1px 0 var(--line); border-radius: 2px; }

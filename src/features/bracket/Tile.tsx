@@ -4,6 +4,7 @@ import { activateProps } from "../../hooks/useActivate";
 import { cssVars, cx } from "../../lib/css";
 import { ordinal, pct, pts } from "../../lib/format";
 import { teamColor } from "../../lib/teams";
+import { useMyTeam } from "../../state/MyTeamContext";
 import { useSeasonView } from "../../state/SeasonContext";
 import { useTeamModal } from "../../state/TeamModalContext";
 import type { BracketTeam } from "../../types/api";
@@ -23,6 +24,7 @@ export function Tile({ team: t, k, mode, projected, link = true }: {
 }) {
   const { viaById, lastId, data } = useSeasonView();
   const { openTeam } = useTeamModal();
+  const { id: mine } = useMyTeam();
   if (!t) return <div className="tile tbd" data-k={k}><div className="meta">TBD</div></div>;
 
   // Playoffs: advancing = won. Sacko Bowl: advancing = lost (sinking toward last).
@@ -40,7 +42,7 @@ export function Tile({ team: t, k, mode, projected, link = true }: {
   return (
     <div
       {...(link ? activateProps(() => openTeam(t.id)) : {})}
-      className={cx("tile", cls, shame && "shamed", lock && "inked", via && "via")}
+      className={cx("tile", cls, shame && "shamed", lock && "inked", via && "via", t.id === mine && "mine")}
       style={cssVars({ "--c": teamColor(t.id), "--v": via ? VIA[via.via].c : undefined })}
       data-k={k}
       title={[t.name, ...tips].join(" · ")}

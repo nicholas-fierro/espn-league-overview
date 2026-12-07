@@ -5,6 +5,7 @@
 @import "./masthead.css";
 @import "./hscroll.css";
 @import "./season-picker.css";
+@import "./tabs.css";
 @import "./sections.css";
 @import "./bracket.css";
 @import "./tables.css";
@@ -16,6 +17,7 @@
 @import "./sacko-bowl.css";
 @import "./clinch.css";
 @import "./feedback.css";
+@import "./history.css";
 @import "./bracket-narrow.css";
 @import "./phone.css";
 @import "./team-modal.css";
@@ -24,4 +26,5 @@
 @import "./game-log-phone.css";
 @import "./matchup.css";
 @import "./team-modal-responsive.css";
+@import "./my-team.css";
 @import "./reduced-motion.css";

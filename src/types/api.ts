@@ -141,7 +141,7 @@ export interface Odds {
   kickoff?: Record<TeamId, Omit<TeamOdds, "seeds">>;
 }
 
-/** GET /api/league?season= */
+/** GET /api/league?season= (without season: the current season, the newest with games played) */
 export interface LeagueSeason {
   leagueName: string;
   season: number;
@@ -223,6 +223,8 @@ export interface Franchise {
 
 /** GET /api/history */
 export interface History {
+  /** The current season: the newest with games played (lib/season.js). */
+  current: number;
   seasons: number[];
   franchises: Franchise[];
 }

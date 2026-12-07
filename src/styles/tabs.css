@@ -1,0 +1,47 @@
+/* ---------- tabs and views ----------
+   Four tabs: a pill group in the masthead on wider screens, a fixed bar at the bottom on phones
+   (PHONE_QUERY, 719px and under). Under them, a tab's views as a row of buttons, the one on
+   screen filled in chalk. */
+.tabs .tab { text-decoration: none; color: var(--muted); }
+.tabs .tl { flex: none; width: 20px; height: 20px; border-radius: 50%; overflow: hidden; }
+.tabs .tl .mono { font-size: .5rem; }
+
+.tabpills { display: flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: rgba(16, 31, 26, .7); }
+.tabpills .tab {
+  display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 16px; border-radius: 999px;
+  font: 700 .86rem/1 var(--cond); letter-spacing: .14em; text-transform: uppercase; transition: color .15s, background .15s;
+}
+.tabpills .tab:hover { color: var(--chalk); }
+.tabpills .tab.on { background: var(--chalk); color: var(--ink); }
+.tabpills .tab.on .tl { box-shadow: 0 0 0 1px var(--ink); }
+
+.tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: none;
+  padding: 4px max(8px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  background: rgba(7, 13, 11, .98); border-top: 1px solid var(--line); box-shadow: 0 -12px 28px -18px rgba(0, 0, 0, .9);
+}
+.tabbar .tab {
+  flex: 1; min-width: 0; min-height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+  font: 700 .66rem/1 var(--cond); letter-spacing: .14em; text-transform: uppercase;
+}
+.tabbar .tab.on { color: var(--chalk); }
+.tabbar .tl { width: 22px; height: 22px; }
+.tabbar .tab.on .tl { box-shadow: 0 0 0 2px var(--chalk); }
+
+.views { display: flex; gap: 6px; margin-left: auto; }
+.views a {
+  display: grid; place-items: center; min-height: 36px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px;
+  font: 700 .8rem/1 var(--cond); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); text-decoration: none; white-space: nowrap;
+  transition: color .15s, border-color .15s, background .15s;
+}
+.views a:hover { color: var(--chalk); border-color: #3a5a4b; }
+.views a.on { background: var(--chalk); border-color: var(--chalk); color: var(--ink); }
+
+@media (max-width: 719px) {
+  .tabpills { display: none; }
+  .tabbar { display: flex; }
+  /* Room under the page for the tab bar. */
+  footer { padding-bottom: calc(70px + env(safe-area-inset-bottom)); }
+  .views { flex: 1 1 100%; margin-left: 0; }
+  .views a { flex: 1; min-height: 38px; padding: 0 6px; }
+}

@@ -23,3 +23,6 @@ tr.in .tm span.t { font-weight: 700; }
 .divs { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
 .divs .opt { display: none; }
 .divs th, .divs td { padding: 8px 5px; }
+/* Your team (My team): a thin chalk edge and a faint tint. No tag; gold is for winners. */
+tr.mine td { background: rgba(238, 243, 234, .06); }
+tr.mine td:first-child { box-shadow: inset 2px 0 0 var(--chalk); }

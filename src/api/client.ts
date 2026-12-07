@@ -34,8 +34,8 @@ async function getJSON<T>(path: string, params: Record<string, string | number>,
 }
 
 export const api = {
-  /** Standings, brackets, clinch and odds for one season. */
-  league: (season: number) => getJSON<LeagueSeason>("/api/league", { season, v: API_VERSION }, { loginOn401: true }),
+  /** Standings, brackets, clinch and odds for one season (no season: the current one). */
+  league: (season?: number) => getJSON<LeagueSeason>("/api/league", season == null ? { v: API_VERSION } : { season, v: API_VERSION }, { loginOn401: true }),
   /** Every franchise's season-by-season history (one call for all seasons). */
   history: () => getJSON<History>("/api/history", { v: API_VERSION }, { loginOn401: true }),
   /** Every team's lineup for one week. */
