@@ -10,14 +10,15 @@ import { SeasonProvider, useSeasonView } from "../../state/SeasonContext";
 import { useTeamModal } from "../../state/TeamModalContext";
 import type { LeagueSeason, StandingsTeam } from "../../types/api";
 import { PlayoffBracket, SackoBowl } from "../season/Brackets";
+import { WhatIf } from "../odds/WhatIf";
 import { HallOfShame } from "../shame/HallOfShame";
 import { Divisions } from "../standings/Divisions";
 import { FullStandings } from "../standings/FullStandings";
 
 /**
  * History › one season, as one scrolling page: champion, bracket, Hall of Shame and Sacko
- * Bowl, divisions, full standings. Jump buttons at the top scroll to each part.
- * (Handoff 2 adds a What if part: one more entry in PARTS and its section.)
+ * Bowl, divisions, full standings, and What if (replay the season with any result
+ * changed). Jump buttons at the top scroll to each part.
  */
 export function HistorySeason({ data }: { data: LeagueSeason }) {
   return (
@@ -32,6 +33,7 @@ const PARTS: { id: string; label: string }[] = [
   { id: "hs-shame", label: "Hall of Shame" },
   { id: "hs-divisions", label: "Divisions" },
   { id: "hs-standings", label: "Standings" },
+  { id: "hs-whatif", label: "What if" },
 ];
 
 function jump(id: string) {
@@ -51,6 +53,7 @@ function SeasonParts() {
       <div id="hs-shame" className="jump-to"><HallOfShame>{d.toiletBowl && <SackoBowl />}</HallOfShame></div>
       {d.divisions.length > 1 && <div id="hs-divisions" className="jump-to"><Divisions /></div>}
       <div id="hs-standings" className="jump-to"><FullStandings /></div>
+      <div id="hs-whatif" className="jump-to"><WhatIf key={d.season} /></div>
     </>
   );
 }

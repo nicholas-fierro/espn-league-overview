@@ -10,8 +10,9 @@ import { Bubble } from "../standings/Bubble";
 
 /**
  * The Playoffs tab (always the current season). Bracket: the bracket, the bubble while the
- * regular season is on, and the Hall of Shame with the Sacko Bowl. Odds and What if exist
- * while there are odds; without them the route has already fallen back to the bracket.
+ * regular season is on, and the Hall of Shame with the Sacko Bowl. Odds exists while there
+ * are odds (without them the route has already fallen back to the bracket); What if is
+ * there all year.
  */
 export function PlayoffsPage({ view }: { view: PlayoffsView }) {
   const { data: d } = useSeasonView();
@@ -23,7 +24,7 @@ export function PlayoffsPage({ view }: { view: PlayoffsView }) {
       </>
     );
   }
-  if (view === "whatif" && d.odds) return <WhatIf key={d.season} odds={d.odds} />;
+  if (view === "whatif") return <WhatIf key={d.season} />;
   return (
     <>
       {d.bracket && <PlayoffBracket />}

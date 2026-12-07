@@ -141,6 +141,18 @@ export interface Odds {
   kickoff?: Record<TeamId, Omit<TeamOdds, "seeds">>;
 }
 
+/** One regular-season game, played or not (the What if picker). */
+export interface ScheduleGame {
+  /** "week-homeId-awayId", the key picks use. */
+  key: string;
+  week: number;
+  homeId: TeamId;
+  awayId: TeamId;
+  homePts: number;
+  awayPts: number;
+  winner: Side | "TIE" | "UNDECIDED";
+}
+
 /** GET /api/league?season= (without season: the current season, the newest with games played) */
 export interface LeagueSeason {
   leagueName: string;
@@ -161,12 +173,32 @@ export interface LeagueSeason {
   lastPlace?: LastPlace | null;
   clinch: Clinch | null;
   odds: Odds | null;
+  /** Every regular-season game, played or not. */
+  schedule: ScheduleGame[];
 }
 
-/** GET /api/odds?season=&picks= */
+/** What if, once the regular season is over: the seeds and brackets the changed results give. */
+export interface WhatIfStandings {
+  seeds: SeedTeam[];
+  overall: StandingsTeam[];
+  /** Started from the new seeds: every round "upcoming" (kind "projected"). */
+  bracket: Bracket | null;
+  toiletBowl: Bracket | null;
+  /** Last by the changed standings. */
+  lastPlace: LastPlace | null;
+}
+
+/**
+ * GET /api/odds?season=&picks= (What if). Picks may change played regular-season games.
+ * exact false: odds rerun with the picks (games left). exact true: the regular season is
+ * over, nothing is simulated (sims 0), every team's odds are 0 or 1, and `standings` is set.
+ */
 export interface WhatIfOdds {
+  exact: boolean;
   sims: number;
+  live: boolean;
   teams: Record<TeamId, TeamOdds>;
+  standings?: WhatIfStandings;
 }
 
 export type FinishKind =
