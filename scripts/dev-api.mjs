@@ -14,7 +14,8 @@ import { GET as oddsGET } from "../api/odds.js";
 import { GET as logoGET } from "../api/logo.js";
 import { POST as loginPOST } from "../api/login.js";
 import middleware, { config as mwConfig } from "../middleware.js";
-import { computeOdds, parsePicks } from "../lib/odds.js";
+import { parsePicks } from "../lib/odds.js";
+import { computeWhatIf } from "../lib/whatif.js";
 import { FIRST_SEASON, formatForSeason } from "../lib/config.js";
 import { normalize } from "../lib/espn.js";
 import { computeStandings } from "../lib/standings.js";
@@ -42,8 +43,8 @@ const mock = {
   "/api/league": async (url) => json(computeStandings(await seasonFixture(Number(url.searchParams.get("season"))))),
   "/api/odds": async (url) => {
     const league = await seasonFixture(Number(url.searchParams.get("season")));
-    const o = computeOdds(league, formatForSeason(league.season), { picks: parsePicks(url.searchParams.get("picks")) });
-    return o ? json({ teams: o.teams, sims: o.sims }) : new Response(JSON.stringify({ error: "No regular-season games left to pick" }), { status: 409 });
+    const o = computeWhatIf(league, formatForSeason(league.season), parsePicks(url.searchParams.get("picks")));
+    return o ? json(o) : new Response(JSON.stringify({ error: "No regular-season games played yet" }), { status: 409 });
   },
   "/api/history": async () => {
     const all = {};
