@@ -1,7 +1,7 @@
 // The only place the page talks HTTP. Every /api call goes through getJSON.
 import { API_VERSION } from "../config/league";
 import { clearPersistedCache } from "./persist";
-import type { History, LeagueSeason, WeekLineups, WhatIfOdds } from "../types/api";
+import type { History, LeagueSeason, OddsHistory, WeekLineups, WhatIfOdds } from "../types/api";
 
 export class ApiError extends Error {
   constructor(message: string, readonly status: number) {
@@ -42,4 +42,6 @@ export const api = {
   week: (season: number, week: number) => getJSON<WeekLineups>("/api/week", { season, week }),
   /** Playoff odds with some remaining games' winners forced. picks: "13-4-5:AWAY,..." */
   odds: (season: number, picks: string) => getJSON<WhatIfOdds>("/api/odds", { season, picks, v: API_VERSION }),
+  /** Every team's odds after each final regular-season week (the odds chart). */
+  oddsHistory: (season: number) => getJSON<OddsHistory>("/api/odds-history", { season, v: API_VERSION }),
 };

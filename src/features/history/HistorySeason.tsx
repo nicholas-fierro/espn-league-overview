@@ -11,14 +11,15 @@ import { useTeamModal } from "../../state/TeamModalContext";
 import type { LeagueSeason, StandingsTeam } from "../../types/api";
 import { PlayoffBracket, SackoBowl } from "../season/Brackets";
 import { WhatIf } from "../odds/WhatIf";
+import { OddsChart } from "../odds/OddsChart";
 import { HallOfShame } from "../shame/HallOfShame";
 import { Divisions } from "../standings/Divisions";
 import { FullStandings } from "../standings/FullStandings";
 
 /**
  * History › one season, as one scrolling page: champion, bracket, Hall of Shame and Sacko
- * Bowl, divisions, full standings, and What if (replay the season with any result
- * changed). Jump buttons at the top scroll to each part.
+ * Bowl, the odds chart, divisions, full standings, and What if (replay the season with any
+ * result changed). Jump buttons at the top scroll to each part.
  */
 export function HistorySeason({ data }: { data: LeagueSeason }) {
   return (
@@ -31,6 +32,7 @@ export function HistorySeason({ data }: { data: LeagueSeason }) {
 const PARTS: { id: string; label: string }[] = [
   { id: "hs-bracket", label: "Bracket" },
   { id: "hs-shame", label: "Hall of Shame" },
+  { id: "hs-odds", label: "Odds" },
   { id: "hs-divisions", label: "Divisions" },
   { id: "hs-standings", label: "Standings" },
   { id: "hs-whatif", label: "What if" },
@@ -51,6 +53,7 @@ function SeasonParts() {
       <SeasonSummary />
       <div id="hs-bracket" className="jump-to">{d.bracket && <PlayoffBracket />}</div>
       <div id="hs-shame" className="jump-to"><HallOfShame>{d.toiletBowl && <SackoBowl />}</HallOfShame></div>
+      <div id="hs-odds" className="jump-to"><OddsChart season={d.season} /></div>
       {d.divisions.length > 1 && <div id="hs-divisions" className="jump-to"><Divisions /></div>}
       <div id="hs-standings" className="jump-to"><FullStandings /></div>
       <div id="hs-whatif" className="jump-to"><WhatIf key={d.season} /></div>

@@ -10,6 +10,7 @@ import { MyTeamPage } from "./features/my-team/MyTeamPage";
 import { MainTabs } from "./features/nav/MainTabs";
 import { ViewBar } from "./features/nav/ViewBar";
 import { PlayoffsPage } from "./features/playoffs/PlayoffsPage";
+import { isRegularSeasonDone } from "./features/season/seasonState";
 import { StandingsPage } from "./features/standings/StandingsPage";
 import { TeamModal } from "./features/team-modal/TeamModal";
 import { navigate, useRoute } from "./hooks/useRoute";
@@ -39,12 +40,13 @@ function Page({ cur, curError, curFetching }: { cur: LeagueSeason | null; curErr
   const current = cur?.season ?? null;
   const years = useMemo(() => (current ? historyYears(FIRST_SEASON, current) : []), [current]);
 
-  // Unknown paths go home, and routes the data can't show settle (Odds with no odds, a
-  // History year that isn't a finished season). Both rewrite the URL, without a new entry.
+  // Unknown paths go home, and routes the data can't show settle (What if with no odds, Odds
+  // with neither odds nor a finished regular season, a History year that isn't a finished
+  // season). Both rewrite the URL, without a new entry.
   useEffect(() => {
     if (!parsePath(location.pathname)) return navigate("/", { replace: true });
     if (!cur) return;
-    const settled = settleRoute(route, { hasOdds: Boolean(cur.odds), historyYears: years });
+    const settled = settleRoute(route, { hasOdds: Boolean(cur.odds), historyYears: years, regularSeasonDone: isRegularSeasonDone(cur) });
     if (settled !== route) navigate(settled, { replace: true });
   }, [route, cur, years]);
 
@@ -78,7 +80,7 @@ function Page({ cur, curError, curFetching }: { cur: LeagueSeason | null; curErr
 
   const bar = route.tab === "history"
     ? <SeasonPicker years={years} year={year} />
-    : <ViewBar route={route} views={viewsFor(route.tab, { hasOdds: Boolean(cur?.odds), hasTeam: myTeam != null })} />;
+    : <ViewBar route={route} views={viewsFor(route.tab, { hasOdds: Boolean(cur?.odds), hasTeam: myTeam != null, regularSeasonDone: Boolean(cur && isRegularSeasonDone(cur)) })} />;
 
   return (
     <TeamModalContext.Provider value={modalApi}>

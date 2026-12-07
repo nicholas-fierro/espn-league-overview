@@ -60,6 +60,8 @@
 .mt-path .go:hover { color: var(--gold); }
 
 .mt-recent { grid-column: 1 / -1; }
+/* The small odds chart (only this team's line) spans the grid. */
+.mt-season .oc { grid-column: 1 / -1; margin-top: 6px; }
 .mt-recent .res { display: flex; gap: 6px; margin-top: 6px; }
 .mt-recent .r { display: inline-grid; place-items: center; width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel); font: 400 .95rem/1 var(--display); }
 .mt-recent .r.W { color: var(--rec); }
