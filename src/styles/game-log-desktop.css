@@ -61,6 +61,7 @@
 .gpanel .mu-lines { margin-top: 8px; gap: 0 28px; }
 .gpanel .mu-lines li { align-items: center; height: 22px; padding: 0; font-size: .82rem; }
 .gpanel .mu-lines details { margin-top: 2px; }
+.gpanel .mu-lines.loading .sk-sum { margin-top: 2px; padding: 3px 0 0; }
 .gpanel .mu-lines summary { padding: 3px 0 0; }
 .gpanel .mu-note { margin-top: 4px; font-size: .72rem; }
 .gpanel .tmod-msg { padding: 20px 0; }

@@ -36,3 +36,8 @@
 .mu-league .l { color: var(--muted); font-weight: 500; }
 .mu-league .k { grid-column: 1 / -1; font-size: .62rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
 .tmod-msg { padding: 30px 0; text-align: center; color: var(--muted); font: 600 .9rem/1.4 var(--cond); letter-spacing: .06em; }
+/* Placeholder lineups while a box score loads: same rows as the real ones, shimmering bars. */
+.mu-lines.loading li .p i { display: block; height: .7em; width: 70%; border-radius: 4px; background: linear-gradient(100deg, rgba(255, 255, 255, .05) 30%, rgba(255, 255, 255, .12) 50%, rgba(255, 255, 255, .05) 70%) 0 0 / 300% 100%; animation: shimmer 1.4s linear infinite; }
+.mu-lines.loading li:nth-child(3n + 2) .p i { width: 55%; }
+.mu-lines.loading li:nth-child(3n) .p i { width: 80%; }
+.mu-lines.loading .sk-sum { margin-top: 6px; padding: 4px 0; font: 700 .68rem/1 var(--cond); }

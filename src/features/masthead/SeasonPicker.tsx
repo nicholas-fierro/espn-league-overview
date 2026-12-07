@@ -1,6 +1,6 @@
 import { useEffect, useRef, type RefObject } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { historyQuery } from "../../api/queries";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { historyQuery, leagueQuery } from "../../api/queries";
 import { centerInTrack, HScroll } from "../../components/HScroll";
 import { LEAGUE_FORMAT_SINCE } from "../../config/league";
 import { ERA_NOTE } from "../../config/theme";
@@ -25,6 +25,9 @@ export function SeasonPicker({ years, season, onPick, wrapRef }: {
   wrapRef: RefObject<HTMLDivElement | null>;
 }) {
   const { data: history } = useQuery(historyQuery());
+  const qc = useQueryClient();
+  // Start loading a season as soon as the pointer or focus lands on its card.
+  const warm = (y: number) => { void qc.prefetchQuery(leagueQuery(y)); };
   const trackRef = useRef<HTMLElement | null>(null);
 
   // Keep the picked season in view.
@@ -55,7 +58,8 @@ export function SeasonPicker({ years, season, onPick, wrapRef }: {
           }
           return (
             <button key={y} type="button" className={cx(y >= LEAGUE_FORMAT_SINCE && "era")} aria-pressed={y === season}
-              aria-label={label} title={title || undefined} onClick={() => onPick(y)}>
+              aria-label={label} title={title || undefined} onClick={() => onPick(y)}
+              onPointerEnter={() => warm(y)} onPointerDown={() => warm(y)} onFocus={() => warm(y)}>
               <span className="sy">{y}</span>{lines}
             </button>
           );

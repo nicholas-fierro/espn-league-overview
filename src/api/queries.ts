@@ -29,19 +29,28 @@ export const leagueQuery = (season: number) =>
     staleTime: (q) => (q.state.data && isSeasonOver(q.state.data) ? Infinity : STALE_MS),
   });
 
+/** True once the cached data for `season` says it's over (its box scores can't change). */
+const seasonOverInCache = (season: number) => {
+  const d = queryClient.getQueryData<LeagueSeason>(["league", season]);
+  return Boolean(d && isSeasonOver(d));
+};
+
+// Every season in one response, the one in play included, so it's refreshed like that
+// season. The cache is kept across visits (persist.ts), so "Infinity" would mean forever.
 export const historyQuery = () =>
   queryOptions({
     queryKey: ["history"],
     queryFn: api.history,
-    staleTime: Infinity,
+    staleTime: STALE_MS,
   });
 
-// Lineups: fetched once per week per page load; a failure is shown, not retried.
+// Lineups: a finished season's never change; a season in play is refreshed like the
+// league. A failure is shown, not retried.
 export const weekQuery = (season: number, week: number) =>
   queryOptions({
     queryKey: ["week", season, week],
     queryFn: () => api.week(season, week),
-    staleTime: Infinity,
+    staleTime: () => (seasonOverInCache(season) ? Infinity : STALE_MS),
     retryOnMount: false,
   });
 

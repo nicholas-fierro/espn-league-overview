@@ -1,4 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
+import { useEffect } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { weekQuery } from "../../api/queries";
 import { TeamLogo } from "../../components/TeamLogo";
 import { activateProps } from "../../hooks/useActivate";
@@ -24,6 +25,7 @@ export function Matchup({ history, f, year, m, inline = false }: {
 }) {
   const dispatch = useModalDispatch();
   const wk = useQuery(weekQuery(year, m.week));
+  usePrefetchNeighbourWeeks(year, m.week, wk.isSuccess);
   const a = teamIn(history, m.a, year), b = m.b ? teamIn(history, m.b, year) : null;
   const myGame = (history.franchises.find((x) => x.id === m.a)?.seasons[year]?.games ?? []).find((g) => g.week === m.week);
   const label = `Week ${m.week}${myGame && myGame.kind !== "reg" ? ` · ${myGame.kind === "toilet" ? "Sacko Bowl" : "Playoffs"} ${myGame.round}` : ""}`;
@@ -56,7 +58,7 @@ export function Matchup({ history, f, year, m, inline = false }: {
     </div>
   );
   const lines = wk.isError ? <div className="tmod-msg">Couldn't load the box score: {wk.error.message}</div>
-    : !wk.data ? <div className="tmod-msg">Pulling the box score…</div>
+    : !wk.data ? <LineupsLoading two={Boolean(b)} />
     : <>
         <div className="mu-lines"><Lineup team={ta} />{b ? <Lineup team={tb} /> : <div></div>}</div>
         {ta && !ta.hasBench && <p className="mu-note">ESPN only kept starters for {year}, so there's no bench, and slots show each player's position.</p>}
@@ -95,8 +97,43 @@ export function Matchup({ history, f, year, m, inline = false }: {
   );
 }
 
+// How big the last lineups were, so the placeholder takes the same room (no jump when
+// the real ones arrive). Most seasons start nine and bench seven.
+const lastShape = { starters: 9, bench: true };
+
+/** Once a week's box score is in, fetch the weeks either side, so stepping through is instant. */
+function usePrefetchNeighbourWeeks(year: number, week: number, ready: boolean) {
+  const qc = useQueryClient();
+  useEffect(() => {
+    if (!ready) return;
+    const t = setTimeout(() => {
+      for (const w of [week + 1, week - 1]) if (w >= 1) void qc.prefetchQuery(weekQuery(year, w));
+    }, 300);
+    return () => clearTimeout(t);
+  }, [qc, year, week, ready]);
+}
+
+/** Placeholder lineups, the size of the last ones shown, while the box score loads. */
+function LineupsLoading({ two }: { two: boolean }) {
+  const col = (
+    <div>
+      <ul>{Array.from({ length: lastShape.starters }, (_, i) => (
+        <li key={i} className="sk"><span className="sl">&nbsp;</span><span className="p"><i></i></span><span className="pp">&nbsp;</span></li>
+      ))}</ul>
+      {lastShape.bench && <div className="sk-sum">&nbsp;</div>}
+    </div>
+  );
+  return (
+    <div className="mu-lines loading" role="status" aria-label="Pulling the box score">
+      {col}{two ? col : <div></div>}
+    </div>
+  );
+}
+
 function Lineup({ team }: { team: WeekTeam | undefined }) {
   if (!team) return <ul></ul>;
+  lastShape.starters = team.starters.length;
+  lastShape.bench = team.bench.length > 0;
   const best = Math.max(...team.starters.map((p) => p.pts));
   const li = (p: Player, top: boolean, i: number) => (
     <li key={i} className={top ? "top" : ""}>

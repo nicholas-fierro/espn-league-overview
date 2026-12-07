@@ -1,5 +1,6 @@
 // The only place the page talks HTTP. Every /api call goes through getJSON.
 import { API_VERSION } from "../config/league";
+import { clearPersistedCache } from "./persist";
 import type { History, LeagueSeason, WeekLineups, WhatIfOdds } from "../types/api";
 
 export class ApiError extends Error {
@@ -9,7 +10,9 @@ export class ApiError extends Error {
 }
 
 /** Send the browser to the password page, coming back here afterwards. */
-export function goToLogin() {
+export async function goToLogin() {
+  // Signed out (or the password changed): drop the league data kept on this device.
+  await clearPersistedCache();
   location.href = "/login.html?next=" + encodeURIComponent(location.pathname + location.search);
 }
 
@@ -22,7 +25,7 @@ async function getJSON<T>(path: string, params: Record<string, string | number>,
   const q = new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)]));
   const res = await fetch(`${path}?${q}`);
   if (res.status === 401 && loginOn401) {
-    goToLogin();
+    void goToLogin();
     throw new ApiError("Password required", 401);
   }
   const data = await res.json();
