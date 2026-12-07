@@ -15,7 +15,8 @@
 .mast > div:first-child { min-width: 0; max-width: 100%; }
 /* One line at every width (capped at 8.6vw so phones fit it). */
 .mast h1 { font-size: min(clamp(2.4rem, 6.2vw, 4.4rem), 8.6vw); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transform-origin: 0 0; }
-.mast::before, .mast h1, .mast .kicker, .mast .ticker-row { animation: linear both; will-change: transform, opacity; }
+/* Longhands, not `animation: linear both`: the production CSS minifier rewrites that shorthand to `animation: none`. */
+.mast::before, .mast h1, .mast .kicker, .mast .ticker-row { animation-timing-function: linear; animation-fill-mode: both; will-change: transform, opacity; }
 .mast::before { animation-name: sx-bar; }
 .mast h1 { animation-name: sx-title; }
 .mast .kicker, .mast .ticker-row { animation-name: sx-fade; }

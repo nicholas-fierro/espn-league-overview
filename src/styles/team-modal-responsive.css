@@ -45,7 +45,8 @@
   .tmod-head { top: calc(-1 * var(--h-d, 0px)); }
   .tmod-org { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tmod-team { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .tmod-head .lg, .tmod-org, .tmod-team, .tmod-k { transform-origin: 0 0; animation: linear both; will-change: transform, opacity; }
+  /* Longhands on purpose: see masthead.css. */
+  .tmod-head .lg, .tmod-org, .tmod-team, .tmod-k { transform-origin: 0 0; animation-timing-function: linear; animation-fill-mode: both; will-change: transform, opacity; }
   .tmod-head .lg { animation-name: sx-lg; }
   .tmod-org { animation-name: sx-org; }
   .tmod-team { animation-name: sx-team; }
