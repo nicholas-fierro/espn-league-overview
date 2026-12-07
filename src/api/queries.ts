@@ -70,6 +70,16 @@ export const weekQuery = (season: number, week: number) =>
     retryOnMount: false,
   });
 
+// The odds chart. Once every regular-season week is final it can't change: kept for good.
+// Before that a new point appears only when a week goes final, so it's refreshed like the
+// league (the server leaves live weeks off, so there's no need to follow live scores).
+export const oddsHistoryQuery = (season: number) =>
+  queryOptions({
+    queryKey: ["oddsHistory", season],
+    queryFn: () => api.oddsHistory(season),
+    staleTime: (q) => (q.state.data?.complete ? Infinity : STALE_MS),
+  });
+
 // What-if odds by pick set, so stepping back to an earlier set is instant. While games
 // are live, `asOf` (the live scores they were run from) keeps results from going stale.
 export const whatIfQuery = (season: number, picks: string, asOf = "") =>

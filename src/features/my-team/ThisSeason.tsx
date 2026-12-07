@@ -8,11 +8,12 @@ import { useSeasonView } from "../../state/SeasonContext";
 import { useTeamModal } from "../../state/TeamModalContext";
 import type { TeamId } from "../../types/api";
 import { sinceKickoff } from "../odds/live";
+import { OddsChart } from "../odds/OddsChart";
 import { pathIn, pfRank, recentResults, weekCard } from "./myTeam";
 
 /**
  * My team › This season: odds tiles, this week's game (opens its box score), the path in,
- * and recent results. (Handoff 3 adds a small odds chart here.)
+ * recent results, and a small odds chart with only this team's line.
  */
 export function ThisSeason({ id }: { id: TeamId }) {
   const { data: d, byId, clinchOf } = useSeasonView();
@@ -80,6 +81,8 @@ export function ThisSeason({ id }: { id: TeamId }) {
           </div>
         </div>
       )}
+
+      <OddsChart season={d.season} only={id} />
     </div>
   );
 }

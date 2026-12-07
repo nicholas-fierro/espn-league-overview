@@ -249,3 +249,26 @@ export interface WeekLineups {
   week: number;
   teams: Record<TeamId, WeekTeam>;
 }
+
+/** One measure's odds for a team at one point of the odds chart. */
+export type OddsMeasure = "playoff" | "bye" | "division";
+
+/** The odds after one final regular-season week (week 0: before any games). */
+export interface OddsPoint {
+  week: number;
+  teams: Record<TeamId, Record<OddsMeasure, number>>;
+}
+
+/** GET /api/odds-history?season= (real results only, never what-if picks) */
+export interface OddsHistory {
+  season: number;
+  regularSeasonWeeks: number | null;
+  /** Sims per point (fewer than the odds table's). */
+  sims: number;
+  /** Every regular-season week is final: the last point is the outcome (1 or 0). */
+  complete: boolean;
+  /** Week 0 to the last final week, in order. A week with games live or unplayed isn't here. */
+  weeks: OddsPoint[];
+  /** Once complete: the outcome as odds (everyone at 1 or 0, with seeds), for the final table. */
+  final: Record<TeamId, TeamOdds> | null;
+}
