@@ -141,7 +141,19 @@ export interface Odds {
   kickoff?: Record<TeamId, Omit<TeamOdds, "seeds">>;
 }
 
-/** GET /api/league?season= */
+/** One regular-season game, played or not (the What if picker). */
+export interface ScheduleGame {
+  /** "week-homeId-awayId", the key picks use. */
+  key: string;
+  week: number;
+  homeId: TeamId;
+  awayId: TeamId;
+  homePts: number;
+  awayPts: number;
+  winner: Side | "TIE" | "UNDECIDED";
+}
+
+/** GET /api/league?season= (without season: the current season, the newest with games played) */
 export interface LeagueSeason {
   leagueName: string;
   season: number;
@@ -161,12 +173,32 @@ export interface LeagueSeason {
   lastPlace?: LastPlace | null;
   clinch: Clinch | null;
   odds: Odds | null;
+  /** Every regular-season game, played or not. */
+  schedule: ScheduleGame[];
 }
 
-/** GET /api/odds?season=&picks= */
+/** What if, once the regular season is over: the seeds and brackets the changed results give. */
+export interface WhatIfStandings {
+  seeds: SeedTeam[];
+  overall: StandingsTeam[];
+  /** Started from the new seeds: every round "upcoming" (kind "projected"). */
+  bracket: Bracket | null;
+  toiletBowl: Bracket | null;
+  /** Last by the changed standings. */
+  lastPlace: LastPlace | null;
+}
+
+/**
+ * GET /api/odds?season=&picks= (What if). Picks may change played regular-season games.
+ * exact false: odds rerun with the picks (games left). exact true: the regular season is
+ * over, nothing is simulated (sims 0), every team's odds are 0 or 1, and `standings` is set.
+ */
 export interface WhatIfOdds {
+  exact: boolean;
   sims: number;
+  live: boolean;
   teams: Record<TeamId, TeamOdds>;
+  standings?: WhatIfStandings;
 }
 
 export type FinishKind =
@@ -223,6 +255,8 @@ export interface Franchise {
 
 /** GET /api/history */
 export interface History {
+  /** The current season: the newest with games played (lib/season.js). */
+  current: number;
   seasons: number[];
   franchises: Franchise[];
 }
@@ -246,4 +280,27 @@ export interface WeekLineups {
   season: number;
   week: number;
   teams: Record<TeamId, WeekTeam>;
+}
+
+/** One measure's odds for a team at one point of the odds chart. */
+export type OddsMeasure = "playoff" | "bye" | "division";
+
+/** The odds after one final regular-season week (week 0: before any games). */
+export interface OddsPoint {
+  week: number;
+  teams: Record<TeamId, Record<OddsMeasure, number>>;
+}
+
+/** GET /api/odds-history?season= (real results only, never what-if picks) */
+export interface OddsHistory {
+  season: number;
+  regularSeasonWeeks: number | null;
+  /** Sims per point (fewer than the odds table's). */
+  sims: number;
+  /** Every regular-season week is final: the last point is the outcome (1 or 0). */
+  complete: boolean;
+  /** Week 0 to the last final week, in order. A week with games live or unplayed isn't here. */
+  weeks: OddsPoint[];
+  /** Once complete: the outcome as odds (everyone at 1 or 0, with seeds), for the final table. */
+  final: Record<TeamId, TeamOdds> | null;
 }

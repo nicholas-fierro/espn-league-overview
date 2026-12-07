@@ -89,3 +89,5 @@
 .champ { text-align: center; margin-top: 4px; }
 .champ .lbl { font: 700 .72rem/1 var(--cond); letter-spacing: .3em; color: var(--gold); text-transform: uppercase; }
 .champ .who { font: 400 1.35rem/1.05 var(--display); text-transform: uppercase; margin-top: 4px; }
+/* Your team: a chalk edge and a lighter field (gold stays for winners). */
+.tile.mine { border-color: rgba(238, 243, 234, .9); background: linear-gradient(90deg, rgba(0, 0, 0, .4), rgba(0, 0, 0, .2)), var(--c); }

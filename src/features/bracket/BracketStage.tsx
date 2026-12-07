@@ -15,6 +15,8 @@ export interface StageOptions {
   resultLabel: string;
   icon: ReactNode;
   footer?: ReactNode;
+  /** Replaces the "Projected · if the season ended today" tag on a projected bracket. */
+  projectedTag?: ReactNode;
 }
 
 /** A 6-team bracket (playoffs or Sacko Bowl) on its field, with wires between rounds. */
@@ -47,7 +49,7 @@ export function BracketStage({ bracket: b, opts }: { bracket: Bracket; opts: Sta
         <div className="yr">{data.season}</div>
         <div className="big">{opts.title}</div>
         {b.result ? <span className="tag final">Final</span>
-          : projected ? <><span className="tag">Projected · if the season ended today</span><span className="stc"><i></i>Subject to change</span></>
+          : projected ? opts.projectedTag ?? <><span className="tag">Projected · if the season ended today</span><span className="stc"><i></i>Subject to change</span></>
           : <span className="tag">{live ? "Live" : "In progress"}</span>}
       </div>
       <div className="bracket" id={opts.id} ref={rootRef}>

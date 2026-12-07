@@ -3,6 +3,7 @@ import { TeamLogo } from "../../components/TeamLogo";
 import { LIVE_REFRESH_MS } from "../../config/league";
 import { cssVars, cx } from "../../lib/css";
 import { pct, pts1 } from "../../lib/format";
+import { useMyTeam } from "../../state/MyTeamContext";
 import { useSeasonView } from "../../state/SeasonContext";
 import { useTeamModal } from "../../state/TeamModalContext";
 import type { Odds, RemainingGame } from "../../types/api";
@@ -34,6 +35,7 @@ export function LiveWeek({ odds }: { odds: Odds }) {
 function LiveGame({ g }: { g: RemainingGame }) {
   const { byId } = useSeasonView();
   const { openMatchup } = useTeamModal();
+  const { id: mine } = useMyTeam();
   const [h, a] = sides(g);
   const decided = isDecided(g);
   const started = h.state !== "upcoming" || a.state !== "upcoming";
@@ -42,7 +44,7 @@ function LiveGame({ g }: { g: RemainingGame }) {
   const stake = biggestStake(g);
   const hw = g.home!.win, aw = g.away!.win;
   return (
-    <button type="button" className={cx("lw-g", decided && "decided")} onClick={() => openMatchup(g.week, g.homeId, g.awayId)}
+    <button type="button" className={cx("lw-g", decided && "decided", (g.homeId === mine || g.awayId === mine) && "mine")} onClick={() => openMatchup(g.week, g.homeId, g.awayId)}
       aria-label={`${name(g.homeId)} vs ${name(g.awayId)}, week ${g.week}`}>
       <Side s={h} winP={hw} lead={started && (h.pts ?? 0) > (a.pts ?? 0)} />
       <Side s={a} winP={aw} lead={started && (a.pts ?? 0) > (h.pts ?? 0)} />

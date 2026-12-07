@@ -2,8 +2,8 @@ import { useEffect, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { leagueQuery } from "../api/queries";
 
-// After the first season loads, fetch the others one at a time while the browser is
-// idle, nearest first, so switching seasons is instant.
+// After the current season loads, fetch History's seasons one at a time while the browser
+// is idle, nearest first, so opening a season is instant.
 export function useSeasonPrefetch(ready: boolean, season: number, years: number[]) {
   const qc = useQueryClient();
   const started = useRef(false);

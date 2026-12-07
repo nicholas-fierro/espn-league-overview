@@ -53,3 +53,6 @@ h1 {
 .mast .load-bar::after { content: ""; position: absolute; inset: 0; width: 40%; background: linear-gradient(90deg, transparent, var(--gold), transparent); animation: load-slide 1.1s ease-in-out infinite; }
 @keyframes load-slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
 @keyframes pulse { 70% { box-shadow: 0 0 0 9px rgba(255, 111, 97, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 111, 97, 0); } }
+/* The part that stays when the masthead collapses: the tabs (wider screens), then the tab's
+   views or History's season strip. useMastheadCollapse measures it. */
+.mast-bar { flex: 1 1 100%; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }

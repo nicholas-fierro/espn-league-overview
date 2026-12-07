@@ -1,0 +1,108 @@
+/* ---------- My team ----------
+   The picker grid, the team header, and the three views (This season, Games, History).
+   After the team pop-up's partials: History reuses its career tiles. */
+.mt-pick h2 { margin: 0; font: 400 1.9rem/1 var(--display); text-transform: uppercase; letter-spacing: .01em; }
+.mt-pick p { max-width: 62ch; margin: 8px 0 16px; color: var(--muted); }
+.mt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; }
+.mt-grid button {
+  display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 44px; padding: 14px 8px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--panel); font: 600 .95rem/1.1 var(--cond); text-align: center;
+  transition: border-color .15s, background .15s;
+}
+.mt-grid button:hover { border-color: #3a5a4b; }
+.mt-grid button[aria-pressed="true"] { border-color: var(--chalk); background: rgba(238, 243, 234, .07); }
+.mt-grid .lg { width: 48px; height: 48px; border-radius: 10px; overflow: hidden; }
+.mt-grid .n { overflow-wrap: anywhere; }
+.mt-cancel { margin-top: 12px; min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--muted); font: 700 .8rem/1 var(--cond); letter-spacing: .14em; text-transform: uppercase; }
+.mt-cancel:hover { color: var(--chalk); }
+
+.mt-head { display: flex; align-items: center; gap: 14px; margin-top: 26px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px; background: linear-gradient(90deg, var(--panel-2), var(--panel)); }
+.mt-head .lg { flex: none; width: 64px; height: 64px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255, 255, 255, .15); }
+.mt-head .lg .mono { font-size: 1.3rem; }
+.mt-id { flex: 1; min-width: 0; }
+.mt-id h2 { margin: 4px 0 0; font: 400 clamp(1.5rem, 5vw, 2.2rem)/1 var(--display); text-transform: uppercase; letter-spacing: .01em; overflow-wrap: anywhere; }
+.mt-line { margin-top: 6px; font: 600 .86rem/1.2 var(--cond); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.mt-switch {
+  flex: none; min-height: 40px; padding: 0 14px; border: 1px solid #3a5a4b; border-radius: 999px; background: rgba(7, 13, 11, .5);
+  font: 700 .78rem/1 var(--cond); letter-spacing: .14em; text-transform: uppercase;
+}
+.mt-switch:hover { border-color: var(--gold); color: var(--gold); }
+
+.mt-season { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; align-items: start; }
+.mt-tiles { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.mt-tile { min-width: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.mt-tile .l, .mt-week .k, .mt-path .k, .mt-recent .k { font: 700 .7rem/1.2 var(--cond); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.mt-tile .v { margin-top: 4px; font: 400 1.8rem/1.05 var(--display); font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+.mt-tile .s { margin-top: 2px; font: 600 .72rem/1.2 var(--cond); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.mt-tile .s.up { color: var(--rec); }
+.mt-tile .s.down { color: var(--out); }
+
+.mt-week { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; text-align: left; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); transition: border-color .15s; }
+.mt-week:hover:not(:disabled) { border-color: #3a5a4b; }
+.mt-week .k { display: flex; align-items: center; gap: 7px; }
+.mt-week .lw-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--out); animation: pulse 1.8s infinite; }
+.mt-week .mu { display: grid; grid-template-columns: 40px auto minmax(0, 1fr) auto 40px; align-items: center; gap: 10px; }
+.mt-week .lg { width: 40px; height: 40px; border-radius: 8px; overflow: hidden; }
+.mt-week .pt { font: 400 2rem/1 var(--display); font-variant-numeric: tabular-nums; color: var(--muted); }
+.mt-week .pt.lead { color: var(--gold); }
+.mt-week .vs { text-align: center; font: 700 .72rem/1 var(--cond); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.mt-week .nm { display: flex; justify-content: space-between; gap: 10px; font: 600 .9rem/1.1 var(--cond); }
+.mt-week .nm span:last-child { text-align: right; }
+
+.mt-path { padding: 12px 14px; border: 1px solid #1f4436; border-radius: 14px; background: linear-gradient(#0d2a22, #081712); }
+.mt-path .k { color: var(--gold); }
+.mt-path .hl { margin: 6px 0 4px; font: 400 1.2rem/1.2 var(--display); text-transform: uppercase; letter-spacing: .01em; }
+.mt-path .row { display: flex; justify-content: space-between; gap: 12px; font: 600 .98rem/1.9 var(--cond); }
+.mt-path .row b { font: 400 1.05rem/1 var(--display); align-self: center; }
+.mt-path .row b.in { color: var(--rec); }
+.mt-path .row b.out { color: var(--out); }
+.mt-path .go { display: inline-block; margin-top: 8px; font: 700 .76rem/1 var(--cond); letter-spacing: .14em; text-transform: uppercase; color: var(--chalk); text-decoration: none; }
+.mt-path .go:hover { color: var(--gold); }
+
+.mt-recent { grid-column: 1 / -1; }
+/* The small odds chart (only this team's line) spans the grid. */
+.mt-season .oc { grid-column: 1 / -1; margin-top: 6px; }
+.mt-recent .res { display: flex; gap: 6px; margin-top: 6px; }
+.mt-recent .r { display: inline-grid; place-items: center; width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel); font: 400 .95rem/1 var(--display); }
+.mt-recent .r.W { color: var(--rec); }
+.mt-recent .r.L { color: var(--out); }
+.mt-recent .r.T { color: var(--muted); }
+
+.mt-log { padding-bottom: 16px; }
+
+.mt-hist .tmod-career { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0 0 30px; }
+.mt-hist .tmod-career > div { padding: 10px 12px; background: var(--panel); }
+.mt-hist .tmod-career .v { font-size: 1.5rem; }
+.mt-hist .tmod-career .l { font-size: .66rem; }
+.mt-hist .tmod-career .y { font-size: .74rem; white-space: normal; }
+.mt-years { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.mt-years a {
+  display: grid; grid-template-columns: 52px 28px minmax(0, 1fr) 64px minmax(0, 240px); align-items: center; gap: 4px 12px;
+  min-height: 48px; padding: 8px 14px; border-top: 1px solid var(--line); color: var(--chalk); text-decoration: none; font: 600 .95rem/1.2 var(--cond);
+}
+.mt-years a:first-child { border-top: 0; }
+.mt-years a:hover { background: var(--panel-2); }
+.mt-years .yy { font: 400 1.05rem/1 var(--display); letter-spacing: .03em; font-variant-numeric: tabular-nums; }
+.mt-years .lg { width: 28px; height: 28px; border-radius: 6px; overflow: hidden; }
+.mt-years .lg .mono { font-size: .6rem; }
+.mt-years .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mt-years .rc { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+.mt-years .fn { font-size: .85rem; color: var(--muted); }
+.mt-years .champion .fn { color: var(--gold); }
+.mt-years .last .fn { color: #e0a85a; }
+
+@media (max-width: 719px) {
+  .mt-season { grid-template-columns: minmax(0, 1fr); }
+  .mt-head { padding: 12px; gap: 12px; }
+  .mt-head .lg { width: 52px; height: 52px; }
+  .mt-tile { padding: 9px 10px; }
+  .mt-tile .v { font-size: 1.45rem; }
+  .mt-hist .tmod-career { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mt-years a { grid-template-columns: 46px 28px minmax(0, 1fr) auto; }
+  .mt-years .fn { grid-column: 3 / -1; margin-top: -2px; }
+}
+@media (max-width: 520px) {
+  .mt-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .mt-grid button { padding: 10px 4px; font-size: .84rem; }
+  .mt-grid .lg { width: 40px; height: 40px; }
+}

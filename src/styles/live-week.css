@@ -35,3 +35,4 @@
   .lw { grid-template-columns: minmax(0, 1fr); }
   .oddsgrid .mvh { display: none; }
 }
+.lw-g.mine { border-color: rgba(238, 243, 234, .75); background: linear-gradient(rgba(238, 243, 234, .05), rgba(238, 243, 234, .05)), var(--panel); }

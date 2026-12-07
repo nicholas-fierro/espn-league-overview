@@ -41,3 +41,12 @@ export function Toilet() {
     </svg>
   );
 }
+
+// Tab icons (stroke, currentColor).
+const tabIcon = (d: string) => (
+  <svg className="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
+);
+export const BracketIcon = () => tabIcon("M3 4h6v5H3zM3 15h6v5H3zM9 6.5h3v11H9M12 12h3M15 9h6v6h-6z");
+export const ListIcon = () => tabIcon("M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1");
+export const CupIcon = () => tabIcon("M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8");
+export const ShieldIcon = () => tabIcon("M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z");

@@ -1,14 +1,18 @@
 import { cx } from "../../lib/css";
 import { pct } from "../../lib/format";
 import { useSeasonView } from "../../state/SeasonContext";
-import type { TeamId } from "../../types/api";
+import type { Odds, TeamId } from "../../types/api";
 
-/** A team's playoff odds: a thin bar and the figure (IN/OUT once clinched either way). */
-export function OddsCell({ id, className }: { id: TeamId; className?: string }) {
+/**
+ * A team's playoff odds: a thin bar and the figure (IN/OUT once clinched either way).
+ * odds: the season's own unless given (the final table after the regular season).
+ * settled: the odds are the outcome (after the regular season), so they read IN or OUT.
+ */
+export function OddsCell({ id, className, odds, settled = false }: { id: TeamId; className?: string; odds?: Odds | null; settled?: boolean }) {
   const { data, clinchOf } = useSeasonView();
-  const p = data.odds?.teams?.[id]?.playoff;
+  const p = (odds ?? data.odds)?.teams?.[id]?.playoff;
   if (p == null) return <td className={cx("od", className)}></td>;
-  const txt = pct(p, clinchOf(id));
+  const txt = settled ? (p >= 1 ? "IN" : "OUT") : pct(p, clinchOf(id));
   return (
     <td className={cx("od", txt === "IN" && "sure", txt === "OUT" && "gone", className)}>
       <span className="ow">

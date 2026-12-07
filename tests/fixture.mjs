@@ -2,7 +2,7 @@
 // 12 teams, 3 divisions, 14-week regular season, 12 weeks played.
 // live: the week after weeksPlayed is in progress (running scores and ESPN projections,
 // some teams finished, some with players left).
-export function makeFixture({ seed = 7, weeksPlayed = 12, live = false } = {}) {
+export function makeFixture({ seed = 7, weeksPlayed = 12, live = false, season = 2026 } = {}) {
   let s = seed;
   const rand = () => ((s = (s * 1103515245 + 12345) % 2 ** 31) / 2 ** 31);
   const names = [
@@ -43,7 +43,7 @@ export function makeFixture({ seed = 7, weeksPlayed = 12, live = false } = {}) {
     }
   }
   return {
-    seasonId: 2026,
+    seasonId: season,
     status: { currentMatchupPeriod: weeksPlayed + 1 },
     settings: {
       name: "Test League",

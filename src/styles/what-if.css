@@ -1,35 +1,110 @@
-/* What-if: tap who wins each remaining game. */
-.wi { display: grid; gap: 16px; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); align-items: start; }
-.wi-weeks { display: flex; flex-direction: column; gap: 8px; }
-.wi-wk { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 0 0; font: 700 .82rem/1 var(--cond); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+/* What if: change who wins any regular-season game. The result card sits beside the games on
+   wide screens and above them on phones; an exact bracket (after the regular season) spans both. */
+.wi {
+  display: grid; gap: 16px; align-items: start;
+  grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
+  grid-template-areas: "pick out" "br br";
+}
+.wi-pickers { grid-area: pick; min-width: 0; }
+.wi-out { grid-area: out; min-width: 0; }
+.wi-bracket { grid-area: br; min-width: 0; }
+
+/* Week buttons and the "Only mine" switch. */
+.wi-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; min-height: 38px; }
+.wi-wkscroll { flex: 1 1 auto; }
+.wi-wkbtns { display: flex; gap: 6px; padding: 2px; }
+.wi-wkbtns button, .wi-mine {
+  flex: none; position: relative; height: 34px; padding: 0 10px; border: 1px solid var(--line); border-radius: 999px; background: none;
+  cursor: pointer; font: 700 .86rem/1 var(--cond); letter-spacing: .04em; font-variant-numeric: tabular-nums; color: var(--muted);
+}
+.wi-wkbtns button .k { font-size: .66rem; letter-spacing: .12em; text-transform: uppercase; margin-right: 3px; }
+.wi-wkbtns button:hover, .wi-mine:hover { color: var(--chalk); border-color: #3a5a4b; }
+.wi-wkbtns button[aria-pressed="true"], .wi-mine[aria-pressed="true"] { background: var(--chalk); border-color: var(--chalk); color: var(--ink); }
+/* A week with a changed result: a gold dot. */
+.wi-wkbtns button.has-chg::after { content: ""; position: absolute; top: 3px; right: 3px; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
+.wi-mine { margin-left: auto; letter-spacing: .12em; text-transform: uppercase; font-size: .74rem; }
+.wi-bar-k { flex: 1 1 auto; font: 700 .82rem/1.2 var(--cond); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+
+.wi-weeks { display: flex; flex-direction: column; gap: 12px; padding-top: 4px; }
 .wi-game { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.wi-meta {
+  grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; margin: 4px 0 -8px;
+  font: 700 .74rem/1 var(--cond); letter-spacing: .16em; text-transform: uppercase; color: var(--muted);
+}
+.wi-chg {
+  position: absolute; top: -8px; right: 10px; z-index: 2; padding: 3px 7px; border-radius: 999px; background: var(--ink);
+  border: 1px solid rgba(255, 210, 94, .55); color: var(--gold); font: 700 .6rem/1 var(--cond); letter-spacing: .16em; text-transform: uppercase; pointer-events: none;
+}
 /* Same vs pill as a set bracket matchup, sitting in the gap between the two picks. */
 .wi-game .vs {
-  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 1;
+  position: absolute; left: 50%; bottom: 23px; transform: translate(-50%, 50%); z-index: 1;
   min-width: 26px; height: 20px; padding: 0 7px; border-radius: 10px; display: grid; place-items: center;
   background: #0b0f0c; border: 1px solid rgba(255, 210, 94, .55); color: var(--gold);
   font: 700 .68rem/1 var(--cond); letter-spacing: .12em; text-transform: uppercase; pointer-events: none;
   box-shadow: 0 2px 8px rgba(0, 0, 0, .6);
 }
 .wi-pick {
-  display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 6px 10px; text-align: left; cursor: pointer;
+  display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 46px; padding: 6px 10px; text-align: left; cursor: pointer;
   border: 1px solid var(--line); border-radius: 10px; background: var(--panel); font: 600 .95rem/1.1 var(--cond); letter-spacing: .02em;
 }
 .wi-pick .lg { flex: none; width: 26px; height: 26px; border-radius: 5px; overflow: hidden; }
 .wi-pick .lg .mono { font-size: .7rem; }
+.wi-pick .nm { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wi-pick .sc { flex: none; font-size: .78rem; font-weight: 600; font-variant-numeric: tabular-nums; opacity: .75; }
 .wi-pick:hover { border-color: #3a5a4b; }
 .wi-pick:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .wi-pick[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: var(--ink); font-weight: 700; }
-.wi-pick.lost { color: var(--muted); text-decoration: line-through; background: var(--turf); }
-.wi-reset { border: 1px solid #3a5a4b; border-radius: 999px; background: none; padding: 7px 12px; cursor: pointer; font: 700 .74rem/1 var(--cond); letter-spacing: .14em; text-transform: uppercase; }
+.wi-pick.lost { color: var(--muted); background: var(--turf); }
+.wi-pick.lost .nm { text-decoration: line-through; }
+/* A flipped result: the new winner in gold, ringed so it reads as a change, not the real result. */
+.wi-game.changed .wi-pick[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink), 0 0 0 3px rgba(255, 210, 94, .7); }
+
+/* The result card: changes as chips (tap to undo), Reset, then the answer. */
+.wi-out-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.wi-out-h h3 { margin: 0; }
+.wi-reset { flex: none; border: 1px solid #3a5a4b; border-radius: 999px; background: none; padding: 7px 12px; cursor: pointer; font: 700 .74rem/1 var(--cond); letter-spacing: .14em; text-transform: uppercase; }
 .wi-reset:hover { border-color: var(--gold); color: var(--gold); }
 .wi-reset:disabled { opacity: .4; cursor: default; border-color: #3a5a4b; color: inherit; }
-.wi-out .msg { color: var(--muted); padding: 10px 2px; }
+.wi-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.wi-chip {
+  display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 6px 0 10px; cursor: pointer;
+  border: 1px solid rgba(255, 210, 94, .45); border-radius: 999px; background: rgba(255, 210, 94, .08);
+  font: 600 .82rem/1 var(--cond); letter-spacing: .02em; color: var(--chalk);
+}
+.wi-chip .wk { color: var(--muted); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; }
+.wi-chip b { color: var(--gold); }
+.wi-chip .x { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; color: var(--muted); font-size: .95rem; }
+.wi-chip:hover { border-color: var(--gold); }
+.wi-chip:hover .x { color: var(--chalk); background: rgba(255, 255, 255, .08); }
+.wi-out .msg { color: var(--muted); padding: 6px 2px 4px; margin: 0; }
 .wi-out .dl { width: 1%; font-size: .85rem; padding-left: 2px; }
 .up { color: var(--rec); } .down { color: var(--out); }
-.wi-out.busy table { opacity: .55; transition: opacity .15s; }
-@media (max-width: 760px) { .wi { grid-template-columns: minmax(0, 1fr); } }
+.wi-out.busy table, .wi-bracket.busy { opacity: .55; transition: opacity .15s; }
+
+/* Exact answer: the seeds, who moved in or out, and last place if it changed. */
+.wi-mv { display: inline-block; padding: 2px 6px; border-radius: 999px; font: 700 .66rem/1 var(--cond); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.wi-mv.in { color: var(--rec); border-color: rgba(139, 226, 127, .45); }
+.wi-mv.out { color: var(--out); border-color: rgba(255, 111, 97, .45); }
+.wi-seeds tr.moved-in td:first-child { color: var(--rec); }
+.wi-note { margin: 8px 2px 0; color: var(--muted); font-size: .9rem; }
+.wi-note b { color: var(--chalk); }
+.wi-bracket .stage { margin-top: 0; }
+
+@media (max-width: 760px) {
+  .wi { grid-template-columns: minmax(0, 1fr); grid-template-areas: "out" "pick" "br"; }
+}
 @media (max-width: 520px) {
   .od .ob { display: none; }
-  .wi-pick { font-size: .88rem; padding: 6px 8px; }
+  .wi-pick { font-size: .88rem; padding: 6px 8px; gap: 6px; }
+  .wi-pick .lg { width: 22px; height: 22px; }
+  .wi-pick .sc { font-size: .72rem; }
+  /* The card's tables fit the phone: long team names are cut, not scrolled. */
+  .wi-out table { width: 100%; }
+  .wi-out td:nth-child(2) { width: 100%; max-width: 0; }
+  .wi-out .tm { min-width: 0; gap: 6px; }
+  .wi-out .tm .lg { display: none; }
+  .wi-out .tm .t, .wi-out .tm .shame-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
+/* Your team's games: a chalk edge on its pick and a faint tint behind the game. */
+.wi-game.mine { border-radius: 12px; background: rgba(238, 243, 234, .05); box-shadow: 0 0 0 4px rgba(238, 243, 234, .05); }
+.wi-pick.mine:not([aria-pressed="true"]) { border-color: rgba(238, 243, 234, .75); }

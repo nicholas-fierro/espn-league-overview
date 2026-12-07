@@ -34,6 +34,17 @@ export const leagueQuery = (season: number) =>
     refetchInterval: (q) => (isLiveNow(q.state.data) ? LIVE_REFRESH_MS : false),
   });
 
+// The current season (the newest with games played; the server decides). Playoffs, Standings
+// and My team show it. Never cached for good, even once over: it changes when the next
+// season kicks off.
+export const currentLeagueQuery = () =>
+  queryOptions({
+    queryKey: ["league", "current"],
+    queryFn: () => api.league(),
+    staleTime: (q) => (isLiveNow(q.state.data) ? LIVE_REFRESH_MS : STALE_MS),
+    refetchInterval: (q) => (isLiveNow(q.state.data) ? LIVE_REFRESH_MS : false),
+  });
+
 /** True once the cached data for `season` says it's over (its box scores can't change). */
 const seasonOverInCache = (season: number) => {
   const d = queryClient.getQueryData<LeagueSeason>(["league", season]);
@@ -57,6 +68,16 @@ export const weekQuery = (season: number, week: number) =>
     queryFn: () => api.week(season, week),
     staleTime: () => (seasonOverInCache(season) ? Infinity : STALE_MS),
     retryOnMount: false,
+  });
+
+// The odds chart. Once every regular-season week is final it can't change: kept for good.
+// Before that a new point appears only when a week goes final, so it's refreshed like the
+// league (the server leaves live weeks off, so there's no need to follow live scores).
+export const oddsHistoryQuery = (season: number) =>
+  queryOptions({
+    queryKey: ["oddsHistory", season],
+    queryFn: () => api.oddsHistory(season),
+    staleTime: (q) => (q.state.data?.complete ? Infinity : STALE_MS),
   });
 
 // What-if odds by pick set, so stepping back to an earlier set is instant. While games

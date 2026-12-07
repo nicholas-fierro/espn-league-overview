@@ -2,6 +2,7 @@
 // Every team's lineup and points for one week (for the matchup view in the team pop-up).
 import { fetchWeek } from "../lib/espn.js";
 import { isAuthed } from "../lib/auth.js";
+import { currentSeason } from "../lib/season.js";
 import { FIRST_SEASON } from "../lib/config.js";
 
 export async function GET(request) {
@@ -15,9 +16,10 @@ export async function GET(request) {
   if (!Number.isInteger(week) || week < 1 || week > 25) return json({ error: "week must be 1-25" }, 400);
 
   try {
-    const data = await fetchWeek({ leagueId, season, week, espnS2: process.env.ESPN_S2, swid: process.env.SWID });
-    // Past seasons never change; this season's weeks can still be live.
-    const latest = Number(process.env.SEASON || new Date().getFullYear());
+    const creds = { leagueId, espnS2: process.env.ESPN_S2, swid: process.env.SWID };
+    const data = await fetchWeek({ ...creds, season, week });
+    // Past seasons never change; the current season's weeks can still be live.
+    const latest = await currentSeason(creds).then((c) => c.season, () => Infinity);
     const ttl = season < latest ? 86400 : 120;
     return json(data, 200, { "Cache-Control": `public, max-age=0, s-maxage=${ttl}, stale-while-revalidate=${ttl * 2}` });
   } catch (err) {

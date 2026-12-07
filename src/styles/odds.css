@@ -20,3 +20,57 @@ td.od { width: 1%; }
 .oddsgrid th.sh { text-align: center; color: var(--c); }
 .odds-note { margin: 10px 2px 0; color: var(--muted); font-size: .86rem; max-width: 900px; }
 .tile .hold { color: var(--gold); }
+.oddsgrid tr.mine td:not(.sd) { background: rgba(238, 243, 234, .06); }
+.oddsgrid tr.mine td:first-child { box-shadow: inset 2px 0 0 var(--chalk), 0 -1px 0 var(--line); border-radius: 2px; }
+
+/* ---------- odds by week (the chart) ----------
+   One line per team: faint grey, except the picked or tapped team, bold in its jersey colour
+   (--c) over a chalk halo so dark jerseys still read on the turf. Numbers are tabular. */
+.oc-card { padding: 12px 14px 14px; }
+.oc-switch { display: inline-flex; gap: 4px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--turf); }
+.oc-switch button {
+  min-height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: none; cursor: pointer;
+  font: 700 .74rem/1 var(--cond); letter-spacing: .14em; text-transform: uppercase; color: var(--muted);
+}
+.oc-switch button:hover { color: var(--chalk); }
+.oc-switch button[aria-pressed="true"] { background: var(--chalk); color: var(--ink); }
+.oc-switch button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.oc-plot { position: relative; margin-top: 10px; }
+.oc-plot svg { display: block; overflow: visible; font: 600 12px/1 var(--cond); font-variant-numeric: tabular-nums; }
+.oc-grid line { stroke: var(--line); stroke-width: 1; }
+.oc-grid.mid line { stroke: #2f4a3e; stroke-dasharray: 3 4; }
+.oc-grid text, .oc-x text { fill: var(--muted); }
+.oc-x .oc-xt { letter-spacing: .1em; text-transform: uppercase; font-size: 10px; }
+.oc-line path { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.oc-line .ln { stroke: rgba(143, 165, 151, .32); stroke-width: 1.5; }
+.oc-line.hi .ln { stroke: var(--c); stroke-width: 3; }
+.oc-line .halo { stroke: rgba(238, 243, 234, .75); stroke-width: 5.5; }
+.oc-line circle { fill: var(--c); stroke: var(--chalk); stroke-width: 1.5; }
+.oc-line .hit { stroke: transparent; stroke-width: 14; cursor: pointer; pointer-events: stroke; }
+.oc-label { fill: var(--chalk); font-weight: 700; letter-spacing: .04em; }
+.oc-label tspan { fill: var(--muted); font-weight: 600; }
+.oc-msg { position: absolute; inset: 0; display: grid; place-items: center; padding: 0 20px; text-align: center; color: var(--muted); font-size: .9rem; }
+.oc-legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 4px 10px; margin-top: 12px; }
+.oc-legend button {
+  display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 4px 8px; text-align: left; cursor: pointer;
+  border: 1px solid transparent; border-radius: 8px; background: none; font: 600 .9rem/1.1 var(--cond); color: var(--muted);
+}
+.oc-legend button:hover { color: var(--chalk); background: rgba(238, 243, 234, .04); }
+.oc-legend button:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+.oc-legend i { flex: none; width: 14px; height: 3px; border-radius: 2px; background: rgba(143, 165, 151, .45); }
+.oc-legend .n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.oc-legend b { font-variant-numeric: tabular-nums; font-weight: 700; }
+.oc-legend button.hi { color: var(--chalk); }
+.oc-legend button.hi i { height: 4px; background: var(--c); box-shadow: 0 0 0 1px rgba(238, 243, 234, .75); }
+.oc-legend button[aria-pressed="true"] { border-color: #3a5a4b; background: rgba(238, 243, 234, .05); }
+/* Your team: the chalk edge it gets everywhere. */
+.oc-legend button.mine { border-color: rgba(238, 243, 234, .55); background: rgba(238, 243, 234, .06); }
+.oc-small { margin-top: 0; }
+/* A row the chart has brought forward: its line's colour down the left edge. */
+.oddsgrid tr.tap { cursor: pointer; }
+.oddsgrid tr.focus td:first-child { box-shadow: inset 3px 0 0 var(--c), 0 -1px 0 var(--line); }
+@media (max-width: 520px) {
+  .oc-card { padding: 10px 10px 12px; }
+  .oc-legend { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 6px; }
+  .oc-legend button { font-size: .84rem; padding: 4px 6px; }
+}
