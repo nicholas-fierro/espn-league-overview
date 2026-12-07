@@ -46,3 +46,12 @@ Remaining: nice-to-haves above.
   (seed grid in path colours) under the bracket; "hold" % on projected bracket tiles;
   What if section (tap winners).
 - Known gap: an in-progress week is simulated from scratch; live partial scores are ignored.
+
+## React app (2026-12-06)
+- The page moved from one `public/index.html` to a Vite + React 19 + TypeScript app in `src/`,
+  split into features, shared components, hooks, an API client and TanStack Query caching.
+  Conventions for contributors (agents included) are in `AGENTS.md`.
+- Behaviour, markup and CSS were ported 1:1 and checked against the old page (same DOM for
+  every season 2016-2026, the team pop-up flows, What if, desktop and phone).
+- `npm run dev` now runs Vite with the API mounted in it; `vercel.json` sets the Vite build.
+- Server code (`api/`, `lib/`, `middleware.js`) is unchanged.

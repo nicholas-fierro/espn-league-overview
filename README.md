@@ -36,7 +36,10 @@ final rank once the season is over, otherwise the bottom of the standings) is sh
 - `lib/standings.js` – records are rebuilt from completed regular-season matchups
   (so head-to-head is exact), then seeding + tiebreakers.
 - `lib/config.js` – playoff format per season and tiebreaker order. **Edit this to match your league.**
-- `public/index.html` – the page. `?season=2024` shows past seasons (2016+; 2016-2017 come from ESPN's leagueHistory endpoint).
+- `src/` – the page: a React + TypeScript app built with Vite (`index.html` is its entry).
+  `?season=2024` shows past seasons (2016+; 2016-2017 come from ESPN's leagueHistory endpoint).
+  Layout and conventions are in `AGENTS.md`.
+- `public/login.html` – the password page, a static file outside the app bundle.
 
 ## Tiebreakers
 
@@ -52,15 +55,23 @@ has played at least one of the others. A final tie falls to lowest team id.
 ## Setup
 
 ```bash
-npm test             # standings logic tests (Node 20+)
+npm install
+npm test             # server logic tests, then frontend tests
 npm run dev:mock     # http://localhost:3000 with a fake league
 cp .env.example .env.local   # fill in LEAGUE_ID (and cookies if private)
 npm run dev          # real ESPN data
+npm run build        # typecheck + production build (dist/)
 ```
+
+`npm run dev` is the Vite dev server with the real `api/` handlers and `middleware.js`
+mounted in it (`scripts/dev-api.mjs`), so it behaves like Vercel.
 
 ## Deploy
 
 The Vercel project is connected to this GitHub repo:
+
+`vercel.json` builds the app with Vite (`npm run build` into `dist/`); `api/` and
+`middleware.js` deploy as functions.
 
 - Push to `main`: production deploy.
 - Push any other branch or open a PR: preview deploy (behind Vercel login).

@@ -1,0 +1,54 @@
+// TanStack Query definitions: cache keys and caching rules for each API call.
+// Components use these through hooks (useQuery(leagueQuery(2025))), never fetch directly.
+import { QueryClient, queryOptions } from "@tanstack/react-query";
+import { STALE_MS } from "../config/league";
+import type { LeagueSeason } from "../types/api";
+import { api } from "./client";
+
+export const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      // Data is kept for the life of the page and only refetched when the rules below say so.
+      gcTime: Infinity,
+      retry: false,
+      refetchOnWindowFocus: false,
+      refetchOnReconnect: false,
+    },
+  },
+});
+
+/** A season is over once it has a champion and a last place that isn't just the standings. */
+export const isSeasonOver = (d: LeagueSeason) => Boolean(d.bracket?.champion && d.lastPlace && d.lastPlace.basis !== "standings");
+
+// A finished season never changes; one still in play is refreshed in the background when
+// it's shown again more than 5 minutes after it was fetched.
+export const leagueQuery = (season: number) =>
+  queryOptions({
+    queryKey: ["league", season],
+    queryFn: () => api.league(season),
+    staleTime: (q) => (q.state.data && isSeasonOver(q.state.data) ? Infinity : STALE_MS),
+  });
+
+export const historyQuery = () =>
+  queryOptions({
+    queryKey: ["history"],
+    queryFn: api.history,
+    staleTime: Infinity,
+  });
+
+// Lineups: fetched once per week per page load; a failure is shown, not retried.
+export const weekQuery = (season: number, week: number) =>
+  queryOptions({
+    queryKey: ["week", season, week],
+    queryFn: () => api.week(season, week),
+    staleTime: Infinity,
+    retryOnMount: false,
+  });
+
+// What-if odds by pick set, so stepping back to an earlier set is instant.
+export const whatIfQuery = (season: number, picks: string) =>
+  queryOptions({
+    queryKey: ["odds", season, picks],
+    queryFn: () => api.odds(season, picks),
+    staleTime: Infinity,
+  });

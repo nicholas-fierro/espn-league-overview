@@ -1,0 +1,4 @@
+.err { border-color: var(--out); color: var(--out); }
+.skeleton { height: 420px; border-radius: 18px; margin-top: 30px; background: linear-gradient(100deg, var(--panel) 30%, var(--panel-2) 50%, var(--panel) 70%) 0 0 / 300% 100%; animation: shimmer 1.4s linear infinite; }
+@keyframes shimmer { to { background-position: -300% 0; } }
+footer { margin-top: 48px; font: 500 .8rem/1.4 var(--cond); letter-spacing: .08em; color: #5f7468; text-transform: uppercase; text-align: center; }

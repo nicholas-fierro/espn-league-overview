@@ -1,0 +1,7 @@
+@media (max-width: 520px) {
+  main { padding: 20px 12px 48px; }
+  .stage { padding: 22px 12px 26px; }
+  th.opt, td.opt { display: none; }
+  .shame { grid-template-columns: 72px 1fr; }
+  .shame .lg { width: 72px; height: 72px; }
+}

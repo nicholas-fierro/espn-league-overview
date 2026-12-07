@@ -1,0 +1,19 @@
+/* ---------- help popover ---------- */
+.ticker-row { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+.ticker-row .ticker { margin-top: 0; }
+.help { position: relative; }
+.help-btn {
+  width: 24px; height: 24px; border-radius: 50%; border: 1px solid #3a5a4b; background: rgba(16, 31, 26, .8); cursor: pointer;
+  font: 700 .85rem/1 var(--cond); color: var(--gold); display: grid; place-items: center; padding: 0;
+}
+.help-btn:hover, .help-btn[aria-expanded="true"] { background: var(--gold); color: var(--ink); border-color: var(--gold); }
+.help-pop {
+  position: absolute; z-index: 20; top: 32px; left: -8px; width: min(460px, calc(100vw - 28px));
+  padding: 16px 18px; border-radius: 12px; background: #0f201a; border: 1px solid #2f5244;
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .95); font: 400 .9rem/1.45 var(--body); color: #d5e0d8;
+}
+.help-pop h4 { margin: 0 0 8px; font: 400 1.25rem/1 var(--display); text-transform: uppercase; letter-spacing: .02em; color: var(--chalk); }
+.help-pop p { margin: 0 0 9px; }
+.help-pop b { color: var(--chalk); font-weight: 600; }
+.help-pop .src { margin: 10px 0 0; font: 600 .78rem/1.3 var(--cond); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+@media (max-width: 520px) { .help { position: static; } .ticker-row { position: relative; } .help-pop { left: 0; } }

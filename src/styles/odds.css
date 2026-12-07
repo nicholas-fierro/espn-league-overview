@@ -1,0 +1,22 @@
+/* ---------- playoff odds ---------- */
+/* An odds cell: a thin bar and the figure. Gold once a team is more likely in than out. */
+td.od { width: 1%; }
+.od .ow { display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.od .ob { width: 56px; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.od .ob i { display: block; height: 100%; background: var(--muted); }
+.od .ob i.hi { background: var(--gold); }
+.od b { min-width: 3.2em; text-align: right; font-weight: 700; }
+.od.sure b { color: var(--gold); letter-spacing: .08em; font-size: .82rem; }
+.od.gone b { color: var(--muted); letter-spacing: .08em; font-size: .82rem; }
+.divs .od .ob { display: none; }
+/* The seed grid: one row per team, a heat cell per seed in that seed's path colour. */
+.oddsgrid { border-collapse: separate; border-spacing: 3px; }
+.oddsgrid th, .oddsgrid td { border-bottom: 0; padding: 7px 6px; }
+.oddsgrid tr + tr td { box-shadow: 0 -1px 0 var(--line); }
+.oddsgrid td.big b { font: 400 1.12rem/1 var(--display); letter-spacing: .02em; }
+.oddsgrid .sd { text-align: center; min-width: 3.1em; border-radius: 6px; box-shadow: none !important; font-size: .9rem;
+  background: color-mix(in srgb, var(--c) var(--a), transparent); color: var(--chalk); }
+.oddsgrid .sd.dk { color: var(--ink); font-weight: 700; }
+.oddsgrid th.sh { text-align: center; color: var(--c); }
+.odds-note { margin: 10px 2px 0; color: var(--muted); font-size: .86rem; max-width: 900px; }
+.tile .hold { color: var(--gold); }

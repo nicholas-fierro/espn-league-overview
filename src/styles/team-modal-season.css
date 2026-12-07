@@ -1,0 +1,19 @@
+/* season pane */
+.ss-top { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; min-height: 34px; padding-right: 44px; }
+.ss-k { font: 400 1.5rem/1 var(--display); text-transform: uppercase; letter-spacing: .02em; }
+.tmod-finish { display: inline-flex; align-items: center; gap: 8px; font: 400 1rem/1 var(--display); letter-spacing: .03em; text-transform: uppercase; padding: 6px 10px 5px; border-radius: 8px; border: 1px solid var(--line); background: rgba(0, 0, 0, .25); }
+.tmod-finish.champion { color: var(--gold); border-color: rgba(255, 210, 94, .6); }
+.tmod-finish.runnerUp { color: #d6dde3; }
+.tmod-finish.last { color: #e0a85a; border-color: rgba(224, 168, 90, .6); }
+.tmod-finish.pending { color: var(--muted); font-family: "Caveat", cursive; font-size: 1.2rem; text-transform: none; letter-spacing: 0; border-style: dashed; }
+.tmod-stats {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px 14px; margin-top: 16px;
+  padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: rgba(0, 0, 0, .18);
+}
+.tmod-stats .l { font: 700 .62rem/1.1 var(--cond); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.tmod-stats .v { font: 600 1rem/1.3 var(--cond); letter-spacing: .02em; margin-top: 4px; }
+.tmod-stats .v .pill { display: inline-block; font: 700 .62rem/1 var(--cond); letter-spacing: .1em; text-transform: uppercase; color: var(--c); border: 1px solid var(--c); border-radius: 3px; padding: 2px 4px 1px; margin-left: 4px; vertical-align: 2px; }
+.glog-h { display: flex; align-items: baseline; gap: 10px; margin: 20px 0 6px; font: 700 .7rem/1 var(--cond); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+.glog-h span { letter-spacing: .06em; text-transform: none; font-weight: 500; }
+.tg { flex: none; font: 700 .56rem/1 var(--cond); letter-spacing: .12em; text-transform: uppercase; color: var(--gold); border: 1px solid rgba(255, 210, 94, .45); border-radius: 3px; padding: 2px 4px 1px; }
+.tg.sacko { color: #e0a85a; border-color: rgba(224, 168, 90, .45); }

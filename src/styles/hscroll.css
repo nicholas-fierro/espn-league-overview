@@ -1,0 +1,24 @@
+/* Season picker: a strip of trophy cards (year, champion, last place) that scrolls sideways. */
+.seasons-wrap { flex: 1 1 100%; }
+
+/* Sideways scroller (season cards, game-log weeks): the track hides its scrollbar and is cut at the
+   container's edges; an arrow (over a fade) shows on each side while there is more that way. */
+.hscroll { position: relative; min-width: 0; --hs-fade: var(--ink); }
+.hs-track { position: relative; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+.hs-track::-webkit-scrollbar { display: none; }
+.hscroll::before, .hscroll::after {
+  content: ""; position: absolute; top: 0; bottom: 0; z-index: 1; width: 52px; pointer-events: none; opacity: 0; transition: opacity .15s;
+}
+.hscroll::before { left: 0; background: linear-gradient(270deg, transparent, var(--hs-fade) 75%); }
+.hscroll::after { right: 0; background: linear-gradient(90deg, transparent, var(--hs-fade) 75%); }
+.hs-btn {
+  position: absolute; top: 50%; z-index: 2; width: 30px; height: 30px; margin-top: -15px; display: grid; place-items: center; padding: 0;
+  border: 1px solid #3a5a4b; border-radius: 50%; background: rgba(7, 13, 11, .9); color: var(--chalk); cursor: pointer;
+  box-shadow: 0 6px 16px -6px rgba(0, 0, 0, .9); opacity: 0; pointer-events: none; transition: opacity .15s, color .15s, border-color .15s;
+}
+.hs-btn.prev { left: 2px; }
+.hs-btn.next { right: 2px; }
+.hs-btn:hover { border-color: var(--gold); color: var(--gold); }
+.hscroll.can-prev::before, .hscroll.can-next::after { opacity: 1; }
+.hscroll.can-prev .hs-btn.prev, .hscroll.can-next .hs-btn.next { opacity: 1; pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) { .hscroll::before, .hscroll::after, .hs-btn { transition: none; } }

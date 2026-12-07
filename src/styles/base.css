@@ -1,0 +1,37 @@
+:root {
+  --ink: #070d0b;
+  --turf: #0c1a15;
+  --panel: #101f1a;
+  --panel-2: #152820;
+  --line: #23392f;
+  --chalk: #eef3ea;
+  --muted: #8fa597;
+  --div: #6cc6ff;
+  --rec: #8be27f;
+  --pts: #ffa94d;
+  --gold: #ffd25e;
+  --out: #ff6f61;
+  --display: "Anton", Impact, "Arial Narrow", sans-serif;
+  --cond: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --body: "Barlow", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html { background: var(--ink); }
+body {
+  margin: 0; color: var(--chalk); font: 15px/1.45 var(--body);
+  background:
+    radial-gradient(1200px 520px at 50% -140px, rgba(120, 255, 190, .13), transparent 70%),
+    radial-gradient(600px 300px at 8% 0, rgba(255, 220, 140, .07), transparent 70%),
+    radial-gradient(600px 300px at 92% 0, rgba(255, 220, 140, .07), transparent 70%),
+    var(--ink);
+  min-height: 100vh;
+}
+/* faint yard lines */
+body::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), rgba(238, 243, 234, .035) calc(10% - 1px) 10%);
+  mask-image: linear-gradient(to bottom, #000 0, transparent 900px);
+}
+main { position: relative; z-index: 1; max-width: 1120px; margin: 0 auto; padding: 28px 18px 64px; }
+img { display: block; }
+button { font: inherit; color: inherit; }

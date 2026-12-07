@@ -1,0 +1,23 @@
+.seasons { display: flex; gap: 6px; overflow-x: auto; padding: 4px 2px 10px; scrollbar-width: none; max-width: 100%; }
+.seasons::-webkit-scrollbar { display: none; }
+.seasons button {
+  flex: none; position: relative; width: 112px; display: flex; flex-direction: column; align-items: stretch; gap: 6px;
+  padding: 9px 10px 8px; border: 1px solid var(--line); border-radius: 9px; background: rgba(16, 31, 26, .7); color: var(--muted);
+  text-align: left; cursor: pointer; transition: color .15s, border-color .15s, background .15s;
+}
+.seasons button:hover { color: var(--chalk); border-color: #3a5a4b; }
+.seasons button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.seasons .sy { font: 400 18px/1 var(--display); letter-spacing: .03em; color: var(--chalk); font-variant-numeric: tabular-nums; }
+.seasons .sl { display: flex; align-items: center; gap: 5px; min-width: 0; height: 14px; letter-spacing: .02em; }
+.seasons .sl .i { flex: none; font-size: 10.5px; }
+.seasons .sl .n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.seasons .champ-l { font: 700 12.5px/1.1 var(--cond); color: var(--gold); }
+.seasons .sacko-l { font: 600 11.5px/1.1 var(--cond); color: #c7b28f; }
+.seasons .play-l { gap: 7px; font: 600 12.5px/1 var(--cond); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.seasons .play-l .live { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--out); box-shadow: 0 0 0 0 rgba(255, 111, 97, .6); animation: pulse 1.8s infinite; }
+.seasons .tbd { font: 600 16px/1 "Caveat", cursive; color: var(--muted); }
+.seasons button[aria-pressed="true"] { background: var(--chalk); color: var(--ink); border-color: var(--chalk); }
+.seasons button[aria-pressed="true"] .sy, .seasons button[aria-pressed="true"] .champ-l { color: var(--ink); }
+.seasons button[aria-pressed="true"] .sacko-l { color: #6b4a1c; }
+.seasons button[aria-pressed="true"] .play-l, .seasons button[aria-pressed="true"] .tbd { color: #4a5a50; }
+.seasons button.era::after { content: ""; position: absolute; left: 50%; bottom: -6px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--pts); }

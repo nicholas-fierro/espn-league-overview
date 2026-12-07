@@ -1,0 +1,26 @@
+/* Global stylesheet. Partials are imported in the order the rules must cascade:
+ * later files win ties, so add new rules to the partial that owns the component and
+ * keep this order. Class names are global (no CSS modules); see AGENTS.md. */
+@import "./base.css";
+@import "./masthead.css";
+@import "./hscroll.css";
+@import "./season-picker.css";
+@import "./sections.css";
+@import "./bracket.css";
+@import "./tables.css";
+@import "./odds.css";
+@import "./what-if.css";
+@import "./hall-of-shame.css";
+@import "./help.css";
+@import "./sacko-bowl.css";
+@import "./clinch.css";
+@import "./feedback.css";
+@import "./bracket-narrow.css";
+@import "./phone.css";
+@import "./team-modal.css";
+@import "./team-modal-season.css";
+@import "./game-log-desktop.css";
+@import "./game-log-phone.css";
+@import "./matchup.css";
+@import "./team-modal-responsive.css";
+@import "./reduced-motion.css";

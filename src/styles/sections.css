@@ -1,0 +1,6 @@
+/* ---------- section heads ---------- */
+.sec { margin-top: 44px; }
+.sec-h { display: flex; align-items: baseline; gap: 14px; margin: 0 0 14px; }
+.sec-h h2 { margin: 0; font: 400 1.7rem/1 var(--display); text-transform: uppercase; letter-spacing: .02em; }
+.sec-h .rule { flex: 1; height: 2px; background: linear-gradient(90deg, var(--line), transparent); align-self: center; }
+.sec-h .aside { font: 600 .85rem/1 var(--cond); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }

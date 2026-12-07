@@ -1,0 +1,5 @@
+/* Reduced motion stops timed animations; the scroll-linked collapse (sx-*) only moves with the finger. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+  *:not(.mast, .mast h1, .mast .kicker, .mast .ticker-row, .tmod-head .lg, .tmod-org, .tmod-team, .tmod-k), *::after { animation: none !important; }
+}

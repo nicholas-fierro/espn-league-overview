@@ -1,0 +1,44 @@
+/* ---------- masthead ---------- */
+.mast { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px; }
+/* The masthead sticks and collapses as the page scrolls, without ever changing its layout (a layout
+   change per scroll frame is what made it stutter on phones). It sticks at top: -D, so its top D px
+   scroll away while the season cards stay; the title glides down into the strip that stays and
+   shrinks, the label and status line fade, and an ink bar fades in behind the strip. Only transform
+   and opacity animate: on a scroll timeline where the browser has one (off the main thread), else
+   driven by --p from a scroll listener. D, the title's end point and the range are measured in JS. */
+.mast { position: sticky; top: calc(-1 * var(--mast-d, 0px)); z-index: 20; padding-bottom: 6px; }
+.mast::before {
+  content: ""; position: absolute; z-index: -1; top: var(--mast-d, 0px); bottom: 0; left: 50%; width: calc(100vw - var(--sbw, 0px)); transform: translateX(-50%);
+  background: rgba(7, 13, 11, .95); border-bottom: 1px solid var(--line); box-shadow: 0 12px 28px -18px rgba(0, 0, 0, .9);
+  opacity: 0; pointer-events: none;
+}
+.mast > div:first-child { min-width: 0; max-width: 100%; }
+/* One line at every width (capped at 8.6vw so phones fit it). */
+.mast h1 { font-size: min(clamp(2.4rem, 6.2vw, 4.4rem), 8.6vw); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transform-origin: 0 0; }
+.mast::before, .mast h1, .mast .kicker, .mast .ticker-row { animation: linear both; will-change: transform, opacity; }
+.mast::before { animation-name: sx-bar; }
+.mast h1 { animation-name: sx-title; }
+.mast .kicker, .mast .ticker-row { animation-name: sx-fade; }
+@keyframes sx-bar { 55% { opacity: 0; } to { opacity: 1; } }
+@keyframes sx-title { to { transform: translateY(var(--t-y, 0px)) scale(var(--t-k, 1)); } }
+@keyframes sx-fade { 50%, to { opacity: 0; visibility: hidden; } }
+@supports (animation-timeline: scroll()) {
+  .mast::before, .mast h1, .mast .kicker, .mast .ticker-row { animation-timeline: scroll(root); animation-range: 0 var(--mast-end, 140px); }
+}
+@supports not (animation-timeline: scroll()) {
+  .mast::before, .mast h1, .mast .kicker, .mast .ticker-row { animation-duration: 1s; animation-play-state: paused; animation-delay: calc(var(--p, 0) * -1s); }
+}
+.sx-measure, .sx-measure *, .sx-measure::before { animation: none !important; }
+.kicker { font: 700 .8rem/1 var(--cond); letter-spacing: .28em; text-transform: uppercase; color: var(--gold); }
+h1 {
+  margin: 8px 0 0; font: 400 clamp(2.4rem, 6.2vw, 4.4rem)/.92 var(--display); text-transform: uppercase;
+  letter-spacing: .01em; text-shadow: 0 3px 0 rgba(0, 0, 0, .55);
+}
+.ticker {
+  margin-top: 14px; display: inline-flex; align-items: center; gap: 10px;
+  font: 600 .95rem/1 var(--cond); letter-spacing: .1em; text-transform: uppercase; color: var(--muted);
+}
+.ticker b { color: var(--chalk); font-weight: 700; }
+.ticker .live { width: 8px; height: 8px; border-radius: 50%; background: var(--out); box-shadow: 0 0 0 0 rgba(255, 111, 97, .6); animation: pulse 1.8s infinite; }
+.ticker .done { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
+@keyframes pulse { 70% { box-shadow: 0 0 0 9px rgba(255, 111, 97, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 111, 97, 0); } }

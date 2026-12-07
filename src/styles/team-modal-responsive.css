@@ -1,0 +1,82 @@
+/* narrower desktops: stats wrap to 3 */
+@media (max-width: 980px) { .tmod-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* phones and small tablets: a full-screen sheet, one scrolling column */
+@media (max-width: 719px) {
+  dialog.team-modal, dialog.team-modal.solo {
+    width: 100%; height: 100%; max-width: 100%; max-height: 100%; margin: 0; inset: 0;
+    border: 0; border-radius: 0; box-shadow: none; background: var(--panel);
+  }
+  dialog.team-modal[open] { animation: sheet-up .26s cubic-bezier(.2, .8, .2, 1); }
+  @keyframes sheet-up { from { transform: translateY(32px); opacity: 0; } }
+  .tmod, .tmod.solo { display: block; height: 100%; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  .tm-rail { display: block; padding: calc(16px + env(safe-area-inset-top)) 16px 2px; border-right: 0; }
+  .tm-main { overflow: visible; padding: 16px 16px calc(28px + env(safe-area-inset-bottom)); scroll-margin-top: 0; }
+  .tmod.solo .tm-main { padding-top: calc(16px + env(safe-area-inset-top)); }
+  .tmod-x { position: fixed; top: calc(12px + env(safe-area-inset-top)); right: 12px; width: 36px; height: 36px; background: rgba(7, 13, 11, .8); backdrop-filter: blur(6px); }
+  .tmod-head { grid-template-columns: 56px 1fr; gap: 12px; padding-right: 44px; }
+  .tmod-head .lg { width: 56px; height: 56px; }
+  .tmod-org { font-size: clamp(1.5rem, 8vw, 2rem); }
+  .tmod-career { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 14px; }
+  .tmod-career > div { padding: 7px 7px 6px; }
+  .tmod-career .v { font-size: 1.1rem; }
+  .tmod-career .l { font-size: .54rem; letter-spacing: .1em; }
+  .tmod-career .y { font-size: .62rem; }
+  .tmod-years-h { display: none; }
+  .tmod-years { flex-direction: row; overflow-x: auto; overflow-y: visible; margin: 14px -16px 0; padding: 0 16px 6px; gap: 6px; }
+  .tmod-years button { grid-template-columns: none; justify-items: center; gap: 4px; width: 56px; padding: 6px 4px 5px; border: 1px solid var(--line); background: rgba(0, 0, 0, .25); }
+  .tmod-years .yl { width: 34px; height: 34px; }
+  .tmod-years .yy { font-size: .76rem; }
+  .tmod-years .yf { display: none; }
+  .tmod-years .yi { position: absolute; margin: 22px 0 0 26px; font-size: .75rem; }
+  .tmod-years button { position: relative; }
+  /* The sheet keeps the franchise header and season picker pinned while the rest scrolls. The rail
+     dissolves (display: contents) so both can stick for the sheet's whole height. */
+  .tm-rail { display: contents; }
+  .tmod-head {
+    position: sticky; top: 0; z-index: 4; padding: calc(16px + env(safe-area-inset-top)) 60px 10px 16px;
+    background: var(--panel-2);
+  }
+  .tmod-career { margin: 4px 16px 0; }
+  .tmod-years { position: sticky; top: var(--tmh, 82px); z-index: 3; margin: 6px 0 0; padding: 8px 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  /* It collapses like the masthead, layout untouched: the head sticks at top: -D so its top scrolls
+     away; the logo, franchise name and team line glide into the strip that stays (the name and logo
+     shrink) and the label fades. Transform and opacity only; end points measured in JS. */
+  .tmod-head { top: calc(-1 * var(--h-d, 0px)); }
+  .tmod-org { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tmod-team { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tmod-head .lg, .tmod-org, .tmod-team, .tmod-k { transform-origin: 0 0; animation: linear both; will-change: transform, opacity; }
+  .tmod-head .lg { animation-name: sx-lg; }
+  .tmod-org { animation-name: sx-org; }
+  .tmod-team { animation-name: sx-team; }
+  .tmod-k { animation-name: sx-fade; }
+  @supports (animation-timeline: scroll()) {
+    .tmod-head .lg, .tmod-org, .tmod-team, .tmod-k { animation-timeline: scroll(nearest); animation-range: 0 var(--h-end, 90px); }
+  }
+  @supports not (animation-timeline: scroll()) {
+    .tmod-head .lg, .tmod-org, .tmod-team, .tmod-k { animation-duration: 1s; animation-play-state: paused; animation-delay: calc(var(--p, 0) * -1s); }
+  }
+  .tm-main { margin-top: 0; }
+  .ss-top, .mu-top { padding-right: 0; }
+  .ss-k { font-size: 1.25rem; }
+  .tmod-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 10px 12px; }
+  .seasons { gap: 5px; padding-bottom: 8px; }
+  .seasons button { width: 88px; gap: 4px; padding: 6px 8px 6px; border-radius: 8px; }
+  .seasons .sy { font-size: 15px; }
+  .seasons .sl { height: 12px; gap: 4px; }
+  .seasons .sl .i { font-size: 9px; }
+  .seasons .champ-l { font-size: 11px; }
+  .seasons .sacko-l { font-size: 10px; }
+  .seasons .play-l { font-size: 10.5px; gap: 5px; }
+  .seasons .tbd { font-size: 13px; }
+  .mu-board { padding: 10px; }
+  .mu-lines { gap: 0 10px; }
+  .mu-lines li { grid-template-columns: 30px 1fr auto; font-size: .78rem; gap: 4px; }
+  .mu-side { grid-template-columns: 36px 1fr; gap: 8px; } .mu-side.r { grid-template-columns: 1fr 36px; }
+  .mu-side .lg { width: 36px; height: 36px; }
+  .mu-side .tot { font-size: 1.35rem; }
+  .mu-league .rows { grid-template-columns: 1fr 1fr; }
+}
+@keyframes sx-lg { to { transform: translate(var(--lg-x, 0px), var(--lg-y, 0px)) scale(var(--lg-k, 1)); } }
+@keyframes sx-org { to { transform: translate(var(--org-x, 0px), var(--org-y, 0px)) scale(var(--org-k, 1)); } }
+@keyframes sx-team { to { transform: translate(var(--tm-x, 0px), var(--tm-y, 0px)); } }

@@ -1,0 +1,39 @@
+/* Phone game log: a grouped list (regular season rows, then postseason tiles). */
+.glog-sec { display: flex; align-items: baseline; gap: 8px; margin: 18px 0 6px; font: 700 .7rem/1 var(--cond); letter-spacing: .2em; text-transform: uppercase; color: var(--chalk); }
+.glog-sec .r { font: 400 .9rem/1 var(--display); letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+.glog-sec .pf { margin-left: auto; font-size: .7rem; letter-spacing: .1em; color: var(--muted); font-variant-numeric: tabular-nums; }
+.glog-sec.po { color: var(--gold); }
+.glog-sec.sacko { color: #e0a85a; }
+.glog { display: grid; grid-template-columns: minmax(0, 1fr); }
+.glog button {
+  display: grid; grid-template-columns: 38px 22px minmax(0, 1fr) 20px 84px; align-items: center; gap: 8px; min-height: 44px; padding: 5px 8px;
+  border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; color: var(--chalk);
+  cursor: pointer; text-align: left; font: 600 .84rem/1.1 var(--cond); letter-spacing: .02em;
+}
+.glog button:hover { background: rgba(255, 255, 255, .04); }
+.glog button:focus-visible, .ptile:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+.glog .wk, .ptile .pk { font: 700 .66rem/1 var(--cond); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.glog .ol, .ptile .ol { width: 22px; height: 22px; border-radius: 5px; overflow: hidden; flex: none; }
+.glog .ol img, .glog .ol .mono, .ptile .ol img, .ptile .ol .mono { width: 100%; height: 100%; object-fit: cover; font-size: .5rem; }
+.glog .n, .ptile .n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.glog .rs, .ptile .rs { font: 400 .95rem/1 var(--display); letter-spacing: .02em; text-align: center; }
+.glog .sc2, .ptile .sc2 { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .78rem; text-align: right; white-space: nowrap; }
+.glog .W .rs, .ptile.W .rs { color: var(--rec); }
+.glog .L .rs, .ptile.L .rs { color: var(--out); }
+.glog .T .rs, .ptile.T .rs { color: var(--gold); }
+.glog .up .rs, .ptile.up .rs { color: var(--muted); font-family: "Caveat", cursive; font-size: 1rem; }
+.ptiles { display: grid; gap: 6px; }
+.ptile {
+  display: grid; gap: 6px; padding: 9px 11px; min-height: 46px; border-radius: 9px; text-align: left; cursor: pointer;
+  border: 1px solid rgba(255, 210, 94, .22); background: rgba(255, 210, 94, .05); color: var(--chalk); font: 600 .86rem/1.1 var(--cond); letter-spacing: .02em;
+}
+.ptile.toilet, .ptile.bye.sacko { border-color: rgba(224, 168, 90, .4); background: rgba(224, 168, 90, .05); }
+.ptile .pt1, .ptile .pt2 { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ptile .pk { color: var(--gold); }
+.ptile.toilet .pk, .ptile.bye.sacko .pk { color: #e0a85a; }
+.ptile .pt1 .rs { margin-left: auto; }
+.ptile .sc2 { margin-left: auto; }
+.ptile.bye { cursor: default; border-style: dashed; }
+.ptile.bye .pt1 { justify-content: space-between; }
+.ptile:not(.bye):hover { background: rgba(255, 210, 94, .09); }
+.ptile.toilet:hover { background: rgba(224, 168, 90, .09); }
