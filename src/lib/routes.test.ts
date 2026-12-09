@@ -7,6 +7,7 @@ describe("routes", () => {
     expect(parsePath("/playoffs")).toEqual({ tab: "playoffs", view: "bracket" });
     expect(parsePath("/playoffs/odds")).toEqual({ tab: "playoffs", view: "odds" });
     expect(parsePath("/playoffs/whatif")).toEqual({ tab: "playoffs", view: "whatif" });
+    expect(parsePath("/playoffs/scenarios")).toEqual({ tab: "playoffs", view: "scenarios" });
     expect(parsePath("/standings")).toEqual({ tab: "standings", view: "divisions" });
     expect(parsePath("/standings/league")).toEqual({ tab: "standings", view: "league" });
     expect(parsePath("/history")).toEqual({ tab: "history", year: null });
@@ -28,7 +29,7 @@ describe("routes", () => {
 
   it("round-trips: every route has one canonical path", () => {
     const routes: Route[] = [
-      { tab: "playoffs", view: "bracket" }, { tab: "playoffs", view: "odds" }, { tab: "playoffs", view: "whatif" },
+      { tab: "playoffs", view: "bracket" }, { tab: "playoffs", view: "odds" }, { tab: "playoffs", view: "scenarios" }, { tab: "playoffs", view: "whatif" },
       { tab: "standings", view: "divisions" }, { tab: "standings", view: "league" },
       { tab: "history", year: null }, { tab: "history", year: 2019 },
       { tab: "team", view: "season" }, { tab: "team", view: "games" }, { tab: "team", view: "history" },
@@ -39,7 +40,7 @@ describe("routes", () => {
   });
 
   it("views: Odds and What if only with odds; My team only with a team", () => {
-    expect(viewsFor("playoffs", { hasOdds: true, hasTeam: false }).map((v) => v.label)).toEqual(["Bracket", "Odds", "What if"]);
+    expect(viewsFor("playoffs", { hasOdds: true, hasTeam: false }).map((v) => v.label)).toEqual(["Bracket", "Odds", "Scenarios", "What if"]);
     expect(viewsFor("playoffs", { hasOdds: false, hasTeam: false }).map((v) => v.label)).toEqual(["Bracket"]);
     expect(viewsFor("team", { hasOdds: true, hasTeam: false })).toEqual([]);
     expect(viewsFor("team", { hasOdds: true, hasTeam: true }).map((v) => v.label)).toEqual(["This season", "Games", "History"]);

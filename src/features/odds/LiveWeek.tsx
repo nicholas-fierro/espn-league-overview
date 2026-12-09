@@ -1,13 +1,13 @@
 import { SectionHead } from "../../components/SectionHead";
-import { TeamLogo } from "../../components/TeamLogo";
 import { LIVE_REFRESH_MS } from "../../config/league";
-import { cssVars, cx } from "../../lib/css";
-import { pct, pts1 } from "../../lib/format";
+import { cx } from "../../lib/css";
+import { pct } from "../../lib/format";
 import { useMyTeam } from "../../state/MyTeamContext";
 import { useSeasonView } from "../../state/SeasonContext";
 import { useTeamModal } from "../../state/TeamModalContext";
 import type { Odds, RemainingGame } from "../../types/api";
-import { biggestStake, isDecided, sides, thisWeek, type SideLine } from "./live";
+import { biggestStake, isDecided, sides, thisWeek } from "./live";
+import { MatchupHalves } from "./MatchupHalves";
 
 /**
  * This week's games: live scores and ESPN projections, how often each side wins in the
@@ -42,13 +42,10 @@ function LiveGame({ g }: { g: RemainingGame }) {
   const finished = h.state === "done" && a.state === "done";
   const name = (id: number) => byId.get(id)?.name ?? "";
   const stake = biggestStake(g);
-  const hw = g.home!.win, aw = g.away!.win;
   return (
     <button type="button" className={cx("lw-g", decided && "decided", (g.homeId === mine || g.awayId === mine) && "mine")} onClick={() => openMatchup(g.week, g.homeId, g.awayId)}
       aria-label={`${name(g.homeId)} vs ${name(g.awayId)}, week ${g.week}`}>
-      <Side s={h} winP={hw} lead={started && (h.pts ?? 0) > (a.pts ?? 0)} />
-      <Side s={a} winP={aw} lead={started && (a.pts ?? 0) > (h.pts ?? 0)} />
-      <span className="lw-bar" aria-hidden="true" style={cssVars({ "--h": `${(hw / (hw + aw || 1)) * 100}%` })}><i></i></span>
+      <MatchupHalves g={g} />
       <span className="lw-foot">
         <span className="lw-st">{finished ? "Final, not yet official" : decided ? "All but decided" : started ? "In progress" : "Not started"}</span>
         {stake && !decided
@@ -56,22 +53,5 @@ function LiveGame({ g }: { g: RemainingGame }) {
           : <span className="lw-stake quiet">{decided ? "" : "Nothing riding on it"}</span>}
       </span>
     </button>
-  );
-}
-
-function Side({ s, winP, lead }: { s: SideLine; winP: number; lead: boolean }) {
-  const { byId } = useSeasonView();
-  const t = byId.get(s.id);
-  if (!t) return null;
-  return (
-    <span className={cx("lw-s", lead && "lead")}>
-      <span className="lg"><TeamLogo team={t} /></span>
-      <span className="t">{t.name}</span>
-      <span className="pc">{pct(winP)}</span>
-      <span className="sc">
-        {s.pts != null ? <b>{pts1(s.pts)}</b> : <b className="dim">–</b>}
-        <small>{s.state === "done" ? "done" : s.proj != null ? `proj ${pts1(s.proj)}` : ""}</small>
-      </span>
-    </span>
   );
 }

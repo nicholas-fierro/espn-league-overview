@@ -1,0 +1,80 @@
+/* ---------- Playoffs › Scenarios: what each team needs this week ---------- */
+.scn-intro { margin: -4px 0 12px; font-size: .92rem; color: var(--muted); }
+.scn-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 14px; padding: 0; list-style: none; font-size: .8rem; color: var(--muted); }
+.scn-legend li { display: flex; align-items: center; gap: 6px; }
+/* Route swatches, in the seed-path colours. */
+.scn .sw { flex: none; width: 9px; height: 9px; border-radius: 2px; background: var(--chalk); }
+.scn .sw.bye { background: var(--gold); }
+.scn .sw.division { background: var(--div); }
+.scn .sw.recordSpot { background: var(--rec); }
+.scn .sw.pointsSpot { background: var(--pts); }
+.scn .sw.eliminated { background: var(--sacko-ink, #e0a85a); }
+
+.scn-group { margin-top: 18px; }
+.scn-race { margin: 0 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); font: 700 .78rem/1.2 var(--cond); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.scn-cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); align-items: start; }
+
+.scn-card { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); overflow: hidden; }
+.scn-card.mine { border-color: var(--gold); }
+.scn-card.sinking { background: #14100b; border-color: #4a3520; }
+.scn-hd { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: linear-gradient(var(--panel-2), var(--panel)); }
+.scn-card.sinking .scn-hd { background: linear-gradient(#1c150d, #14100b); }
+.scn-hd .lg { flex: none; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; overflow: hidden; background: none; }
+.scn-hd .lg img { width: 100%; height: 100%; object-fit: cover; }
+.scn-hd .lg .mono { width: 100%; height: 100%; font-size: .8rem; }
+.scn-hd .who { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.scn-hd .nm { font: 700 1.12rem/1.1 var(--cond); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scn-hd .you { margin-left: 6px; font: 700 .64rem/1 var(--cond); font-style: normal; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); vertical-align: 2px; }
+.scn-hd .sub { font-size: .82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.scn-badge { flex: none; padding: 2px 7px; border: 1px solid var(--gold); border-radius: 3px; font: 700 .7rem/1.3 var(--cond); letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
+.scn-badge.out { border-color: var(--out); color: var(--out); }
+.scn-in { flex: none; display: flex; flex-direction: column; align-items: flex-end; line-height: 1; }
+.scn-in b { font: 400 1.35rem/1 var(--display); font-variant-numeric: tabular-nums; }
+.scn-in small { font: 700 .62rem/1.4 var(--cond); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+
+.scn-route { display: flex; flex-direction: column; gap: 7px; padding: 10px 14px 12px; border-top: 1px solid var(--line); }
+.scn-card.sinking .scn-route { border-color: #4a3520; }
+.scn-route .rh { display: flex; align-items: center; gap: 8px; }
+.scn-route h4 { margin: 0; font: 700 .86rem/1.2 var(--cond); letter-spacing: .12em; text-transform: uppercase; }
+.scn-route .now { font-size: .78rem; color: var(--muted); }
+.scn-route .rh .pc { margin-left: auto; font: 400 1.1rem/1 var(--display); font-variant-numeric: tabular-nums; }
+.scn-route.bye .rh .pc { color: var(--gold); }
+.scn-route.division .rh .pc { color: var(--div); }
+.scn-route.recordSpot .rh .pc { color: var(--rec); }
+.scn-route.pointsSpot .rh .pc { color: var(--pts); }
+.scn-route .lead { margin: 0; font-size: .82rem; color: var(--muted); }
+.scn-route .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.scn-route .chips li { padding: 3px 9px; border: 1px solid var(--line); border-radius: 999px; background: var(--turf); font: 600 .86rem/1.3 var(--cond); }
+.scn-route .win, .scn-route .chips li.win { color: var(--gold); font-weight: 700; }
+.scn-route .paths { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; counter-reset: path; }
+.scn-route .paths li { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 8px; align-items: baseline; padding: 7px 0; border-top: 1px solid var(--line); font-size: .9rem; counter-increment: path; }
+.scn-route .paths li::before { content: counter(path); font: 700 .74rem/1 var(--cond); color: var(--muted); }
+.scn-route .paths .pc { font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.scn-route .dot { color: var(--muted); }
+.scn-route b { font-weight: 600; color: var(--chalk); }
+.scn-hidden { margin: 0; padding: 8px 14px; border-top: 1px solid var(--line); background: var(--turf); font-size: .8rem; color: var(--muted); }
+
+/* The games that decide the routes, on the same card as the Odds tab's live week. */
+.scn-mus { display: flex; flex-direction: column; border-top: 1px solid var(--line); background: var(--turf); }
+.scn-mu { display: flex; flex-direction: column; gap: 6px; padding: 10px 14px; border: 0; border-top: 1px solid var(--line); background: none; color: inherit; font: inherit; text-align: left; }
+.scn-mu:first-child { border-top: 0; }
+.scn-mu:hover { background: rgba(238, 243, 234, .03); }
+.scn-mu:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+.scn-mu .why { font-size: .78rem; color: var(--muted); }
+.lw-s .need-tag { margin-right: 5px; padding: 1px 4px; border-radius: 3px; background: var(--gold); color: var(--ink); font: 700 .6rem/1.2 var(--cond); font-style: normal; letter-spacing: .12em; text-transform: uppercase; vertical-align: 2px; }
+.lw-s.away .need-tag { margin: 0 0 0 5px; }
+.lw-s.away.need .t { display: flex; flex-direction: row-reverse; justify-content: flex-start; }
+
+/* Show matchups: a switch in the section head. */
+.sc-switch { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; min-height: 44px; padding: 0; border: 0; background: none; color: var(--chalk); font: 600 .9rem var(--body); letter-spacing: 0; text-transform: none; }
+.sc-switch .track { position: relative; width: 44px; height: 26px; border-radius: 13px; background: var(--line-strong, #3a5a4b); transition: background .15s; }
+.sc-switch .knob { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--ink); transition: left .15s; }
+.sc-switch[aria-checked="true"] .track { background: var(--gold); }
+.sc-switch[aria-checked="true"] .knob { left: 21px; }
+.sc-switch:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 6px; }
+.scn-others { margin: 18px 0 0; font-size: .86rem; color: var(--muted); }
+.scn-others b { color: var(--chalk); font-weight: 600; }
+
+@media (max-width: 520px) {
+  .scn-cards { grid-template-columns: minmax(0, 1fr); }
+}

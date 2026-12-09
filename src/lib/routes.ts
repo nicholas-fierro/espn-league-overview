@@ -2,13 +2,14 @@
 //
 //   /, /playoffs            Playoffs › Bracket      /standings          Standings › Divisions
 //   /playoffs/odds          Playoffs › Odds         /standings/league   Standings › League
-//   /playoffs/whatif        Playoffs › What if      /history            History › All-time
+//   /playoffs/scenarios     Playoffs › Scenarios    /history            History › All-time
+//   /playoffs/whatif        Playoffs › What if
 //   /team                   My team › This season   /history/2019       History › one season
 //   /team/games, /team/history
 //
 // Anything else is Playoffs › Bracket. Query strings (old ?season= links) are ignored.
 
-export type PlayoffsView = "bracket" | "odds" | "whatif";
+export type PlayoffsView = "bracket" | "odds" | "scenarios" | "whatif";
 export type StandingsView = "divisions" | "league";
 export type TeamView = "season" | "games" | "history";
 
@@ -23,7 +24,7 @@ export type Tab = Route["tab"];
 
 export const HOME: Route = { tab: "playoffs", view: "bracket" };
 
-const PLAYOFFS: Record<string, PlayoffsView> = { "": "bracket", odds: "odds", whatif: "whatif" };
+const PLAYOFFS: Record<string, PlayoffsView> = { "": "bracket", odds: "odds", scenarios: "scenarios", whatif: "whatif" };
 const STANDINGS: Record<string, StandingsView> = { "": "divisions", league: "league" };
 const TEAM: Record<string, TeamView> = { "": "season", games: "games", history: "history" };
 
@@ -72,7 +73,7 @@ export interface ViewLink {
 }
 
 /**
- * The view buttons under the masthead for a tab. Odds and What if only exist while the
+ * The view buttons under the masthead for a tab. Odds, Scenarios and What if only exist while the
  * regular season has odds; My team has views once a team is picked. History has the
  * season strip instead.
  */
@@ -83,6 +84,7 @@ export function viewsFor(tab: Tab, { hasOdds, hasTeam }: { hasOdds: boolean; has
         { label: "Bracket", route: { tab, view: "bracket" } },
         ...(hasOdds ? [
           { label: "Odds", route: { tab, view: "odds" } } as ViewLink,
+          { label: "Scenarios", route: { tab, view: "scenarios" } } as ViewLink,
           { label: "What if", route: { tab, view: "whatif" } } as ViewLink,
         ] : []),
       ];

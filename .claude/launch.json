@@ -2,6 +2,33 @@
   "version": "0.0.1",
   "configurations": [
     {
+      "name": "mock",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "SITE_PASSWORD=local-test",
+        "MOCK=1",
+        "npx",
+        "vite"
+      ],
+      "port": 3000
+    },
+    {
+      "name": "mock-final",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "SITE_PASSWORD=local-test",
+        "MOCK=1",
+        "MOCK_WEEKS=13",
+        "npx",
+        "vite",
+        "--port",
+        "3004",
+        "--strictPort",
+        "--bypass-lock"
+      ],
+      "port": 3004
+    },
+    {
       "name": "dev",
       "runtimeExecutable": "npm",
       "runtimeArgs": [

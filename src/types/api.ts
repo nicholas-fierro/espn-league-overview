@@ -161,6 +161,70 @@ export interface LeagueSeason {
   lastPlace?: LastPlace | null;
   clinch: Clinch | null;
   odds: Odds | null;
+  scenarios: Scenarios | null;
+}
+
+/** What a team can lock up this week. Each target includes the ones listed after it. */
+export type ScenarioTarget = "bye" | "division" | "recordSpot" | "pointsSpot" | "playoffs" | "eliminated";
+
+/**
+ * One condition on this week: a's score minus b's is above margin. game: a simply beats b
+ * (margin 0). Otherwise it's a total-points race: margin < 0 means a keeps a lead of -margin,
+ * margin >= 0 means a must outscore b by more than margin.
+ */
+export interface ScenarioLiteral {
+  a: TeamId;
+  b: TeamId;
+  margin: number;
+  game: boolean;
+}
+
+export interface ScenarioPath {
+  all: ScenarioLiteral[];
+  /** Share of the odds sims where this option happens. */
+  chance: number;
+}
+
+export interface ScenarioRoute {
+  target: ScenarioTarget;
+  /** Targets that come with this one on exactly the same conditions (a bye that means the division). */
+  includes: ScenarioTarget[];
+  /** Share of the sims where the target is reached this way (earlier weeks: locked up this week). */
+  chance: number;
+  /** The team holds this spot today. */
+  holdsNow: boolean;
+  /** Must all happen. */
+  common: ScenarioLiteral[];
+  /** Plus any one of these (empty: common alone is enough). Realistic options only. */
+  anyOf: ScenarioPath[];
+  /** Realistic options beyond the ones shown. */
+  moreWays: number;
+}
+
+/** One of this week's games that decides a shown route. */
+export interface ScenarioGame {
+  key: string;
+  /** The team whose win this team needs (null: only a points margin, or either result, matters). */
+  need: TeamId | null;
+  routes: ScenarioTarget[];
+}
+
+export interface TeamScenario {
+  teamId: TeamId;
+  clinched: ScenarioTarget[];
+  routes: ScenarioRoute[];
+  /** Routes that exist only as long shots. */
+  hidden: { target: ScenarioTarget; reason: "chance" | "margin" }[];
+  games: ScenarioGame[];
+}
+
+export interface Scenarios {
+  week: number;
+  /** final: every route for every team; canClinch: earlier weeks, only what can be locked up now. */
+  mode: "final" | "canClinch";
+  teams: TeamScenario[];
+  /** Teams with nothing realistic to show this week. */
+  others: TeamId[];
 }
 
 /** GET /api/odds?season=&picks= */
