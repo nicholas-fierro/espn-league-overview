@@ -80,18 +80,23 @@ Ties (equal scores) are ignored as measure zero, same as today.
 
 ### As built (notes from implementation)
 
-- **Score bounds.** This week's scores are bounded by 0.8 × the season's lowest week and
-  1.15 × its highest. Bounds only rule combinations out; how likely one is comes from the
-  sims. If the walk passes 3,000 leaves (weeks with many teams tied on record), it runs
-  again with the season's own low and high, capped at `MAX_LEAVES`; past that, `scenarios`
-  is null. Exactness (target holds iff a route holds) is guaranteed inside the bounds used.
+- **Score bounds.** The routes are exact for any scores in a range, tried widest first:
+  0 to twice the season's best week (if the week splits into at most 6,000 regions), then
+  0.8 × the season's lowest to 1.15 × its highest (20,000), then the season's own range
+  (`MAX_LEAVES`); past that, `scenarios` is null. Bounds only rule combinations out; how
+  likely one is comes from the sims. Most weeks get the widest range.
+- **Practically settled.** A route the team misses in under 3% of sims isn't shown (only
+  freak scores take it away); a team that's practically in on record shows no points-spot
+  route. With nothing left to show, the team is listed as settled or out of reach.
 - **Tracing only what decides seeds.** With the tracer on, `computeStandings` orders only
   the places that set seeds (each division's winner, the record wildcards); the rest stay
-  unranked. A points comparison among several teams is recorded as "the leader is ahead of
-  each of the others" (one outcome per leader, whatever the order of the rest).
-- **Walk.** Run the seeding at a witness point of a region; its comparisons T1..Tn carve
-  out a leaf (region and all of T), and the rest splits into the disjoint parts
-  (region, T1..Ti-1, not Ti), each explored the same way. This partitions score space.
+  unranked. Each pick of "most total points" from a group is reported once, as
+  trace(best, others).
+- **Walk.** Run the seeding at a witness point of a region; each points pick it made is a
+  choice. The leaf is the region with every choice as made; the rest splits, per choice i,
+  into one part per other team that could have led that group (choices 1..i-1 as made).
+  The parts are disjoint and cover the region. Splitting per leader keeps a pick among k
+  teams at k regions; splitting one comparison at a time cut it into up to 2^(k-1).
 - **Nested targets.** Final week: bye (seed 1–2), division, record spot (in on record or
   better), points spot. Record and points routes are skipped once a team has clinched a
   playoff spot. A route whose conditions are identical to the one before it is merged into

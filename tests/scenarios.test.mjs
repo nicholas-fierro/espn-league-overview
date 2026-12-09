@@ -43,8 +43,9 @@ for (const seed of [7, 11, 23, 5]) {
     const reg = (g) => !g.playoff && g.week <= lg.regularSeasonWeeks;
     const done = lg.games.filter((g) => reg(g) && g.winner !== "UNDECIDED");
     const week = lg.games.filter((g) => reg(g) && g.winner === "UNDECIDED");
+    const [lo, hi] = prep.debug.built.bounds; // the range the engine is exact in
     const pts = done.flatMap((g) => [g.homePts, g.awayPts]);
-    const [lo, hi] = [Math.min(...pts), Math.max(...pts)]; // the range the engine is exact in
+    assert.ok(lo <= Math.min(...pts) && hi >= Math.max(...pts), "exact at least over the season's own range");
     const rand = rng(seed);
     let checked = 0;
     for (let i = 0; i < 400; i++) {
@@ -106,6 +107,7 @@ test("scenarios: shown options are realistic and chances are consistent", () => 
       assert.equal(t.games[0] && t.games[0].key.split("-").map(Number).slice(1).includes(t.teamId) || t.games.every((g) => !g.key.split("-").map(Number).slice(1).includes(t.teamId)), true, "own game first");
       for (const r of t.routes) {
         assert.ok(r.chance >= 0 && r.chance <= 1);
+        assert.ok(1 - r.chance >= MIN_PATH_CHANCE, "a route that's as good as settled isn't shown");
         const paths = r.anyOf.length ? r.anyOf : [{ chance: r.chance }];
         for (const p of paths) {
           assert.ok(p.chance >= MIN_PATH_CHANCE, "no long shots");
@@ -125,7 +127,7 @@ test("tracer: seeding is the same with and without it", () => {
     const lg = league(12, seed);
     const fmt = formatForSeason(lg.season);
     const plain = computeStandings(lg, fmt, { lite: true });
-    const traced = computeStandings(lg, fmt, { lite: true, trace: (a, b) => a.pointsFor > b.pointsFor });
+    const traced = computeStandings(lg, fmt, { lite: true, trace: (best, others) => assert.ok(others.every((t) => best.pointsFor >= t.pointsFor)) });
     assert.deepEqual(traced.seeds.map((t) => [t.id, t.seed, t.via]), plain.seeds.map((t) => [t.id, t.seed, t.via]));
   }
 });
