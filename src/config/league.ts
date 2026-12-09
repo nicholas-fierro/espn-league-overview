@@ -6,7 +6,7 @@ export { FIRST_SEASON, LEAGUE_FORMAT_SINCE } from "../../lib/config.js";
  * Sent as ?v= on API calls. It busts responses browsers cached before the API sent
  * max-age=0; bump it whenever an API response changes shape.
  */
-export const API_VERSION = 9;
+export const API_VERSION = 11;
 
 /** A season still in play is refetched in the background once its data is this old. */
 export const STALE_MS = 5 * 60 * 1000;

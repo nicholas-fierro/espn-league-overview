@@ -73,20 +73,19 @@ export interface ViewLink {
 }
 
 /**
- * The view buttons under the masthead for a tab. Odds, Scenarios and What if only exist while the
- * regular season has odds; My team has views once a team is picked. History has the
- * season strip instead.
+ * The view buttons under the masthead for a tab. Odds exists while the regular season has
+ * odds and again once it's over (the odds chart and the final table); Scenarios only while
+ * there are odds; What if is there all year. My team has views once a team is picked.
+ * History has the season strip instead.
  */
-export function viewsFor(tab: Tab, { hasOdds, hasTeam }: { hasOdds: boolean; hasTeam: boolean }): ViewLink[] {
+export function viewsFor(tab: Tab, { hasOdds, hasTeam, regularSeasonDone = false }: { hasOdds: boolean; hasTeam: boolean; regularSeasonDone?: boolean }): ViewLink[] {
   switch (tab) {
     case "playoffs":
       return [
         { label: "Bracket", route: { tab, view: "bracket" } },
-        ...(hasOdds ? [
-          { label: "Odds", route: { tab, view: "odds" } } as ViewLink,
-          { label: "Scenarios", route: { tab, view: "scenarios" } } as ViewLink,
-          { label: "What if", route: { tab, view: "whatif" } } as ViewLink,
-        ] : []),
+        ...(hasOddsView({ hasOdds, regularSeasonDone }) ? [{ label: "Odds", route: { tab, view: "odds" } } as ViewLink] : []),
+        ...(hasOdds ? [{ label: "Scenarios", route: { tab, view: "scenarios" } } as ViewLink] : []),
+        { label: "What if", route: { tab, view: "whatif" } },
       ];
     case "standings":
       return [
@@ -104,13 +103,19 @@ export function viewsFor(tab: Tab, { hasOdds, hasTeam }: { hasOdds: boolean; has
   }
 }
 
+/** Odds shows while there are odds, and after the regular season (chart and final table). */
+const hasOddsView = ({ hasOdds, regularSeasonDone = false }: { hasOdds: boolean; regularSeasonDone?: boolean }) => hasOdds || regularSeasonDone;
+
 /**
- * The route to actually show, once the data is in: Odds and What if fall back to the
- * bracket when there are no odds, and a History year that isn't a finished season falls
- * back to All-time. Returns the same route when nothing changes.
+ * The route to actually show, once the data is in: Odds falls back to the bracket when
+ * there are no odds and the regular season isn't over (no games yet), Scenarios whenever
+ * there are no odds, and a History year
+ * that isn't a finished season falls back to All-time. What if stays all year. Returns the
+ * same route when nothing changes.
  */
-export function settleRoute(r: Route, { hasOdds, historyYears }: { hasOdds: boolean; historyYears: number[] }): Route {
-  if (r.tab === "playoffs" && r.view !== "bracket" && !hasOdds) return HOME;
+export function settleRoute(r: Route, { hasOdds, historyYears, regularSeasonDone = false }: { hasOdds: boolean; historyYears: number[]; regularSeasonDone?: boolean }): Route {
+  if (r.tab === "playoffs" && r.view === "odds" && !hasOddsView({ hasOdds, regularSeasonDone })) return HOME;
+  if (r.tab === "playoffs" && r.view === "scenarios" && !hasOdds) return HOME;
   if (r.tab === "history" && r.year != null && !historyYears.includes(r.year)) return TAB_HOME.history;
   return r;
 }

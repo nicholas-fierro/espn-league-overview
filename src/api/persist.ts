@@ -14,8 +14,8 @@ const KEY = "query-cache";
 /** Stored data older than this is dropped instead of drawn. */
 export const PERSIST_MAX_AGE = 30 * 24 * 60 * 60 * 1000;
 
-/** Query kinds worth keeping between visits. What-if odds are cheap and per pick set. */
-const PERSISTED = new Set(["league", "history", "week"]);
+/** Query kinds worth keeping between visits. What-if odds are cheap and per pick set; the odds chart is small and, once a regular season is over, final. */
+const PERSISTED = new Set(["league", "history", "week", "oddsHistory"]);
 
 let dbp: Promise<IDBDatabase> | null = null;
 function db() {
